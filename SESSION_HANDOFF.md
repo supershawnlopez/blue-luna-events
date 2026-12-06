@@ -1,6 +1,28 @@
 # SESSION_HANDOFF.md — Blue Luna Events Current Truth
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
-*Last updated: November 17, 2026 — Claude Code*
+*Last updated: December 6, 2026 — Claude Code*
+
+## 2026-12-06: Ask for reviews by text — pretty personal links + guided flow for Monica
+
+**Context:** Monica wants to ask every past and future client for a Google review. Donna left one on her own. Two Google profiles existed; the website's link was confirmed to point to the real one (decoded CID `11234117695701589403`, shows Christian + Donna) and Shawn removed the duplicate (it lived under shawnrlopez@gmail.com, which also manages the real one). Shawn tested `g.page/r/CZsdOfmFmuebEAE/review` on his iPhone: it opens Blue Luna's 5-star "Rate & review" box. Team meeting held; Shawn approved everything, plus: walk Monica through it, top-notch UI/UX, mobile first, matches the website, works on every screen size. It's his gift to Monica.
+
+**Built:**
+- **Pretty personal link** `bluelunaevents.com/review/<name>` (e.g. `/review/jessica`) and plain `/review`. iMessage shows a branded preview card (`public/images/review-card.jpg`, 1200×630, website's light style + real Cormorant font). The page matches the site (white, teal, serif), hides the site menu/footer, opens Google's review box automatically (~0.6s), and shows Monica's thank-you + a big "Leave a Google review" button as a backup. Each open is counted (`/api/review/open`).
+- **Studio → Clients:** a gold **"Ask for reviews · N clients would love to hear from you"** card walks Monica through each eligible client one at a time (event already happened, has a phone, not yet asked or reviewed). The **text sheet** shows exactly what the client sees (her words as a text bubble + the photo card), message pills (Thank you + review / Review from a past client / Know someone celebrating?), "Change the words", a pinned **Open in Messages** button (opens her Messages app with everything typed), then **"Did it send to Jessica?" → Yes, sent. Next client**. Rows show ⭐ Reviewed / Review asked / Review link opened. Every client card (and hand-added people, e.g. Christian) has **Ask for a review**; **Text** opens the same sheet.
+- Corporate clients are greeted by the actual person (U of A → "Hi Jessica!"), via the linked lead's name (`Client.contactName`).
+- **3 text templates** in Monica's voice in `email_templates` (`channel='text'`), editable under Email Templates → **Texts**.
+- Website review buttons (homepage + footer) now go through `/review`.
+- **Database (applied live by Claude):** `20261206120000_review_requests_and_text_templates.sql` (`client_flags` table, `email_templates.channel`). Donna marked Reviewed.
+- Nothing is sent by our servers; Monica sends from her own phone. No Twilio.
+
+Verified: `npm run build` clean; Playwright at iPhone SE, iPhone 15 Pro Max, iPad, desktop: review page opens Google every time, no horizontal overflow, Messages link uses `&body=` on iPhone/Mac and `?body=` elsewhere, full guided flow clicked through.
+
+**Shawn, test after deploy (on your iPhone):**
+1. Text yourself `bluelunaevents.com/review` and confirm the photo card shows and tapping it opens the 5-star box.
+2. Studio → Leads → Clients → **Start, one at a time** → check Jessica's text → Open in Messages → it opens with the text typed (don't send to her yet) → come back → "Not yet".
+3. Add Christian under "Added by you" with his phone → **Ask for a review**.
+
+---
 
 ## 2026-11-17 (night): Smart "who it's for" + 15 follow-up emails in Monica's voice (drafts)
 

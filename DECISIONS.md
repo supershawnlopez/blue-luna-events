@@ -15,6 +15,10 @@
 
 ## CORE PRODUCT DECISIONS
 
+**[2026-12-06] — Review asks go out by text from Monica's own phone, through a pretty personal link.**
+Approved by: Shawn + Steve Jobs + Jony Ive + Phil Schiller + Angela Ahrendts + Marcus Webb + Chris Lattner + Priya Nair + Craig Federighi
+Why: Reviews are the #1 lever for Google Maps ranking, and the volume is low, so no automation: Monica taps "Ask for a review", sees exactly what the client gets, and Messages opens with it typed. The link is `bluelunaevents.com/review/<name>` (never a raw Google link) so iMessage shows a branded card and Studio knows who opened it; the page forwards straight to Google's 5-star box. Studio only records "asked" after Monica confirms it sent. Corporate clients are greeted by the person, not the company.
+
 **[2026-11-17] — Remember the person, not just the party: "who are we celebrating?" + follow-up emails in Monica's voice.**
 Approved by: Shawn ("Yes to everything. Approved.") + Angela Ahrendts (lead) + Steve Jobs + Phil Schiller + Jony Ive + Priya Nair
 Why: Shawn: "what if it's not for their birthday, but for their niece or their baby... her daughter's baby shower, and now her daughter's baby is going to be 1." Collect it (optional, inquiry form: relationship, first name, turning age / baby's due date) and let Monica confirm or fix it in Studio. Past leads get guesses only from their own words, marked unconfirmed; relationships are never invented. Emails are written as if Monica typed them, come from Monica, and replies land in her inbox so she continues the conversation herself. If we don't know who it was for, emails use general wording. Every starter email starts as a Draft and never sends until approved; smart emails can't be hand-sent half-filled. The automatic sender is Phase B.

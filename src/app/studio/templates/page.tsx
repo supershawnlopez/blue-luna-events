@@ -9,7 +9,8 @@ type Template = {
   id: string; name: string; subject: string; body: string; updated_at: string
   // Starter emails (src/lib/starterTemplates.ts) carry these:
   slug?: string | null
-  category?: 'not_booked' | 'client' | 'stay_in_touch' | null
+  category?: 'not_booked' | 'client' | 'stay_in_touch' | 'text' | null
+  channel?: 'email' | 'text'
   send_when?: string | null
   status?: 'draft' | 'approved' | 'off'
   sort_order?: number | null
@@ -22,6 +23,7 @@ const SECTIONS: { id: Template['category'] | 'own'; title: string; note: string 
   { id: 'not_booked', title: "Haven't booked yet", note: 'Gentle follow-ups after an estimate.' },
   { id: 'client', title: 'Clients', note: 'From the deposit to the thank-you.' },
   { id: 'stay_in_touch', title: 'Staying in touch', note: 'Birthdays, first birthdays, anniversaries and seasons, so they remember Blue Luna.' },
+  { id: 'text', title: 'Texts', note: 'Sent from your own phone. Open any client and tap Text or Ask for a review.' },
   { id: 'own', title: 'Your own emails', note: 'Send these to anyone, anytime.' },
 ]
 type Contact = { id: string; name: string; email: string | null; unsubscribed: boolean }
@@ -258,7 +260,9 @@ export default function StudioTemplates() {
             )}
             {editing && isAutomatic(editing) && (
               <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.35)', margin: '0 0 16px', lineHeight: 1.5 }}>
-                Words in {'{{ }}'} fill in by themselves: {'{{name}}'} their first name, {'{{honoree}}'} who it was for, {'{{event}}'} the party, {'{{date}}'} the date, {'{{link}}'} their estimate. If we don&apos;t know who it was for, it uses general wording.
+                {editing.channel === 'text'
+                  ? <>Words in {'{{ }}'} fill in by themselves: {'{{name}}'} their first name, {'{{event}}'} their party, {'{{review_link}}'} their personal review link, {'{{share_link}}'} your inquiry form. You&apos;ll see the finished text before it sends.</>
+                  : <>Words in {'{{ }}'} fill in by themselves: {'{{name}}'} their first name, {'{{honoree}}'} who it was for, {'{{event}}'} the party, {'{{date}}'} the date, {'{{link}}'} their estimate. If we don&apos;t know who it was for, it uses general wording.</>}
               </p>
             )}
             {!editing?.send_when && <div style={{ height: '14px' }} />}
@@ -267,9 +271,11 @@ export default function StudioTemplates() {
             <input placeholder="Spring Promo 2027" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
               style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px 14px', color: 'white', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '14px' }} />
 
+            {editing?.channel !== 'text' && (<>
             <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Subject Line</label>
             <input placeholder="Spring is here — book your event 🌸" value={form.subject} onChange={e => setForm(p => ({ ...p, subject: e.target.value }))}
               style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px 14px', color: 'white', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '14px' }} />
+            </>)}
 
             <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Message</label>
             <textarea
@@ -299,7 +305,7 @@ export default function StudioTemplates() {
                 ) : (
                   <button onClick={() => setStatus(editing, 'off')} disabled={statusSaving}
                     style={{ width: '100%', padding: '13px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
-                    Turn this email off
+                    {editing.channel === 'text' ? 'Turn this text off' : 'Turn this email off'}
                   </button>
                 )}
               </div>

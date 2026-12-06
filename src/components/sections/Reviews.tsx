@@ -1,7 +1,6 @@
 'use client'
 
 import { Star, MessageSquarePlus } from 'lucide-react'
-import { SITE_CONFIG } from '@/lib/config'
 
 const REVIEW = {
   text: "Highly, highly, highly recommend Blue Luna Events! They helped elevate a vision to perfection for our daughter's quinceañera. The team was incredibly professional and easy to work with.",
@@ -102,7 +101,7 @@ export default function Reviews() {
               A minute of your time helps another family find her.
             </p>
             <a
-              href={SITE_CONFIG.googleReviewUrl}
+              href="/review"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-primary"
