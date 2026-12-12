@@ -8,7 +8,8 @@ Shawn saw the estimate screen on his Mac (line items pushed out of view, phone t
 
 - **Mockup (nothing saves):** https://claude.ai/artifact/37DaHYnc4Y55Di4UfY6n9H, checked at Mac 1440, Dell 1366×768, iPad Pro, iPhone, in light and dark.
 - A quick two-column fix is parked on the work branch (commit `7c24f2c`), NOT live. It gets replaced by the real build.
-- **Next:** Shawn + Monica tap through the mockup and send changes; then build step 2 (Studio frame on every device).
+- **Mockup rounds 2-3 (Shawn liked them on Mac, iPad Pro and iPhone):** the Studio sidebar collapses to icons and can be dragged wider (each computer remembers it). Preview as client is a full screen with Email / Estimate page / PDF tabs and a Phone / Computer switch. Phone: the estimate opens on a map (total + sections, "Up next"), tapping a section shows only that section, a thumb bar at the bottom shows the total and "Ready · Next", tapping a line lets her edit it or move it to another section, and she can type her own items. The client page and PDF show each section as its own card with its color; a section with one line named like the section shows once (no "Planning & Coordination" twice). Build these into the real client page and PDF too.
+- **Next:** Shawn shows Monica; once she approves, build step 2 (Studio frame on every device).
 
 **Shawn, test:** open the mockup on phone, iPad and Mac. Tap sections on the left, press "Ready · Next", + / − on Planning hours and the sourcing %, "Add to Your Décor", Preview as client, Review & Send, and Auto / Light / Dark.
 
