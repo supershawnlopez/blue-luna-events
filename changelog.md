@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-12-12 — Studio sidebar: the real logo (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+## 2026-12-12 — Studio sidebar: the real logo — LIVE (Claude Code, PR #13 merged `cc5d3b7`)
 - Sidebar top on iPad/computers: real logo instead of typed "Blue Luna" + an icon moon. Light uses `logo-color.png`, Dark uses `logo-mark.png` (white text), via a `--s-logo` token in `studio.css`. Collapsed: `logo-moon.png` (new, cut from the real logo).
 
 ## 2026-12-12 — Grab & Go price strip LIVE (Claude Code, PR #11 merged `897e207`)
