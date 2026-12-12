@@ -182,8 +182,9 @@ export default function StudioFrame({ children }: { children: React.ReactNode })
           <nav className="studio-side" aria-label="Studio">
             <div className="s-head">
               <Link href="/studio" className="s-brand" title="Studio Home">
-                <span className="s-mark"><Moon size={16} /></span>
-                <span className="s-word">Blue Luna<small>Studio</small></span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="s-moon" src="/images/logo-moon.png" alt="" />
+                <span className="s-logo"><i role="img" aria-label="Blue Luna Events" /><small>Studio</small></span>
               </Link>
               <button type="button" className="s-ibtn" onClick={toggle}
                 title={mini ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={mini ? 'Expand sidebar' : 'Collapse sidebar'}>

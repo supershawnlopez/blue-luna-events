@@ -2,7 +2,16 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (newest): Grab & Go price strip is LIVE (PR #11 merged, `897e207`, production deploy confirmed)
+## 2026-12-12 (newest): Studio sidebar shows the real logo (test link, NOT live)
+
+- Shawn: the sidebar on iPad/computers had typed "Blue Luna" + a made-up moon icon. Now it's the real Blue Luna Events logo (color logo in Light, white-text logo in Dark) with a small "STUDIO" under it. Collapsed sidebar = the real moon from the logo (`public/images/logo-moon.png`, cut from `logo-color.png`). Phone unchanged (no sidebar there).
+- Waiting on Shawn: look at it on the test link, then "merge".
+
+**Shawn, test (test link, Mac or iPad):** open Studio → the top of the sidebar shows the real logo → tap the panel button → just the moon → switch Light / Dark at the bottom → the logo stays readable in both.
+
+---
+
+## 2026-12-12: Grab & Go price strip is LIVE (PR #11 merged, `897e207`, production deploy confirmed)
 
 - Shawn: the running total wasn't noticeable. Now a price strip sits above the button: "10 ft · Organic · 3 colors   $290" and, once something is added, "Your request so far: 1 item · $290". Button says "Add to my request".
 - Shawn approved; live on bluelunaevents.com/grab-and-go.
