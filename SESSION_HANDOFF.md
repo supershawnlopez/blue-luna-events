@@ -2,12 +2,12 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (newest): Studio sidebar shows the real logo (test link, NOT live)
+## 2026-12-12 (newest): Studio sidebar shows the real logo — LIVE (PR #13 merged, `cc5d3b7`, production deploy confirmed)
 
 - Shawn: the sidebar on iPad/computers had typed "Blue Luna" + a made-up moon icon. Now it's the real Blue Luna Events logo (color logo in Light, white-text logo in Dark) with a small "STUDIO" under it. Collapsed sidebar = the real moon from the logo (`public/images/logo-moon.png`, cut from `logo-color.png`). Phone unchanged (no sidebar there).
-- Waiting on Shawn: look at it on the test link, then "merge".
+- Shawn approved; live in Studio.
 
-**Shawn, test (test link, Mac or iPad):** open Studio → the top of the sidebar shows the real logo → tap the panel button → just the moon → switch Light / Dark at the bottom → the logo stays readable in both.
+**Shawn, test (live Studio, Mac or iPad):** open Studio → the top of the sidebar shows the real logo → tap the panel button → just the moon → switch Light / Dark at the bottom → the logo stays readable in both.
 
 ---
 
