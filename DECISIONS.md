@@ -17,7 +17,7 @@
 
 **[2026-12-06] — Review asks go out by text from Monica's own phone, through a pretty personal link.**
 Approved by: Shawn + Steve Jobs + Jony Ive + Phil Schiller + Angela Ahrendts + Marcus Webb + Chris Lattner + Priya Nair + Craig Federighi
-Why: Reviews are the #1 lever for Google Maps ranking, and the volume is low, so no automation: Monica taps "Ask for a review", sees exactly what the client gets, and Messages opens with it typed. The link is `bluelunaevents.com/review/<name>` (never a raw Google link) so iMessage shows a branded card and Studio knows who opened it; the page forwards straight to Google's 5-star box. Studio only records "asked" after Monica confirms it sent. Corporate clients are greeted by the person, not the company.
+Why: Reviews are the #1 lever for Google Maps ranking, and the volume is low, so no automation: Monica taps "Ask for a review", sees exactly what the client gets, and Messages opens with it typed. The link is `bluelunaevents.com/review/<name>` (never a raw Google link) so iMessage shows a branded card and Studio knows who opened it; the page shows Monica's thank-you and one big button to Google's 5-star box (no automatic jump: Shawn saw it flash and chose land-then-tap). Studio only records "asked" after Monica confirms it sent. Corporate clients are greeted by the person, not the company.
 
 **[2026-11-17] — Remember the person, not just the party: "who are we celebrating?" + follow-up emails in Monica's voice.**
 Approved by: Shawn ("Yes to everything. Approved.") + Angela Ahrendts (lead) + Steve Jobs + Phil Schiller + Jony Ive + Priya Nair
