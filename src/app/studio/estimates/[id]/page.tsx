@@ -631,9 +631,9 @@ function EstimateDetailInner() {
   const studioPreviewUrl = `${shareUrl}?preview=studio`
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '100px' }}>
+    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '120px' }}>
       <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 20px) 24px 20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-        <div style={{ maxWidth: '560px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="est-head" style={{ maxWidth: '560px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Link href={backHref} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>
             <ChevronLeft size={18} />
           </Link>
@@ -644,8 +644,18 @@ function EstimateDetailInner() {
         </div>
       </div>
 
-      {/* Desktop / iPad: cards flow into two columns so nothing is a long phone strip. */}
-      <style>{`@media (min-width: 1024px) { .est-detail { max-width: 1080px !important; column-count: 2; column-gap: 20px; } .est-detail > * { break-inside: avoid; } }`}</style>
+      {/* One flat list on phones (est-oN sets the phone order). On iPad landscape
+          and desktop: line items + totals on the left, everything else on the right. */}
+      <style>{`
+        .est-cols { display: flex; flex-direction: column; }
+        .est-main, .est-side { display: contents; }
+        ${[1,2,3,4,5,6,7,8,9].map(n => `.est-o${n} { order: ${n}; }`).join(' ')}
+        @media (min-width: 1024px) {
+          .est-head, .est-detail { max-width: 1160px !important; }
+          .est-cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 24px; align-items: start; }
+          .est-main, .est-side { display: block; min-width: 0; }
+        }
+      `}</style>
       <div className="est-detail" style={{ maxWidth: '560px', margin: '0 auto', padding: '24px' }}>
 
         {showDuplicatedBanner && (
@@ -659,187 +669,9 @@ function EstimateDetailInner() {
           </div>
         )}
 
-        {/* Share link + actions */}
-        <div style={{ background: 'rgba(91,191,191,0.06)', border: '1px solid rgba(91,191,191,0.2)', borderRadius: '14px', padding: '16px 18px', marginBottom: '20px' }}>
-          <p style={{ fontSize: '11px', fontWeight: 700, color: '#5BBFBF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Client Share Link</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-            <p style={{ flex: 1, fontSize: '0.78rem', color: 'rgba(255,255,255,0.6)', wordBreak: 'break-all', margin: 0 }}>{shareUrl}</p>
-            <button onClick={copyLink} style={{ background: copied ? '#5BBFBF' : 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', flexShrink: 0 }}>
-              {copied ? <Check size={15} color="#0D0F0F" /> : <Copy size={15} color="rgba(255,255,255,0.6)" />}
-            </button>
-          </div>
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-            <a href={studioPreviewUrl} target="_blank" rel="noopener noreferrer" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#5BBFBF', color: '#0D0F0F', borderRadius: '10px', padding: '10px', fontWeight: 700, fontSize: '0.82rem', textDecoration: 'none' }}>
-              Open <ExternalLink size={13} />
-            </a>
-            <a href={`/api/studio/estimates/${est.id}/pdf`} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.7)', borderRadius: '10px', padding: '10px', fontWeight: 600, fontSize: '0.82rem', textDecoration: 'none' }}>
-              PDF <Download size={13} />
-            </a>
-          </div>
-          <button
-            onClick={sendEmail}
-            disabled={emailSending}
-            style={{
-              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-              background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.85)',
-              border: 'none', borderRadius: '10px', padding: '10px', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer',
-            }}
-          >
-            <Mail size={13} /> {emailSending ? 'Sending…' : `Email ${docLabel} to Client`}
-          </button>
-          {emailSent && (
-            <p style={{ fontSize: '0.75rem', color: '#5BBFBF', textAlign: 'center', marginTop: '8px' }}>✓ Sent to {emailSent}</p>
-          )}
-          <button
-            onClick={duplicateEstimate}
-            disabled={duplicating}
-            style={{
-              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-              background: 'none', color: 'rgba(255,255,255,0.5)',
-              border: 'none', borderTop: '1px solid rgba(91,191,191,0.15)', padding: '12px 0 0', marginTop: '10px',
-              fontWeight: 600, fontSize: '0.78rem', cursor: 'pointer',
-            }}
-          >
-            <Files size={13} /> {duplicating ? 'Duplicating…' : 'Duplicate as a New Estimate'}
-          </button>
-        </div>
-
-        {/* Versions: same link, updated in place. Shows what the client was told changed. */}
-        {(est.version ?? 1) > 1 && (() => {
-          const history = est.version_history ?? []
-          const changeRounds = history.length
-          const hourly = selCustomItems.findIndex(it => it.kind === 'hourly')
-          return (
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'white', margin: 0 }}>Version {est.version}</p>
-                <button onClick={() => setHistoryOpen(o => !o)} style={{ background: 'none', border: 'none', color: '#5BBFBF', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>
-                  {historyOpen ? 'Hide changes' : 'What changed'}
-                </button>
-              </div>
-              <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', margin: '4px 0 0' }}>Same link. The client sees the newest version and what changed.</p>
-              {historyOpen && [...history].reverse().map(h => (
-                <div key={h.version} style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-                  <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 4px' }}>
-                    Version {h.version} · {new Date(h.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {fmt(h.total)}
-                  </p>
-                  {h.changes.map((c, ci) => (
-                    <p key={ci} style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', margin: '2px 0 0' }}>• {c}</p>
-                  ))}
-                </div>
-              ))}
-              {changeRounds >= FREE_CHANGE_ROUNDS && (
-                <div style={{ marginTop: '12px', background: 'rgba(201,169,110,0.08)', border: '1px solid rgba(201,169,110,0.25)', borderRadius: '10px', padding: '10px 12px' }}>
-                  <p style={{ fontSize: '0.78rem', color: '#C9A96E', margin: 0, lineHeight: 1.45 }}>
-                    {changeRounds} rounds of changes so far ({FREE_CHANGE_ROUNDS} included). Your time is worth charging for.
-                  </p>
-                  {hourly >= 0 ? (
-                    <button onClick={() => changeHours(hourly, 1)} style={{ marginTop: '8px', background: '#C9A96E', border: 'none', borderRadius: '8px', padding: '8px 12px', color: '#0D0F0F', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      Add 1 hour of planning
-                    </button>
-                  ) : (
-                    <button onClick={() => { setSelectionOpen(true); addPlanningAndSourcing() }} style={{ marginTop: '8px', background: '#C9A96E', border: 'none', borderRadius: '8px', padding: '8px 12px', color: '#0D0F0F', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
-                      Add planning time
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          )
-        })()}
-
-        {/* Activity — operational proof of what clients saw and what payment events ran. */}
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
-          <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Activity</p>
-          {activity.length === 0 && (
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>No activity yet.</p>
-          )}
-          {activity.map(a => {
-            const detail = activityDetail(a)
-            return (
-              <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                <div>
-                  <p style={{ fontSize: '0.82rem', fontWeight: 600, color: 'white', margin: 0 }}>{activityLabel(a.type)}</p>
-                  {detail && <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>{detail}</p>}
-                </div>
-                <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.35)', margin: 0, flexShrink: 0, marginLeft: '10px' }}>
-                  {new Date(a.created_at).toLocaleDateString()} {new Date(a.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
-                </p>
-              </div>
-            )
-          })}
-        </div>
-
-        {/* Event details */}
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-            <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: 0 }}>Details</p>
-            {!detailsOpen && (
-              <button onClick={() => setDetailsOpen(true)} style={{ background: 'none', border: 'none', color: '#5BBFBF', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', fontWeight: 700 }}>
-                <Pencil size={12} /> Edit
-              </button>
-            )}
-          </div>
-
-          {!detailsOpen && [
-            ['Email', est.client_email], ['Phone', est.client_phone], ['Event', labelForEventType(est.event_type)],
-            ['Date', est.event_date], ['Venue', est.venue],
-            ['Valid Until', est.valid_until ? new Date(est.valid_until + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null],
-            ['Notes', est.notes],
-          ].filter(([, v]) => v).map(([label, value], i) => (
-            <div key={i} style={{ display: 'flex', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-              <p style={{ width: '90px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', flexShrink: 0, margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</p>
-              <p style={{ fontSize: '13px', fontWeight: 500, color: 'white', margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', minWidth: 0 }}>{value}</p>
-            </div>
-          ))}
-
-          {detailsOpen && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
-              {[
-                { label: 'Client Name', value: dName, set: setDName, type: 'text' },
-                { label: 'Email', value: dEmail, set: setDEmail, type: 'email' },
-                { label: 'Phone', value: dPhone, set: setDPhone, type: 'tel' },
-                { label: 'Event Type', value: dEventType, set: setDEventType, type: 'select' },
-                { label: 'Event Date', value: dEventDate, set: setDEventDate, type: 'date' },
-                { label: 'Venue', value: dVenue, set: setDVenue, type: 'text' },
-                { label: 'Valid Until (prices held until)', value: dValidUntil, set: setDValidUntil, type: 'date' },
-                { label: 'Notes', value: dNotes, set: setDNotes, type: 'textarea' },
-              ].map(f => (
-                <div key={f.label}>
-                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>{f.label}</label>
-                  {f.type === 'select' ? (
-                    <select
-                      value={f.value} onChange={e => f.set(e.target.value)}
-                      style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '10px 12px', fontSize: '0.85rem', color: 'white', boxSizing: 'border-box', appearance: 'none' }}
-                    >
-                      <option value="" style={{ background: '#0D0F0F' }}>Select an event type…</option>
-                      {CONFIGURATOR_EVENT_TYPES.map(et => (
-                        <option key={et.id} value={et.id} style={{ background: '#0D0F0F' }}>{et.label}</option>
-                      ))}
-                    </select>
-                  ) : f.type === 'textarea' ? (
-                    // Notes can be long: a real note box that grows, 16px so iPhone doesn't zoom.
-                    <textarea
-                      value={f.value} onChange={e => f.set(e.target.value)} rows={6}
-                      placeholder="Anything to remember about this event…"
-                      style={{ width: '100%', minHeight: '140px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '12px', fontSize: '16px', lineHeight: 1.5, color: 'white', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
-                    />
-                  ) : (
-                    <input
-                      type={f.type} value={f.value} onChange={e => f.set(e.target.value)}
-                      style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '10px 12px', fontSize: '0.85rem', color: 'white', boxSizing: 'border-box' }}
-                    />
-                  )}
-                </div>
-              ))}
-              <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                <button onClick={() => { setDetailsOpen(false); setDName(est.client_name); setDEmail(est.client_email); setDPhone(est.client_phone ?? ''); setDEventType(est.event_type ?? ''); setDEventDate(est.event_date ?? ''); setDVenue(est.venue ?? ''); setDNotes(est.notes ?? ''); setDValidUntil(est.valid_until ?? '') }} style={{ flex: 1, padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: '0.82rem', cursor: 'pointer' }}>Cancel</button>
-                <button onClick={saveDetails} disabled={saving || !dName || !dEmail} style={{ flex: 1, padding: '10px', borderRadius: '8px', background: '#5BBFBF', border: 'none', color: '#0D0F0F', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Save</button>
-              </div>
-            </div>
-          )}
-        </div>
-
+        <div className="est-cols">
+        <div className="est-main">
+          <div className="est-o5">
         {/* Selection */}
         <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
@@ -1030,7 +862,8 @@ function EstimateDetailInner() {
             </div>
           )}
         </div>
-
+          </div>
+          <div className="est-o6">
         {/* Pricing + Discount */}
         <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '16px' }}>
           {balance.lineDiscountAmount > 0 && (
@@ -1188,7 +1021,172 @@ function EstimateDetailInner() {
             </div>
           )}
         </div>
+          </div>
+        </div>
+        <div className="est-side">
+          <div className="est-o1">
+        {/* Share link + actions */}
+        <div style={{ background: 'rgba(91,191,191,0.06)', border: '1px solid rgba(91,191,191,0.2)', borderRadius: '14px', padding: '16px 18px', marginBottom: '20px' }}>
+          <p style={{ fontSize: '11px', fontWeight: 700, color: '#5BBFBF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Client Share Link</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+            <p style={{ flex: 1, fontSize: '0.78rem', color: 'rgba(255,255,255,0.6)', wordBreak: 'break-all', margin: 0 }}>{shareUrl}</p>
+            <button onClick={copyLink} style={{ background: copied ? '#5BBFBF' : 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', flexShrink: 0 }}>
+              {copied ? <Check size={15} color="#0D0F0F" /> : <Copy size={15} color="rgba(255,255,255,0.6)" />}
+            </button>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+            <a href={studioPreviewUrl} target="_blank" rel="noopener noreferrer" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: '#5BBFBF', color: '#0D0F0F', borderRadius: '10px', padding: '10px', fontWeight: 700, fontSize: '0.82rem', textDecoration: 'none' }}>
+              Open <ExternalLink size={13} />
+            </a>
+            <a href={`/api/studio/estimates/${est.id}/pdf`} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.7)', borderRadius: '10px', padding: '10px', fontWeight: 600, fontSize: '0.82rem', textDecoration: 'none' }}>
+              PDF <Download size={13} />
+            </a>
+          </div>
+          <button
+            onClick={sendEmail}
+            disabled={emailSending}
+            style={{
+              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+              background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.85)',
+              border: 'none', borderRadius: '10px', padding: '10px', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer',
+            }}
+          >
+            <Mail size={13} /> {emailSending ? 'Sending…' : `Email ${docLabel} to Client`}
+          </button>
+          {emailSent && (
+            <p style={{ fontSize: '0.75rem', color: '#5BBFBF', textAlign: 'center', marginTop: '8px' }}>✓ Sent to {emailSent}</p>
+          )}
+          <button
+            onClick={duplicateEstimate}
+            disabled={duplicating}
+            style={{
+              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+              background: 'none', color: 'rgba(255,255,255,0.5)',
+              border: 'none', borderTop: '1px solid rgba(91,191,191,0.15)', padding: '12px 0 0', marginTop: '10px',
+              fontWeight: 600, fontSize: '0.78rem', cursor: 'pointer',
+            }}
+          >
+            <Files size={13} /> {duplicating ? 'Duplicating…' : 'Duplicate as a New Estimate'}
+          </button>
+        </div>
+          </div>
+          <div className="est-o2">
+        {/* Versions: same link, updated in place. Shows what the client was told changed. */}
+        {(est.version ?? 1) > 1 && (() => {
+          const history = est.version_history ?? []
+          const changeRounds = history.length
+          const hourly = selCustomItems.findIndex(it => it.kind === 'hourly')
+          return (
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'white', margin: 0 }}>Version {est.version}</p>
+                <button onClick={() => setHistoryOpen(o => !o)} style={{ background: 'none', border: 'none', color: '#5BBFBF', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>
+                  {historyOpen ? 'Hide changes' : 'What changed'}
+                </button>
+              </div>
+              <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', margin: '4px 0 0' }}>Same link. The client sees the newest version and what changed.</p>
+              {historyOpen && [...history].reverse().map(h => (
+                <div key={h.version} style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                  <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 4px' }}>
+                    Version {h.version} · {new Date(h.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {fmt(h.total)}
+                  </p>
+                  {h.changes.map((c, ci) => (
+                    <p key={ci} style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', margin: '2px 0 0' }}>• {c}</p>
+                  ))}
+                </div>
+              ))}
+              {changeRounds >= FREE_CHANGE_ROUNDS && (
+                <div style={{ marginTop: '12px', background: 'rgba(201,169,110,0.08)', border: '1px solid rgba(201,169,110,0.25)', borderRadius: '10px', padding: '10px 12px' }}>
+                  <p style={{ fontSize: '0.78rem', color: '#C9A96E', margin: 0, lineHeight: 1.45 }}>
+                    {changeRounds} rounds of changes so far ({FREE_CHANGE_ROUNDS} included). Your time is worth charging for.
+                  </p>
+                  {hourly >= 0 ? (
+                    <button onClick={() => changeHours(hourly, 1)} style={{ marginTop: '8px', background: '#C9A96E', border: 'none', borderRadius: '8px', padding: '8px 12px', color: '#0D0F0F', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                      Add 1 hour of planning
+                    </button>
+                  ) : (
+                    <button onClick={() => { setSelectionOpen(true); addPlanningAndSourcing() }} style={{ marginTop: '8px', background: '#C9A96E', border: 'none', borderRadius: '8px', padding: '8px 12px', color: '#0D0F0F', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                      Add planning time
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })()}
+          </div>
+          <div className="est-o4">
+        {/* Event details */}
+        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+            <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: 0 }}>Details</p>
+            {!detailsOpen && (
+              <button onClick={() => setDetailsOpen(true)} style={{ background: 'none', border: 'none', color: '#5BBFBF', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem', fontWeight: 700 }}>
+                <Pencil size={12} /> Edit
+              </button>
+            )}
+          </div>
 
+          {!detailsOpen && [
+            ['Email', est.client_email], ['Phone', est.client_phone], ['Event', labelForEventType(est.event_type)],
+            ['Date', est.event_date], ['Venue', est.venue],
+            ['Valid Until', est.valid_until ? new Date(est.valid_until + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null],
+            ['Notes', est.notes],
+          ].filter(([, v]) => v).map(([label, value], i) => (
+            <div key={i} style={{ display: 'flex', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+              <p style={{ width: '90px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', flexShrink: 0, margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</p>
+              <p style={{ fontSize: '13px', fontWeight: 500, color: 'white', margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', minWidth: 0 }}>{value}</p>
+            </div>
+          ))}
+
+          {detailsOpen && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
+              {[
+                { label: 'Client Name', value: dName, set: setDName, type: 'text' },
+                { label: 'Email', value: dEmail, set: setDEmail, type: 'email' },
+                { label: 'Phone', value: dPhone, set: setDPhone, type: 'tel' },
+                { label: 'Event Type', value: dEventType, set: setDEventType, type: 'select' },
+                { label: 'Event Date', value: dEventDate, set: setDEventDate, type: 'date' },
+                { label: 'Venue', value: dVenue, set: setDVenue, type: 'text' },
+                { label: 'Valid Until (prices held until)', value: dValidUntil, set: setDValidUntil, type: 'date' },
+                { label: 'Notes', value: dNotes, set: setDNotes, type: 'textarea' },
+              ].map(f => (
+                <div key={f.label}>
+                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>{f.label}</label>
+                  {f.type === 'select' ? (
+                    <select
+                      value={f.value} onChange={e => f.set(e.target.value)}
+                      style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '10px 12px', fontSize: '0.85rem', color: 'white', boxSizing: 'border-box', appearance: 'none' }}
+                    >
+                      <option value="" style={{ background: '#0D0F0F' }}>Select an event type…</option>
+                      {CONFIGURATOR_EVENT_TYPES.map(et => (
+                        <option key={et.id} value={et.id} style={{ background: '#0D0F0F' }}>{et.label}</option>
+                      ))}
+                    </select>
+                  ) : f.type === 'textarea' ? (
+                    // Notes can be long: a real note box that grows, 16px so iPhone doesn't zoom.
+                    <textarea
+                      value={f.value} onChange={e => f.set(e.target.value)} rows={6}
+                      placeholder="Anything to remember about this event…"
+                      style={{ width: '100%', minHeight: '140px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '12px', fontSize: '16px', lineHeight: 1.5, color: 'white', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
+                    />
+                  ) : (
+                    <input
+                      type={f.type} value={f.value} onChange={e => f.set(e.target.value)}
+                      style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '10px 12px', fontSize: '0.85rem', color: 'white', boxSizing: 'border-box' }}
+                    />
+                  )}
+                </div>
+              ))}
+              <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+                <button onClick={() => { setDetailsOpen(false); setDName(est.client_name); setDEmail(est.client_email); setDPhone(est.client_phone ?? ''); setDEventType(est.event_type ?? ''); setDEventDate(est.event_date ?? ''); setDVenue(est.venue ?? ''); setDNotes(est.notes ?? ''); setDValidUntil(est.valid_until ?? '') }} style={{ flex: 1, padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: '0.82rem', cursor: 'pointer' }}>Cancel</button>
+                <button onClick={saveDetails} disabled={saving || !dName || !dEmail} style={{ flex: 1, padding: '10px', borderRadius: '8px', background: '#5BBFBF', border: 'none', color: '#0D0F0F', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Save</button>
+              </div>
+            </div>
+          )}
+        </div>
+          </div>
+          <div className="est-o7">
         {/* Payment ledger */}
         <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '16px' }}>
           <div style={{ padding: '14px 18px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1260,11 +1258,36 @@ function EstimateDetailInner() {
             </div>
           )}
         </div>
-
+          </div>
+          <div className="est-o8">
         <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.25)', textAlign: 'center', marginBottom: '28px' }}>
           "Add" payments for Zelle, check, or cash Monica takes directly. Card payments through the client link record automatically.
         </p>
-
+          </div>
+          <div className="est-o3">
+        {/* Activity — operational proof of what clients saw and what payment events ran. */}
+        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
+          <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Activity</p>
+          {activity.length === 0 && (
+            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>No activity yet.</p>
+          )}
+          {activity.map(a => {
+            const detail = activityDetail(a)
+            return (
+              <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                <div>
+                  <p style={{ fontSize: '0.82rem', fontWeight: 600, color: 'white', margin: 0 }}>{activityLabel(a.type)}</p>
+                  {detail && <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>{detail}</p>}
+                </div>
+                <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.35)', margin: 0, flexShrink: 0, marginLeft: '10px' }}>
+                  {new Date(a.created_at).toLocaleDateString()} {new Date(a.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+                </p>
+              </div>
+            )
+          })}
+        </div>
+          </div>
+          <div className="est-o9">
         {/* Delete — deliberately placed last, low-emphasis, and gated behind
             a confirm step since this destroys a real client record. The API
             itself also refuses to delete anything with recorded payments. */}
@@ -1291,6 +1314,9 @@ function EstimateDetailInner() {
           {deleteError && (
             <p style={{ fontSize: '0.78rem', color: '#f87171', textAlign: 'center', marginTop: '10px' }}>{deleteError}</p>
           )}
+        </div>
+          </div>
+        </div>
         </div>
       </div>
 
