@@ -2,7 +2,18 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (latest): Step 6a built — Leads, Clients, Schedule on iPad/computers (same draft PR #7, NOT live)
+## 2026-12-12 (latest): Steps 2–6a are LIVE
+
+Shawn approved; PR #7 merged to `main` (`f7a69de`), Vercel production deploy confirmed successful. Live now: Studio sidebar + Light/Dark/Auto, the estimate workspace (sections, phone "Ready · Next", Preview as client), section cards on the client page and PDF, the Estimates table, the Price List library, and Leads/Clients/Schedule on wide screens. The sections below still describe each piece and its test steps.
+
+- Monica sees the new estimate screen next time she opens Studio (it refreshes itself). Shawn: give her a heads-up.
+- Still open: Anika's draft shows Planning 8 hrs ($520), total $1,770. Confirm it's intended.
+- Next: Grab & Go mockup (waiting on Shawn: go-ahead, delivery fee, pickup address). Decisions so far in DECISIONS.md "GRAB & GO SHOP".
+
+---
+
+
+## 2026-12-12: Step 6a built — Leads, Clients, Schedule on iPad/computers (same draft PR #7, NOT live)
 
 - **Leads and Clients** work like Mail on wide screens: the list on the left, the person on the right (highlighted row). Nothing open yet → the right side says what to do. Phone and iPad portrait keep the sheet from the bottom.
 - **Add someone / Remove? / Block this date?** are centered cards on wide screens instead of sheets stretched across.

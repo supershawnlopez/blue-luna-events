@@ -74,7 +74,7 @@ Exit criteria for Phase 1:
 - Phase C: seasonal nurture (4–6/yr), birthday anniversary + baby shower → first birthday, corporate quarterly/holiday check-in, referral "share this link", "what changed?" email with one-tap reasons, Growth report (inquiries → estimates → bookings, lost-reason chart).
 - Campaign blasts still send to the `contacts` table only. Phase B moves the email audience to everyone (leads + clients) minus unsubscribes.
 
-**Studio on every screen + Estimate Workspace — order approved by Shawn 2026-12-12 (Jony + Steve led):**
+**Studio on every screen + Estimate Workspace — order approved by Shawn 2026-12-12 (Jony + Steve led). Steps 2–6a LIVE 2026-12-12 (PR #7 merged, f7a69de):**
 1. Jony's clickable mockup of the estimate workspace, approved by Shawn + Monica before code. Mockup: https://claude.ai/artifact/37DaHYnc4Y55Di4UfY6n9H (Light / Dark / Auto switch).
 2. ✅ BUILT 2026-12-12 (draft PR, not live): Studio frame on every device: left sidebar on iPad/computers, bottom bar on phone; Windows fonts/scrollbars; 1366×768 laptops; no install needed (works in Chrome/Edge/Safari tab). Appearance setting Light / Dark / Auto (Auto follows the device).
 3. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Build the approved estimate workspace (outline of containers, open container, summary panel, guided "Ready · Next", side-by-side client preview).
