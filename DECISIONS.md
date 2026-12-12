@@ -461,3 +461,9 @@ Also fixed same session, real feedback from Shawn testing: the Selection editor 
   - Arches and columns leave nothing to return: the frame/base is the client's to keep.
   - Rentals are pickup only with a refundable damage deposit, about $100 (other shops ask $50–150).
   - Mockup: https://claude.ai/artifact/5TSmD7buB4ERcZPpWTZphd
+- Round 3, team pricing from Tucson/Phoenix research (Shawn approved for the mockup 2026-12-12; Monica still to approve):
+  - Organic $25/ft, Classic $20/ft (garlands, arches, each column). Garlands 4-20 ft (min $100 organic).
+  - Extra colors: 1 included, +$2/ft per extra color, at least $20 (columns: per column).
+  - Arches sold by feet of balloons (Small 8 / Medium 12 / Large 16 / Extra large 20 ft) + $35 frame the client keeps; over 8 ft tall = delivery only. Open: did Shawn's "12 ft max" mean tall or feet of balloons?
+  - Delivery: $40 up to 10 miles, $60 up to 20, farther Monica quotes. Order at least 5 days ahead. Rentals $100 refundable deposit.
+  - Market seen: grab-and-go $20-28/ft (Phoenix mostly $25-26); extra color ~$20; Tucson studio local delivery $50.
