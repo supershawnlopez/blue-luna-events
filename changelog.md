@@ -5,7 +5,7 @@
 ---
 
 
-## 2026-12-12 — Grab & Go shop built (Claude Code, draft PR #8, NOT live)
+## 2026-12-12 — Grab & Go shop LIVE (Claude Code, PR #8 merged `dee2474`)
 - New public page `/grab-and-go` (in the menu + footer + sitemap): garlands, arches, columns (size, Organic/Classic, 1-4 colors, drawn to scale next to a person), DIY kit + centerpieces, rentals. Pickup or delivery by ZIP, a day 5+ days out, a time of day, contact info, review, send.
 - `POST /api/grab-and-go/request` re-prices on the server, saves to `grab_go_requests`, emails Monica + the client, pushes Monica's phone.
 - Studio → Grab & Go (sidebar + Home): list / detail, set the time, Make the estimate, text preview → Open in Messages → Did it send?, pickup address saved privately, close / reopen.

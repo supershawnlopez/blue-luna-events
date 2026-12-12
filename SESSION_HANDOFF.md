@@ -2,16 +2,16 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (newest): Grab & Go shop built (draft PR #8, NOT live)
+## 2026-12-12 (newest): Grab & Go shop is LIVE (PR #8 merged, `dee2474`, Vercel production deploy confirmed)
 
 - **Website:** new page bluelunaevents.com/grab-and-go (menu + footer). Clients pick garlands / arches / columns (size, style, up to 4 colors, drawn to scale next to a person), extras, rentals; pickup or delivery by ZIP; a day at least 5 days out and a time of day; then send. No bouquets. Prices: DECISIONS.md "GRAB & GO SHOP" (one file: `src/lib/grabAndGo.ts`).
 - **When someone orders:** Monica gets an email + a phone notification; the client sees "Request sent" + gets an email. No automatic text (needs Twilio, paused).
 - **Studio → Grab & Go** (sidebar, Home quick action): tap the order → pick a time → Make the estimate (normal 50% deposit link) → Open in Messages (text already typed) → "Did it send?". "That day doesn't work" writes a polite ask for another day. The pickup address is typed once at the top and only goes in her texts, never on the site.
 - **Database (applied live by Claude):** `20261212200000_grab_go_requests.sql`.
-- **Still open:** Monica's OK on prices; "12 ft arch max" = tall or feet of balloons (now up to 20 ft of balloons, about 8½ ft tall); Shawn's OK to go live.
+- **Still open:** Monica's OK on prices; "12 ft arch max" = tall or feet of balloons (now up to 20 ft of balloons, about 8½ ft tall). Shawn said go live without waiting on these.
 - Earlier, still open: Anika's draft shows Planning 8 hrs ($520), total $1,770. Confirm it's intended.
 
-**Shawn, test (PR #8 preview link):**
+**Shawn, test (live site):**
 1. Phone: /grab-and-go → Balloon Garland → 10 ft, 3 colors → Add → Deliver it to me, a Tucson ZIP → pick a day + Afternoon → your own name/phone/email → Review → Send. You get the client email; Monica gets hers.
 2. Studio → Grab & Go → your test order → type the pickup address at the top → pick a time → Make the estimate → Open in Messages (send it to yourself) → Yes, sent.
 3. Close the test order when done (and delete the test estimate under Estimates).
