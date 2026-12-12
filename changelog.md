@@ -13,7 +13,12 @@
 
 ---
 
-## Session: December 12, 2026 (latest) — Step 4: Estimates table
+## Session: December 12, 2026 (latest) — Step 5: Price List library
+**AI:** Claude Code. Migration `20261212180000_catalog_library.sql` applied live (additive). `src/lib/catalog.ts` (shared type, field validation, "From $X"). Catalog API accepts/validates section, photo_url, options (sizes), cost, vendor, show_on_website; price = smallest size. Price List rebuilt (`catalog.css`): section groups, photo cards / phone rows, editor drawer with My Work photo picker, sizes, private cost + vendor with margin, website toggle, two-tap Remove. Estimate Add sheet lists the section's items with photos, size chips fill the price, save-to-Price-List keeps the section. Checked: build clean; Playwright iPhone 15 Pro, iPad Pro portrait, 1366×768, 1440×900 × light/dark with real data and with test photos/sizes injected in the browser only (no writes): no errors, no sideways scroll; estimates table re-checked.
+
+---
+
+## Session: December 12, 2026 (later) — Step 4: Estimates table
 **AI:** Claude Code. `/studio/estimates` shows a table when its content area is 640px+ (container query, `list.css`): client, event, date, stage, waiting on (you / client / done), total; search, filter chips, sortable columns, two-tap delete, invoice amount still owed. Phone list unchanged. Workspace color tokens moved to `studio.css` so screens share them. Fixed a hydration mismatch when opening `?tab=trash` (tab now read after mount). Checked: build clean; Playwright iPhone 15 Pro, iPad Pro portrait + landscape, 1366×768, 1440×900 × light/dark on all three tabs plus filter, sort and delete-confirm: no errors, no sideways scroll; workspace re-checked.
 
 ---

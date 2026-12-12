@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { serverClient } from '@/lib/supabase'
+import { cleanCatalogFields } from '@/lib/catalog'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,11 @@ export async function POST(req: NextRequest) {
   const body = await req.json()
   const label = String(body.label ?? '').trim()
   const pricingType = body.pricing_type === 'per_unit' ? 'per_unit' : 'flat'
-  const price = Number(body.price)
+  const { fields, error: fieldError } = cleanCatalogFields(body)
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 })
+  const opts = (fields.options as { price: number }[] | undefined) ?? []
+  // With sizes, the item price is the lowest size ("from $X").
+  const price = opts.length ? Math.min(...opts.map(o => o.price)) : Number(body.price)
 
   if (!label) return NextResponse.json({ error: 'Label is required' }, { status: 400 })
   if (!price || price <= 0) return NextResponse.json({ error: 'Price must be greater than zero' }, { status: 400 })
@@ -35,6 +40,7 @@ export async function POST(req: NextRequest) {
       pricing_type: pricingType,
       price,
       unit: pricingType === 'per_unit' ? body.unit : null,
+      ...fields,
     }])
     .select('*')
     .single()

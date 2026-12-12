@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Copy, Files, Check, ExternalLink, Download, 
 import { AppearanceSwitch } from '@/components/studio/StudioFrame'
 import { computeBalance, computeLinePrice, lineItemSavings, customItemsNetTotal, recalcItems, sectionOf, ESTIMATE_SECTIONS, DEFAULT_SOURCING_FEE_PERCENT, DEFAULT_COORDINATION_RATE, DEFAULT_COORDINATION_HOURS, FREE_CHANGE_ROUNDS, type EstimatePayment, type CustomItem, type EstimateSection } from '@/lib/estimateBalance'
 import './workspace.css'
+import { priceLine, type CatalogItem } from '@/lib/catalog'
 import type { VersionEntry } from '@/lib/estimateVersions'
 import { labelForAddOn, labelForEventType, CONFIGURATOR_EVENT_TYPES } from '@/lib/config'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
@@ -38,14 +39,6 @@ type Estimate = {
   version_history?: VersionEntry[] | null
 }
 
-type CatalogItem = {
-  id: string
-  label: string
-  description: string | null
-  pricing_type: 'flat' | 'per_unit'
-  price: number
-  unit: string | null
-}
 
 type ActivityEntry = {
   id: string
@@ -190,6 +183,8 @@ function EstimateDetailInner() {
   const [selCustomItems, setSelCustomItems] = useState<CustomItem[]>([])
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([])
   const [newItemCatalogId, setNewItemCatalogId] = useState<string>('')
+  const [newItemSize, setNewItemSize] = useState<string>('')
+  const [libAll, setLibAll] = useState(false)
   const [newItemLabel, setNewItemLabel] = useState('')
   const [newItemDescription, setNewItemDescription] = useState('')
   const [newItemPrice, setNewItemPrice] = useState('')
@@ -412,6 +407,8 @@ function EstimateDetailInner() {
 
   function resetItemForm() {
     setNewItemCatalogId('')
+    setNewItemSize('')
+    setLibAll(false)
     setNewItemLabel('')
     setNewItemDescription('')
     setNewItemPrice('')
@@ -436,14 +433,27 @@ function EstimateDetailInner() {
     const item = catalogItems.find(c => c.id === catalogId)
     if (!item) { setNewItemLabel(''); setNewItemDescription(''); setNewItemPrice(''); setNewItemQty(''); return }
     setNewItemDiscValue(''); setNewItemDiscNote('')
+    setNewItemSize('')
     setNewItemLabel(item.label)
     setNewItemDescription(item.description ?? '')
-    if (item.pricing_type === 'per_unit') {
+    if (item.options?.length) {
+      // Sizes: price comes from the size she picks.
+      setNewItemPrice('')
+    } else if (item.pricing_type === 'per_unit') {
       setNewItemQty('')
       setNewItemPrice('')
     } else {
       setNewItemPrice(String(item.price))
     }
+  }
+
+  function chooseSize(label: string) {
+    const item = catalogItems.find(c => c.id === newItemCatalogId)
+    const opt = item?.options?.find(o => o.label === label)
+    if (!item || !opt) return
+    setNewItemSize(label)
+    setNewItemLabel(`${item.label} (${opt.label})`)
+    setNewItemPrice(String(opt.price))
   }
 
   function updateQty(qty: string) {
@@ -466,7 +476,7 @@ function EstimateDetailInner() {
       fetch('/api/studio/catalog', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label: item.label, description: item.description ?? null, pricing_type: 'flat', price: listPrice }),
+        body: JSON.stringify({ label: item.label, description: item.description ?? null, pricing_type: 'flat', price: listPrice, section: newItemSection }),
       }).then(async r => {
         if (r.ok) {
           const saved = await r.json()
@@ -1074,20 +1084,38 @@ function EstimateDetailInner() {
         <h4>{editingItemIndex !== null ? 'Edit item' : `Add to ${wsOf(sheetSec).name}`}</h4>
         <p className="lead">{editingItemIndex !== null ? 'Change it, or move it to a different part of the estimate.' : 'It lands in this section, so it can’t end up in the wrong place.'}</p>
 
-        {editingItemIndex === null && catalogItems.length > 0 && (
-          <>
-            <div className="ew-sub2">From your Price List</div>
-            <div className="ew-lib">
-              {catalogItems.map(c => (
-                <button key={c.id} type="button" className={newItemCatalogId === c.id ? 'on' : ''} onClick={() => selectCatalogItem(newItemCatalogId === c.id ? '' : c.id)}>
-                  <span>{c.label}{c.description && <small>{c.description}</small>}</span>
-                  <b style={{ whiteSpace: 'nowrap' }}>{fmt(Number(c.price))}{c.pricing_type === 'per_unit' ? `/${c.unit}` : ''}</b>
-                </button>
-              ))}
-            </div>
-            <div className="ew-sub2">{newItemCatalogId ? 'Check the details' : 'Or type your own'}</div>
-          </>
-        )}
+        {editingItemIndex === null && catalogItems.length > 0 && (() => {
+          const inSec = catalogItems.filter(c => (c.section ?? 'decor') === sheetSec)
+          const lib = libAll || inSec.length === 0 ? catalogItems : inSec
+          return (
+            <>
+              <div className="ew-sub2">From your Price List{!libAll && inSec.length > 0 ? ` · ${wsOf(sheetSec).short}` : ''}</div>
+              <div className="ew-lib">
+                {lib.map(c => (
+                  <button key={c.id} type="button" className={newItemCatalogId === c.id ? 'on' : ''} onClick={() => selectCatalogItem(newItemCatalogId === c.id ? '' : c.id)}>
+                    <i className="th" style={c.photo_url ? undefined : { background: 'var(--ew-ink-soft)' }}>{c.photo_url && <img src={c.photo_url} alt="" loading="lazy" />}</i>
+                    <span className="tx">{c.label}{c.description && <small>{c.description}</small>}</span>
+                    <b style={{ whiteSpace: 'nowrap' }}>{priceLine(c)}</b>
+                  </button>
+                ))}
+              </div>
+              {inSec.length > 0 && inSec.length < catalogItems.length && (
+                <button type="button" className="ew-link" style={{ marginTop: 8 }} onClick={() => setLibAll(v => !v)}>{libAll ? `Only ${wsOf(sheetSec).short} items` : 'Show everything in my Price List'}</button>
+              )}
+              {selectedCatalogItem && selectedCatalogItem.options?.length > 0 && (
+                <>
+                  <div className="ew-sub2">Pick a size</div>
+                  <div className="ew-chips">
+                    {selectedCatalogItem.options.map(o => (
+                      <button key={o.label} type="button" className={newItemSize === o.label ? 'on' : ''} onClick={() => chooseSize(o.label)}>{o.label} · {fmt(Number(o.price))}</button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div className="ew-sub2">{newItemCatalogId ? 'Check the details' : 'Or type your own'}</div>
+            </>
+          )
+        })()}
 
         <div className="ew-fields" style={{ padding: 0 }}>
           <div className="ew-f wide"><label htmlFor="it-n">Item</label><input id="it-n" value={newItemLabel} placeholder="What is it?" onChange={e => setNewItemLabel(e.target.value)} /></div>

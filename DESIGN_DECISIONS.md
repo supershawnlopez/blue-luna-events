@@ -186,3 +186,9 @@ Every Blue Luna Events screen must look like a $10,000 agency built it. Clean. E
 - A table above 640px of content; the phone keeps full-width rows with swipe-to-delete.
 - Every row says who it is waiting on: You (gold), the client's first name (grey), or Booked/Done/Closed (teal). Chips filter by it.
 - Desktop delete is two taps on the row's trash icon (no swipe with a mouse); still a soft delete to Trash.
+
+## [2026-12-12] Price List library (step 5)
+- Price List is grouped by estimate section with the same section colors; photo cards on wide screens, rows on phone.
+- Private numbers (her cost, where she buys it, what she keeps) live in a gold "Only you see this" box and are never copied onto an estimate.
+- Photos come from My Work (no second photo library). Sizes each carry their own price; the item shows "From $X".
+- The estimate's Add sheet shows only that section's items first, with a link to show everything.

@@ -2,7 +2,21 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (latest): Step 4 built — Estimates list as a table on iPad/computers (same draft PR #7, NOT live)
+## 2026-12-12 (latest): Step 5 built — Price List is a library (same draft PR #7, NOT live)
+
+- **Price List** is grouped by the estimate sections (Your Décor / Sourced for You / Planning / Delivery) with filter chips and search. Computers/iPad: photo cards. Phone: rows with a photo.
+- Each item can have: a **photo chosen from My Work**, **sizes with their own prices** ("From $300"), the **section** it belongs to, and a gold **"Only you see this"** box with her cost and where she buys it ("You keep $220 (73%)"). Sourced items are priced at her cost. **Show on the website** is saved for the Grab & Go shop (nothing shows on the site yet).
+- **Estimate → "Add to Your Décor"** now lists that section's items with photos (button to show everything), and items with sizes show size chips that fill in the price.
+- "Also save to my Price List" saves into the section she's in.
+- **Database (applied live by Claude):** `20261212180000_catalog_library.sql` adds `section`, `photo_url`, `options`, `cost`, `vendor`, `show_on_website` to `catalog_items`. Additive only; all 11 existing items are Décor, unchanged.
+- Not done here (left for the Grab & Go step): moving the website packages from `config.ts` into the database.
+- Suggestion for Monica: "Balloon Column Pair (6 ft)" and "(8 ft)" could become one item with two sizes. Not changed.
+
+**Shawn, test:** Studio → Price List → tap an item → Choose from My Work → pick a photo → Add a size (6 ft $300, 8 ft $400) → type a cost → Save. Then open an estimate → Your Décor → Add to Your Décor → the item shows its photo; tap it, pick 8 ft → price fills in. Cancel if you don't want it on the estimate.
+
+---
+
+## 2026-12-12 (later): Step 4 built — Estimates list as a table on iPad/computers (same draft PR #7, NOT live)
 
 - **iPad / Mac / Dell:** Estimates is a table: Client (with the day it was started, to tell duplicates apart), Event, Event date, Stage, **Waiting on**, Total. Search box, "+ New estimate", tabs Estimates / Invoices / Trash.
 - **Waiting on** says who moves it next: **You** (Send it / Finish it / Collect $X after the event), the **client's first name** (To accept / Deposit $X / $X left), or Booked / Done / Closed (date passed).
