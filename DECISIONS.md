@@ -453,3 +453,11 @@ Also fixed same session, real feedback from Shawn testing: the Selection editor 
 - Two ways to get it: Pickup or Delivery. Both by appointment only. Delivery costs extra (amount not set yet).
 - Monica must have an easy way to agree on the pickup/delivery day and time with the client.
 - Items: not decided yet.
+- Round 2 (Shawn, later 2026-12-12):
+  - Delivery fee goes by distance from the studio (ZIP-code rings in the mockup: $25/$40/$55/$75 samples, farther = Monica quotes). Pickup is at the studio; its address only goes out in Monica's confirmation text, never on the public page.
+  - Catalog shape: garlands (by the foot, 4–20 ft), arches, straight columns; Organic or Classic style; 1 to 4 colors.
+  - Every extra color costs more (balloons + labor). Base rates come from her existing Price List ($25/ft garland, $25/ft per column). Extra-color amount not set ($15 placeholder; other shops charge $15–30).
+  - Arches max 12 ft. Over 8 ft is delivery only.
+  - Arches and columns leave nothing to return: the frame/base is the client's to keep.
+  - Rentals are pickup only with a refundable damage deposit, about $100 (other shops ask $50–150).
+  - Mockup: https://claude.ai/artifact/5TSmD7buB4ERcZPpWTZphd
