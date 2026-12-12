@@ -4,6 +4,15 @@
 
 ---
 
+
+## [2026-12-12] Studio is a real back-office tool on every screen (Jony + Steve, approved by Shawn)
+- Monica thinks in categories and containers. An estimate is a set of labeled containers (Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send), each with its own icon, tint, subtotal and "ready" check.
+- Big screens: Studio sidebar | outline of containers | the open container | summary (total, deposit, version, Preview, Review & Send). iPad: icon rail + container chips. Phone: chips, one container, total bar above the tab bar.
+- Guided the first time ("Ready · Next: …"), free to jump after. "Add" lives inside each container so items can't land in the wrong place.
+- Appearance: Light / Dark / Auto (Auto follows the device), like every Apple app.
+- Must work on iPad Pro, Mac, Dell/HP and locked-down work computers in a browser tab, including 1366×768 screens and Windows fonts.
+- Design first: a clickable mockup is approved by Shawn and Monica before any build. No quick fixes.
+
 ## BRAND COLOR (LOCKED)
 
 **Teal (`#5BBFBF`) is the sole sitewide primary accent color, outside graduation pages.**

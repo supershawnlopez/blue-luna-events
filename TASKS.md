@@ -74,6 +74,15 @@ Exit criteria for Phase 1:
 - Phase C: seasonal nurture (4–6/yr), birthday anniversary + baby shower → first birthday, corporate quarterly/holiday check-in, referral "share this link", "what changed?" email with one-tap reasons, Growth report (inquiries → estimates → bookings, lost-reason chart).
 - Campaign blasts still send to the `contacts` table only. Phase B moves the email audience to everyone (leads + clients) minus unsubscribes.
 
+**Studio on every screen + Estimate Workspace — order approved by Shawn 2026-12-12 (Jony + Steve led):**
+1. Jony's clickable mockup of the estimate workspace, approved by Shawn + Monica before code. Mockup: https://claude.ai/artifact/37DaHYnc4Y55Di4UfY6n9H (Light / Dark / Auto switch).
+2. Studio frame on every device: left sidebar on iPad/computers, bottom bar on phone; Windows fonts/scrollbars; 1366×768 laptops; no install needed (works in Chrome/Edge/Safari tab). Appearance setting Light / Dark / Auto (Auto follows the device).
+3. Build the approved estimate workspace (outline of containers, open container, summary panel, guided "Ready · Next", side-by-side client preview).
+4. Estimates list as a desktop table (client, event, date, stage, total, waiting on whom).
+5. Price List becomes a library that feeds the containers (was Phase 2: photos, sizes × colors, private cost/vendor, website packages into the database).
+6. Leads, Clients, Schedule get the desktop treatment; then the Grab & Go shop (was Phase 3).
+- Parked: commit 7c24f2c on claude/bold-maxwell-b3ppgc (quick two-column estimate screen). Shawn said no quick fix; replace it with step 2–3.
+
 **Estimate Editor 2.0 — 3 phases approved by Shawn 2026-12-12:**
 - ~~Phase 1: sections, planning & sourcing, versions on the same link, client page + PDF, one editor, estimate screen on desktop/iPad~~ — built 2026-12-12 (see SESSION_HANDOFF.md).
 - Phase 2 (NEXT): Catalog 2.0 — photos, size × color options (6/10/15/20 ft, color count), Monica's private cost + vendor ("Sourcing Book", never shown to clients), "show on website", move the website packages from `config.ts` into the database.

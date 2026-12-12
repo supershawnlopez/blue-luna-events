@@ -2,6 +2,18 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
+## 2026-12-12 (later): Desktop audit → plan approved, mockup ready for Monica
+
+Shawn saw the estimate screen on his Mac (line items pushed out of view, phone tab bar stretched wide) and asked for a team audit, not a quick fix. Jony + Steve led; Shawn approved the 6-step order (see TASKS.md top) and asked for Light / Dark / Auto. Monica has only used Google Docs/Sheets, Excel, Word and email, so the tool must teach itself.
+
+- **Mockup (nothing saves):** https://claude.ai/artifact/37DaHYnc4Y55Di4UfY6n9H, checked at Mac 1440, Dell 1366×768, iPad Pro, iPhone, in light and dark.
+- A quick two-column fix is parked on the work branch (commit `7c24f2c`), NOT live. It gets replaced by the real build.
+- **Next:** Shawn + Monica tap through the mockup and send changes; then build step 2 (Studio frame on every device).
+
+**Shawn, test:** open the mockup on phone, iPad and Mac. Tap sections on the left, press "Ready · Next", + / − on Planning hours and the sourcing %, "Add to Your Décor", Preview as client, Review & Send, and Auto / Light / Dark.
+
+---
+
 ## 2026-12-12: Estimate Editor 2.0 — Phase 1 (sections, planning & sourcing, versions)
 
 **Context:** Anika Smith's job (balloon décor + things Monica shops for + coordination) was split across two estimates with a $40/hr line, and Anika kept asking for changes. Team meeting held; Shawn approved: planning/sourcing becomes a real offer, sourcing fee default 15% (changeable to % or flat), market-rate coordination ($65/hr recommended; Tucson planners charge $50–75), a third combined Anika estimate, and a 3-phase rebuild. Earlier the same night: review page made button-only (PR #4, live) and the Notes box made large (PR #5, live).
