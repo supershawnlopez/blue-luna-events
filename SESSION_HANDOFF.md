@@ -1,6 +1,40 @@
 # SESSION_HANDOFF.md — Blue Luna Events Current Truth
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
-*Last updated: December 6, 2026 — Claude Code*
+*Last updated: December 12, 2026 — Claude Code*
+
+## 2026-12-12: Estimate Editor 2.0 — Phase 1 (sections, planning & sourcing, versions)
+
+**Context:** Anika Smith's job (balloon décor + things Monica shops for + coordination) was split across two estimates with a $40/hr line, and Anika kept asking for changes. Team meeting held; Shawn approved: planning/sourcing becomes a real offer, sourcing fee default 15% (changeable to % or flat), market-rate coordination ($65/hr recommended; Tucson planners charge $50–75), a third combined Anika estimate, and a 3-phase rebuild. Earlier the same night: review page made button-only (PR #4, live) and the Notes box made large (PR #5, live).
+
+**Built (Phase 1):**
+- **Sections** on every estimate: Your Décor by Blue Luna / Sourced for You / Planning & Coordination / Delivery, Setup & Cleanup, each with a subtotal. Old estimates are all "Décor" and look the same as before (checked: all 25 live estimates still total exactly what they did).
+- In the Add/Edit Item sheet: **Part of the Estimate** chips, and **Also save to my Price List for next time**.
+- **Add planning & sourcing** (one tap): Planning & Coordination 3 hrs × $65 with −/+ half-hour buttons and an editable rate, plus Sourcing & Handling at 15% of sourced items (or flat $). Studio re-prices both on every save; the server does too.
+- Estimate-wide discounts never come off sourced items (they're at Monica's cost).
+- **Valid Until** date in Details ("Prices held until" on the client page and PDF).
+- **Versions on the same link:** when Monica emails it or copies the link after changing lines, it becomes "Version 2" with a list of what changed ("Added Goblets", "Planning: 3 → 4 hours"). The client page shows "Updated · Version 2 · What changed"; Studio shows the history. After 2 rounds of changes Studio suggests "Add 1 hour of planning".
+- **Client page + PDF:** grouped by section with subtotals, "3 hours × $65/hr" under the coordination line, and a sourced-items terms block (paid in full when ordered, non-refundable once ordered, not responsible for outside-vendor delays) that the accept checkbox includes.
+- **One editor:** "+ New" saves the draft after the event type and opens the full editor ready to add lines.
+- **iPad/desktop:** the estimate screen uses two columns on wide screens.
+- Cents always show two digits ($391.50). PDF long descriptions no longer run into the price.
+- **Database (applied live by Claude):** `20261212120000_estimate_editor_v2.sql` (`valid_until`, `version`, `version_history`, `sent_snapshot`).
+- **Anika's third estimate** (draft, `/q/5466f4e9038deb1b01438ce9ebf42e5a`) converted to the new sections: Décor $873, Sourced for You $264.50 (incl. 15% fee), Planning $195 (3 × $65), Delivery $112.50. Total still $1,445. Her two original estimates are untouched.
+
+Verified: `npm run build` clean; live-data math check (25/25 unchanged); Playwright against the real database at iPhone SE, iPhone 15 Pro Max, iPad landscape, desktop (no overflow, no errors, screenshots read-only); PDF rendered and checked.
+
+**Still open (defaults in place, Monica can change any of them):** $65/hr, 15% fee, 2 free change rounds, home walkthrough free or $50 credited, Grab & Go as a separate priced page.
+
+**Next:** Phase 2 Catalog 2.0 (photos, sizes × colors, private cost/vendor, show on website), then Phase 3 Grab & Go shop.
+
+**Shawn, test after deploy (with Monica):**
+1. Studio → Estimates → Anika Smith (the $1,445 draft) → it shows four sections with subtotals. Tap **Open**: the client sees the same sections and the sourced-items terms above Accept.
+2. Line Items → Edit → tap **+** on Planning → it becomes 3.5 hrs and the total goes up $32.50. Tap **−** to put it back.
+3. Change Sourcing & Handling to **Flat $**, type 30, tap away → the fee becomes $30. Switch back to **% of sourced** (15).
+4. Add Item → pick **Sourced for them**, add something at cost → the 15% fee updates by itself.
+5. Copy the link once (that records what the client got), change a line, copy it again → the client page shows "Updated · Version 2 · What changed".
+6. On the MacBook or iPad, open any estimate: two columns.
+
+---
 
 ## 2026-12-06: Ask for reviews by text — pretty personal links + guided flow for Monica
 

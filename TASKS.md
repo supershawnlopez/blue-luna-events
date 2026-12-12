@@ -74,9 +74,12 @@ Exit criteria for Phase 1:
 - Phase C: seasonal nurture (4–6/yr), birthday anniversary + baby shower → first birthday, corporate quarterly/holiday check-in, referral "share this link", "what changed?" email with one-tap reasons, Growth report (inquiries → estimates → bookings, lost-reason chart).
 - Campaign blasts still send to the `contacts` table only. Phase B moves the email audience to everyone (leads + clients) minus unsubscribes.
 
-**NEXT — Shawn asked 2026-12-12 (team meeting first, not started):**
-- **Estimating for "more than balloons" jobs** (Anika Smith: one décor estimate + one sourced-items/coordination estimate). Team meeting held 2026-12-12; waiting on Shawn's answers before building.
-- **Studio on desktop/iPad** — Studio is phone-only layout; on MacBook Air, Dell and iPad it should use the bigger screen (sidebar + wider lists/detail side by side). Scope after the estimating decision.
+**Estimate Editor 2.0 — 3 phases approved by Shawn 2026-12-12:**
+- ~~Phase 1: sections, planning & sourcing, versions on the same link, client page + PDF, one editor, estimate screen on desktop/iPad~~ — built 2026-12-12 (see SESSION_HANDOFF.md).
+- Phase 2 (NEXT): Catalog 2.0 — photos, size × color options (6/10/15/20 ft, color count), Monica's private cost + vendor ("Sourcing Book", never shown to clients), "show on website", move the website packages from `config.ts` into the database.
+- Phase 3: Grab & Go priced shop on the website reading that catalog (pick → feet → colors → price → deposit → lands in Studio). Monica asked in July for no prices on the main packages; Grab & Go is a separate priced page (Shawn to confirm).
+- Open questions (defaults in place, Monica can change): $65/hr coordination, 15% sourcing fee, 2 free rounds of changes, home walkthrough free or $50 credited.
+- Studio on desktop/iPad beyond the estimate screen (sidebar, wider lists).
 
 **NEXT — Studio cleanup round 2 (Jony/Marcus, from the 2026-11-17 meeting):**
 - Shawn: test round 1 on Monica's phone (see SESSION_HANDOFF.md 2026-11-17).

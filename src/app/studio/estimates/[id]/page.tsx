@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useState, useCallback, Suspense } from 'react'
+import { useEffect, useState, useCallback, Suspense, type CSSProperties } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronLeft, ChevronDown, Copy, Files, Check, ExternalLink, Download, Mail, Plus, Trash2, Tag, Pencil, X } from 'lucide-react'
 import StudioNav from '@/components/studio/StudioNav'
-import { computeBalance, computeLinePrice, lineItemSavings, customItemsNetTotal, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
+import { computeBalance, computeLinePrice, lineItemSavings, customItemsNetTotal, recalcItems, groupBySection, sectionOf, ESTIMATE_SECTIONS, DEFAULT_SOURCING_FEE_PERCENT, DEFAULT_COORDINATION_RATE, DEFAULT_COORDINATION_HOURS, FREE_CHANGE_ROUNDS, type EstimatePayment, type CustomItem, type EstimateSection } from '@/lib/estimateBalance'
+import type { VersionEntry } from '@/lib/estimateVersions'
 import { labelForAddOn, labelForEventType, CONFIGURATOR_EVENT_TYPES } from '@/lib/config'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 
@@ -31,6 +32,9 @@ type Estimate = {
   deposit_type?: string | null
   deposit_value?: number | null
   accepted_at?: string | null
+  valid_until?: string | null
+  version?: number | null
+  version_history?: VersionEntry[] | null
 }
 
 type CatalogItem = {
@@ -79,8 +83,23 @@ const METHODS = [
 
 const DEPOSIT_PRESETS = [25, 50, 75, 100]
 
+// Extra line under Studio-priced lines: "3 hrs × $65/hr", "15% of sourced items".
+function lineDetail(it: CustomItem): string | null {
+  if (it.kind === 'hourly') return `${Number(it.hours)} hrs × $${Number(it.rate)}/hr`
+  if (it.kind === 'sourcing_fee') return it.feeType === 'flat' ? 'Flat fee' : `${Number(it.feeValue)}% of sourced items`
+  return null
+}
+
+const stepBtn: CSSProperties = {
+  width: '36px', height: '36px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.14)',
+  background: 'rgba(255,255,255,0.06)', color: 'white', fontSize: '1rem', fontWeight: 700, cursor: 'pointer',
+  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+}
+
 function fmt(n: number) {
-  return `$${n.toLocaleString()}`
+  // Whole dollars stay "$1,445"; cents always show two digits ("$391.50").
+  const cents = Math.round(n * 100) % 100 !== 0
+  return `$${n.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 })}`
 }
 
 function parseAddOns(raw?: string | null): string[] {
@@ -148,7 +167,7 @@ function EstimateDetailInner() {
   const [dNotes, setDNotes] = useState('')
 
   // Edit selection (package + add-ons + custom items)
-  const [selectionOpen, setSelectionOpen] = useState(false)
+  const [selectionOpen, setSelectionOpen] = useState(() => searchParams.get('build') === '1')
   const [selCustomItems, setSelCustomItems] = useState<CustomItem[]>([])
   const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([])
   const [newItemCatalogId, setNewItemCatalogId] = useState<string>('')
@@ -162,6 +181,11 @@ function EstimateDetailInner() {
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null)
   const [itemSheetOpen, setItemSheetOpen] = useState(false)
   const [catalogPickerOpen, setCatalogPickerOpen] = useState(false)
+  const [newItemSection, setNewItemSection] = useState<EstimateSection>('decor')
+  const [saveToPriceList, setSaveToPriceList] = useState(false)
+  const [priceListNotice, setPriceListNotice] = useState<string | null>(null)
+  const [dValidUntil, setDValidUntil] = useState('')
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   const load = useCallback(async () => {
     const [estRes, paymentsRes, activityRes, catalogRes] = await Promise.all([
@@ -185,6 +209,7 @@ function EstimateDetailInner() {
       setDEventDate(data.event_date ?? '')
       setDVenue(data.venue ?? '')
       setDNotes(data.notes ?? '')
+      setDValidUntil(data.valid_until ?? '')
       setSelCustomItems(Array.isArray(data.custom_items) ? data.custom_items : [])
     }
     if (paymentsRes.ok) setPayments(await paymentsRes.json())
@@ -271,6 +296,7 @@ function EstimateDetailInner() {
         event_date: dEventDate || null,
         venue: dVenue || null,
         notes: dNotes || null,
+        valid_until: dValidUntil || null,
       }),
     })
     await load()
@@ -292,13 +318,16 @@ function EstimateDetailInner() {
     const description = newItemDescription.trim() || undefined
     const discValue = parseFloat(newItemDiscValue)
     const hasDiscount = discValue > 0
+    // 'decor' is the default, so décor lines keep the original plain shape.
+    const section = newItemSection === 'decor' ? {} : { section: newItemSection }
     if (!hasDiscount) {
-      return { label, description, price: Math.round(listPrice * 100) / 100 }
+      return { label, description, ...section, price: Math.round(listPrice * 100) / 100 }
     }
     const price = computeLinePrice({ price: listPrice, listPrice, discountType: newItemDiscType, discountValue: discValue })
     return {
       label,
       description,
+      ...section,
       listPrice: Math.round(listPrice * 100) / 100,
       discountType: newItemDiscType,
       discountValue: discValue,
@@ -317,7 +346,11 @@ function EstimateDetailInner() {
   // weren't actually being added) — this just pushes whatever item list is
   // passed in, right when it changes. No more discard-on-Cancel; there's
   // nothing local left to discard once every change is already saved.
-  async function persistItems(items: CustomItem[]) {
+  // Studio-priced lines (sourcing fee, hourly) are re-priced here for an
+  // instant preview, and again on the server, which is the source of truth.
+  async function persistItems(raw: CustomItem[]) {
+    const items = recalcItems(raw)
+    setSelCustomItems(items)
     setSaving(true)
     const total = customItemsNetTotal(items)
     const res = await fetch(`/api/studio/estimates/${id}`, {
@@ -332,6 +365,34 @@ function EstimateDetailInner() {
     setSaving(false)
   }
 
+  // One tap: adds Planning & Coordination (3 hrs × $65) and a 15% sourcing
+  // fee. Both are ordinary lines Monica can change or remove.
+  function addPlanningAndSourcing() {
+    const next = [...selCustomItems]
+    if (!next.some(it => it.kind === 'hourly')) {
+      next.push({ label: 'Planning & Coordination', description: 'Shopping, vendor calls, delivery coordination and day-of logistics.', section: 'planning', kind: 'hourly', hours: DEFAULT_COORDINATION_HOURS, rate: DEFAULT_COORDINATION_RATE, price: 0 })
+    }
+    if (!next.some(it => it.kind === 'sourcing_fee')) {
+      next.push({ label: 'Sourcing & Handling', description: 'Ordering, receiving, checking and bringing your sourced items.', section: 'sourced', kind: 'sourcing_fee', feeType: 'percent', feeValue: DEFAULT_SOURCING_FEE_PERCENT, price: 0 })
+    }
+    persistItems(next)
+  }
+
+  function changeHours(index: number, delta: number) {
+    const next = selCustomItems.map((it, i) => i === index ? { ...it, hours: Math.max(0.5, (Number(it.hours) || 0) + delta) } : it)
+    persistItems(next)
+  }
+
+  function changeRate(index: number, rate: number) {
+    if (!Number.isFinite(rate) || rate <= 0) return
+    persistItems(selCustomItems.map((it, i) => i === index ? { ...it, rate } : it))
+  }
+
+  function changeFee(index: number, feeType: 'percent' | 'flat', feeValue: number) {
+    if (!Number.isFinite(feeValue) || feeValue < 0) return
+    persistItems(selCustomItems.map((it, i) => i === index ? { ...it, feeType, feeValue } : it))
+  }
+
   function resetItemForm() {
     setNewItemCatalogId('')
     setNewItemLabel('')
@@ -341,6 +402,8 @@ function EstimateDetailInner() {
     setNewItemDiscType('percent')
     setNewItemDiscValue('')
     setNewItemDiscNote('')
+    setNewItemSection('decor')
+    setSaveToPriceList(false)
     setEditingItemIndex(null)
     setItemSheetOpen(false)
   }
@@ -380,7 +443,21 @@ function EstimateDetailInner() {
     const next = editingItemIndex !== null
       ? selCustomItems.map((it, i) => i === editingItemIndex ? item : it)
       : [...selCustomItems, item]
-    setSelCustomItems(next)
+    if (saveToPriceList) {
+      const listPrice = Number(item.listPrice ?? item.price)
+      fetch('/api/studio/catalog', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label: item.label, description: item.description ?? null, pricing_type: 'flat', price: listPrice }),
+      }).then(async r => {
+        if (r.ok) {
+          const saved = await r.json()
+          setCatalogItems(c => [...c, saved].sort((a, b) => a.label.localeCompare(b.label)))
+          setPriceListNotice(`Saved "${item.label}" to your Price List`)
+          setTimeout(() => setPriceListNotice(null), 3000)
+        }
+      })
+    }
     resetItemForm()
     persistItems(next)
   }
@@ -395,13 +472,13 @@ function EstimateDetailInner() {
     setNewItemDiscType(it.discountType === 'flat' ? 'flat' : 'percent')
     setNewItemDiscValue(it.discountValue ? String(it.discountValue) : '')
     setNewItemDiscNote(it.discountNote ?? '')
+    setNewItemSection(sectionOf(it))
     setEditingItemIndex(index)
     setItemSheetOpen(true)
   }
 
   function removeCustomItem(index: number) {
     const next = selCustomItems.filter((_, i) => i !== index)
-    setSelCustomItems(next)
     if (editingItemIndex === index) resetItemForm()
     persistItems(next)
   }
@@ -471,6 +548,7 @@ function EstimateDetailInner() {
     if (res.ok) {
       setEmailSent(data.sentTo)
       markSentIfDraft()
+      fetch(`/api/studio/estimates/${id}`).then(r => r.ok && r.json()).then(e => e && setEst(e))
       fetch(`/api/studio/estimates/${id}/activity`).then(r => r.ok && r.json()).then(a => a && setActivity(a))
     }
     setEmailSending(false)
@@ -482,6 +560,12 @@ function EstimateDetailInner() {
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
     markSentIfDraft()
+    // Same link, new version: if lines changed since the client last got it,
+    // this records "Version N" + what changed (shown on their page).
+    fetch(`/api/studio/estimates/${id}/publish`, { method: 'POST' })
+      .then(r => r.ok ? fetch(`/api/studio/estimates/${id}`) : null)
+      .then(r => r && r.ok ? r.json() : null)
+      .then(data => { if (data) setEst(data) })
   }
 
   // Lets Monica offer the same client a different mix of items (more/less)
@@ -560,7 +644,9 @@ function EstimateDetailInner() {
         </div>
       </div>
 
-      <div style={{ maxWidth: '560px', margin: '0 auto', padding: '24px' }}>
+      {/* Desktop / iPad: cards flow into two columns so nothing is a long phone strip. */}
+      <style>{`@media (min-width: 1024px) { .est-detail { max-width: 1080px !important; column-count: 2; column-gap: 20px; } .est-detail > * { break-inside: avoid; } }`}</style>
+      <div className="est-detail" style={{ maxWidth: '560px', margin: '0 auto', padding: '24px' }}>
 
         {showDuplicatedBanner && (
           <div style={{ background: 'rgba(91,191,191,0.1)', border: '1px solid rgba(91,191,191,0.3)', borderRadius: '12px', padding: '12px 14px', marginBottom: '16px', display: 'flex', alignItems: 'flex-start', gap: '10px', justifyContent: 'space-between' }}>
@@ -618,6 +704,50 @@ function EstimateDetailInner() {
           </button>
         </div>
 
+        {/* Versions: same link, updated in place. Shows what the client was told changed. */}
+        {(est.version ?? 1) > 1 && (() => {
+          const history = est.version_history ?? []
+          const changeRounds = history.length
+          const hourly = selCustomItems.findIndex(it => it.kind === 'hourly')
+          return (
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <p style={{ fontSize: '0.9rem', fontWeight: 700, color: 'white', margin: 0 }}>Version {est.version}</p>
+                <button onClick={() => setHistoryOpen(o => !o)} style={{ background: 'none', border: 'none', color: '#5BBFBF', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 700 }}>
+                  {historyOpen ? 'Hide changes' : 'What changed'}
+                </button>
+              </div>
+              <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.45)', margin: '4px 0 0' }}>Same link. The client sees the newest version and what changed.</p>
+              {historyOpen && [...history].reverse().map(h => (
+                <div key={h.version} style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                  <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: '0 0 4px' }}>
+                    Version {h.version} · {new Date(h.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · {fmt(h.total)}
+                  </p>
+                  {h.changes.map((c, ci) => (
+                    <p key={ci} style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.5)', margin: '2px 0 0' }}>• {c}</p>
+                  ))}
+                </div>
+              ))}
+              {changeRounds >= FREE_CHANGE_ROUNDS && (
+                <div style={{ marginTop: '12px', background: 'rgba(201,169,110,0.08)', border: '1px solid rgba(201,169,110,0.25)', borderRadius: '10px', padding: '10px 12px' }}>
+                  <p style={{ fontSize: '0.78rem', color: '#C9A96E', margin: 0, lineHeight: 1.45 }}>
+                    {changeRounds} rounds of changes so far ({FREE_CHANGE_ROUNDS} included). Your time is worth charging for.
+                  </p>
+                  {hourly >= 0 ? (
+                    <button onClick={() => changeHours(hourly, 1)} style={{ marginTop: '8px', background: '#C9A96E', border: 'none', borderRadius: '8px', padding: '8px 12px', color: '#0D0F0F', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                      Add 1 hour of planning
+                    </button>
+                  ) : (
+                    <button onClick={() => { setSelectionOpen(true); addPlanningAndSourcing() }} style={{ marginTop: '8px', background: '#C9A96E', border: 'none', borderRadius: '8px', padding: '8px 12px', color: '#0D0F0F', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}>
+                      Add planning time
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })()}
+
         {/* Activity — operational proof of what clients saw and what payment events ran. */}
         <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', padding: '16px 18px', marginBottom: '16px' }}>
           <p style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px' }}>Activity</p>
@@ -653,7 +783,9 @@ function EstimateDetailInner() {
 
           {!detailsOpen && [
             ['Email', est.client_email], ['Phone', est.client_phone], ['Event', labelForEventType(est.event_type)],
-            ['Date', est.event_date], ['Venue', est.venue], ['Notes', est.notes],
+            ['Date', est.event_date], ['Venue', est.venue],
+            ['Valid Until', est.valid_until ? new Date(est.valid_until + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null],
+            ['Notes', est.notes],
           ].filter(([, v]) => v).map(([label, value], i) => (
             <div key={i} style={{ display: 'flex', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
               <p style={{ width: '90px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', flexShrink: 0, margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</p>
@@ -670,6 +802,7 @@ function EstimateDetailInner() {
                 { label: 'Event Type', value: dEventType, set: setDEventType, type: 'select' },
                 { label: 'Event Date', value: dEventDate, set: setDEventDate, type: 'date' },
                 { label: 'Venue', value: dVenue, set: setDVenue, type: 'text' },
+                { label: 'Valid Until (prices held until)', value: dValidUntil, set: setDValidUntil, type: 'date' },
                 { label: 'Notes', value: dNotes, set: setDNotes, type: 'textarea' },
               ].map(f => (
                 <div key={f.label}>
@@ -700,7 +833,7 @@ function EstimateDetailInner() {
                 </div>
               ))}
               <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                <button onClick={() => { setDetailsOpen(false); setDName(est.client_name); setDEmail(est.client_email); setDPhone(est.client_phone ?? ''); setDEventType(est.event_type ?? ''); setDEventDate(est.event_date ?? ''); setDVenue(est.venue ?? ''); setDNotes(est.notes ?? '') }} style={{ flex: 1, padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: '0.82rem', cursor: 'pointer' }}>Cancel</button>
+                <button onClick={() => { setDetailsOpen(false); setDName(est.client_name); setDEmail(est.client_email); setDPhone(est.client_phone ?? ''); setDEventType(est.event_type ?? ''); setDEventDate(est.event_date ?? ''); setDVenue(est.venue ?? ''); setDNotes(est.notes ?? ''); setDValidUntil(est.valid_until ?? '') }} style={{ flex: 1, padding: '10px', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: '0.82rem', cursor: 'pointer' }}>Cancel</button>
                 <button onClick={saveDetails} disabled={saving || !dName || !dEmail} style={{ flex: 1, padding: '10px', borderRadius: '8px', background: '#5BBFBF', border: 'none', color: '#0D0F0F', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>Save</button>
               </div>
             </div>
@@ -728,30 +861,43 @@ function EstimateDetailInner() {
               {addOns.map((a, i) => (
                 <p key={i} style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.5)', margin: '4px 0' }}>+ {labelForAddOn(a)}</p>
               ))}
-              {(est.custom_items ?? []).map((it, i) => {
-                const saved = lineItemSavings(it)
-                return (
-                  <div key={`c${i}`} style={{ margin: '4px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div style={{ minWidth: 0, marginRight: '10px' }}>
-                      <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>+ {it.label}</p>
-                      {it.description && (
-                        <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.3)', margin: '2px 0 0' }}>{it.description}</p>
-                      )}
-                      {saved > 0 && (
-                        <p style={{ fontSize: '0.72rem', color: '#5BBFBF', margin: '2px 0 0' }}>
-                          You save {fmt(saved)}{it.discountNote ? ` — ${it.discountNote}` : ''}
-                        </p>
-                      )}
+              {groupBySection(est.custom_items).map((group, gi, groups) => (
+                <div key={group.id} style={{ marginTop: gi === 0 ? 0 : '14px' }}>
+                  {groups.length > 1 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: '4px', marginBottom: '4px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                      <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.7)', margin: 0 }}>{group.label}</p>
+                      <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.5)', margin: 0 }}>{fmt(group.subtotal)}</p>
                     </div>
-                    <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                      {saved > 0 && (
-                        <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.72rem', textDecoration: 'line-through', display: 'block' }}>${Number(it.listPrice ?? it.price).toLocaleString()}</span>
-                      )}
-                      <span style={{ color: '#5BBFBF', fontWeight: 600, fontSize: '0.82rem' }}>${Number(it.price).toLocaleString()}</span>
-                    </div>
-                  </div>
-                )
-              })}
+                  )}
+                  {group.lines.map((it, i) => {
+                    const saved = lineItemSavings(it)
+                    return (
+                      <div key={`c${i}`} style={{ margin: '4px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div style={{ minWidth: 0, marginRight: '10px' }}>
+                          <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.5)', margin: 0 }}>+ {it.label}</p>
+                          {lineDetail(it) && (
+                            <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>{lineDetail(it)}</p>
+                          )}
+                          {it.description && (
+                            <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.3)', margin: '2px 0 0' }}>{it.description}</p>
+                          )}
+                          {saved > 0 && (
+                            <p style={{ fontSize: '0.72rem', color: '#5BBFBF', margin: '2px 0 0' }}>
+                              You save {fmt(saved)}{it.discountNote ? ` — ${it.discountNote}` : ''}
+                            </p>
+                          )}
+                        </div>
+                        <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                          {saved > 0 && (
+                            <span style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.72rem', textDecoration: 'line-through', display: 'block' }}>{fmt(Number(it.listPrice ?? it.price))}</span>
+                          )}
+                          <span style={{ color: '#5BBFBF', fontWeight: 600, fontSize: '0.82rem' }}>{fmt(Number(it.price))}</span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
               {!est.package_name && addOns.length === 0 && (est.custom_items ?? []).length === 0 && (
                 <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>Nothing added yet.</p>
               )}
@@ -765,32 +911,93 @@ function EstimateDetailInner() {
                 <Link href="/studio/catalog" style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', textDecoration: 'none' }}>Manage Price List →</Link>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '10px' }}>
-                {selCustomItems.map((it, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', background: editingItemIndex === i ? 'rgba(91,191,191,0.08)' : 'rgba(255,255,255,0.04)', border: editingItemIndex === i ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '10px 14px' }}>
-                    <button onClick={() => editCustomItem(i)} style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer', minWidth: 0, marginRight: '10px', flex: 1 }}>
-                      <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'white', margin: 0 }}>{it.label}</p>
-                      {it.description && (
-                        <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>{it.description}</p>
-                      )}
-                    </button>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                      <div style={{ textAlign: 'right' }}>
-                        {lineItemSavings(it) > 0 && (
-                          <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.3)', textDecoration: 'line-through', margin: 0 }}>${Number(it.listPrice ?? it.price).toLocaleString()}</p>
-                        )}
-                        <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#5BBFBF', margin: 0 }}>${Number(it.price).toLocaleString()}</p>
-                      </div>
-                      <button onClick={() => editCustomItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', padding: '2px' }}>
-                        <Pencil size={13} />
-                      </button>
-                      <button onClick={() => removeCustomItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', padding: '2px' }}>
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
+              {groupBySection(selCustomItems.map((it, i) => ({ ...it, _i: i }))).map(group => (
+                <div key={group.id} style={{ marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px' }}>
+                    <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.75)', margin: 0 }}>{group.label}</p>
+                    <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,0.5)', margin: 0 }}>{fmt(group.subtotal)}</p>
                   </div>
-                ))}
-              </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {group.lines.map(line => {
+                      const i = (line as CustomItem & { _i: number })._i
+                      const it = selCustomItems[i]
+                      if (it.kind === 'hourly') return (
+                        <div key={i} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '10px 14px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                            <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'white', margin: 0, minWidth: 0 }}>{it.label}</p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                              <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#5BBFBF', margin: 0 }}>{fmt(Number(it.price))}</p>
+                              <button aria-label="Remove line" onClick={() => removeCustomItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', padding: '2px' }}><Trash2 size={13} /></button>
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+                            <button aria-label="One less half hour" onClick={() => changeHours(i, -0.5)} style={stepBtn}>−</button>
+                            <p style={{ fontSize: '0.85rem', fontWeight: 700, color: 'white', margin: 0, minWidth: '64px', textAlign: 'center' }}>{Number(it.hours)} hrs</p>
+                            <button aria-label="One more half hour" onClick={() => changeHours(i, 0.5)} style={stepBtn}>+</button>
+                            <span style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.45)', marginLeft: '4px' }}>at $</span>
+                            <input
+                              key={`rate-${i}-${it.rate}`} type="number" inputMode="decimal" defaultValue={Number(it.rate)}
+                              onBlur={e => { const v = parseFloat(e.target.value); if (v !== Number(it.rate)) changeRate(i, v) }}
+                              style={{ width: '64px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '6px 8px', fontSize: '16px', color: 'white' }}
+                            />
+                            <span style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.45)' }}>/hr</span>
+                          </div>
+                        </div>
+                      )
+                      if (it.kind === 'sourcing_fee') return (
+                        <div key={i} style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '10px 14px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                            <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'white', margin: 0, minWidth: 0 }}>{it.label}</p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                              <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#5BBFBF', margin: 0 }}>{fmt(Number(it.price))}</p>
+                              <button aria-label="Remove line" onClick={() => removeCustomItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', padding: '2px' }}><Trash2 size={13} /></button>
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+                            {(['percent', 'flat'] as const).map(t => (
+                              <button key={t} onClick={() => changeFee(i, t, t === 'percent' ? DEFAULT_SOURCING_FEE_PERCENT : Number(it.price) || 0)} style={{ ...stepBtn, width: 'auto', padding: '0 12px', border: it.feeType === t ? '1.5px solid #5BBFBF' : stepBtn.border, color: it.feeType === t ? '#5BBFBF' : 'rgba(255,255,255,0.6)' }}>{t === 'percent' ? '% of sourced' : 'Flat $'}</button>
+                            ))}
+                            <input
+                              key={`fee-${i}-${it.feeType}-${it.feeValue}`} type="number" inputMode="decimal" defaultValue={Number(it.feeValue)}
+                              onBlur={e => { const v = parseFloat(e.target.value); if (v !== Number(it.feeValue)) changeFee(i, it.feeType === 'flat' ? 'flat' : 'percent', v) }}
+                              style={{ width: '72px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '6px 8px', fontSize: '16px', color: 'white' }}
+                            />
+                            <span style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.45)' }}>{it.feeType === 'flat' ? 'dollars' : '%'}</span>
+                          </div>
+                        </div>
+                      )
+                      return (
+                        <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', background: editingItemIndex === i ? 'rgba(91,191,191,0.08)' : 'rgba(255,255,255,0.04)', border: editingItemIndex === i ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '10px 14px' }}>
+                          <button onClick={() => editCustomItem(i)} style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer', minWidth: 0, marginRight: '10px', flex: 1 }}>
+                            <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'white', margin: 0 }}>{it.label}</p>
+                            {it.description && (
+                              <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>{it.description}</p>
+                            )}
+                          </button>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                            <div style={{ textAlign: 'right' }}>
+                              {lineItemSavings(it) > 0 && (
+                                <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.3)', textDecoration: 'line-through', margin: 0 }}>{fmt(Number(it.listPrice ?? it.price))}</p>
+                              )}
+                              <p style={{ fontSize: '0.82rem', fontWeight: 700, color: '#5BBFBF', margin: 0 }}>{fmt(Number(it.price))}</p>
+                            </div>
+                            <button aria-label="Edit line" onClick={() => editCustomItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', padding: '2px' }}>
+                              <Pencil size={13} />
+                            </button>
+                            <button aria-label="Remove line" onClick={() => removeCustomItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', padding: '2px' }}>
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              {priceListNotice && (
+                <p style={{ fontSize: '0.75rem', color: '#5BBFBF', margin: '0 0 10px' }}>✓ {priceListNotice}</p>
+              )}
 
               <button
                 onClick={openAddItemSheet}
@@ -798,6 +1005,19 @@ function EstimateDetailInner() {
               >
                 <Plus size={15} /> Add Item
               </button>
+              {!(selCustomItems.some(it => it.kind === 'hourly') && selCustomItems.some(it => it.kind === 'sourcing_fee')) && (
+                <button
+                  onClick={addPlanningAndSourcing}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: 'transparent', border: '1px solid rgba(255,255,255,0.14)', borderRadius: '10px', padding: '11px', color: 'rgba(255,255,255,0.75)', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer', margin: '-8px 0 6px' }}
+                >
+                  <Plus size={14} /> Add planning &amp; sourcing
+                </button>
+              )}
+              {!(selCustomItems.some(it => it.kind === 'hourly') && selCustomItems.some(it => it.kind === 'sourcing_fee')) && (
+                <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.35)', margin: '0 0 16px', lineHeight: 1.4 }}>
+                  For clients who want you to shop and coordinate: adds {DEFAULT_COORDINATION_HOURS} hrs at ${DEFAULT_COORDINATION_RATE}/hr and a {DEFAULT_SOURCING_FEE_PERCENT}% sourcing fee. Change either anytime.
+                </p>
+              )}
 
               <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.6)', marginBottom: '4px' }}>
                 Total: <strong style={{ color: 'white' }}>${calcSelectionTotal().toLocaleString()}</strong>
@@ -1102,6 +1322,22 @@ function EstimateDetailInner() {
                 </div>
               )}
               <div>
+                <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Part of the Estimate</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
+                  {ESTIMATE_SECTIONS.map(sec => (
+                    <button
+                      key={sec.id} type="button" onClick={() => setNewItemSection(sec.id)}
+                      style={{ padding: '10px 6px', borderRadius: '10px', border: newItemSection === sec.id ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.12)', background: newItemSection === sec.id ? 'rgba(91,191,191,0.1)' : 'transparent', color: newItemSection === sec.id ? '#5BBFBF' : 'rgba(255,255,255,0.65)', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      {sec.short === 'Sourced' ? 'Sourced for them' : sec.short}
+                    </button>
+                  ))}
+                </div>
+                {newItemSection === 'sourced' && (
+                  <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '6px 0 0', lineHeight: 1.4 }}>Things you buy for the client. Enter your cost; the sourcing fee is added on top. Estimate-wide discounts never come off these.</p>
+                )}
+              </div>
+              <div>
                 <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Item Name</label>
                 <input
                   type="text" placeholder="e.g. Extra floral arrangement" value={newItemLabel}
@@ -1162,6 +1398,18 @@ function EstimateDetailInner() {
                 )}
               </div>
             </div>
+
+            {!newItemCatalogId && newItemSection !== 'sourced' && (
+              <button
+                type="button" onClick={() => setSaveToPriceList(v => !v)}
+                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', marginTop: '16px', background: 'none', border: 'none', padding: '4px 0', cursor: 'pointer', textAlign: 'left' }}
+              >
+                <span style={{ width: '22px', height: '22px', borderRadius: '6px', border: saveToPriceList ? 'none' : '1.5px solid rgba(255,255,255,0.3)', background: saveToPriceList ? '#5BBFBF' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  {saveToPriceList && <Check size={14} color="#0D0F0F" />}
+                </span>
+                <span style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.75)' }}>Also save to my Price List for next time</span>
+              </button>
+            )}
 
             <div style={{ display: 'flex', gap: '12px', marginTop: '20px' }}>
               <button onClick={resetItemForm} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'white', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>

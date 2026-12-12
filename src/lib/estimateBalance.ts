@@ -22,6 +22,77 @@ export type CustomItem = {
   discountType?: 'percent' | 'flat' | null
   discountValue?: number | null
   discountNote?: string | null         // per-line reason, shown to the client
+  // ── Sections (2026-12-12, Estimate Editor 2.0) ──
+  // Which part of the estimate this line belongs to. Missing = 'decor', so
+  // every estimate made before sections reads exactly as it always did.
+  section?: EstimateSection
+  // Lines Studio prices for Monica:
+  //  'sourcing_fee' = a % (or flat $) of the "Sourced for you" lines
+  //  'hourly'       = hours × rate (planning & coordination)
+  kind?: 'sourcing_fee' | 'hourly' | null
+  feeType?: 'percent' | 'flat' | null
+  feeValue?: number | null
+  hours?: number | null
+  rate?: number | null
+}
+
+export type EstimateSection = 'decor' | 'sourced' | 'planning' | 'delivery'
+
+// Order + client-facing names. One place, used by Studio, the client page and the PDF.
+export const ESTIMATE_SECTIONS: { id: EstimateSection; label: string; short: string }[] = [
+  { id: 'decor', label: 'Your Décor by Blue Luna', short: 'Décor' },
+  { id: 'sourced', label: 'Sourced for You', short: 'Sourced' },
+  { id: 'planning', label: 'Planning & Coordination', short: 'Planning' },
+  { id: 'delivery', label: 'Delivery, Setup & Cleanup', short: 'Delivery' },
+]
+
+// Defaults Monica can change on every estimate (Shawn, 2026-12-12).
+export const DEFAULT_SOURCING_FEE_PERCENT = 15
+export const DEFAULT_COORDINATION_RATE = 65
+export const DEFAULT_COORDINATION_HOURS = 3
+export const FREE_CHANGE_ROUNDS = 2
+
+export function sectionOf(item: Pick<CustomItem, 'section'>): EstimateSection {
+  return item.section && ESTIMATE_SECTIONS.some(s => s.id === item.section) ? item.section : 'decor'
+}
+
+// Re-prices the lines Studio calculates (sourcing fee, hourly) from the rest
+// of the estimate. Run on every save, server-side too, so the stored price
+// can never drift from the items it's based on.
+export function recalcItems(items: CustomItem[] | null | undefined): CustomItem[] {
+  const list = (items ?? []).map(it => ({ ...it }))
+  const sourcedBase = round2(list
+    .filter(it => sectionOf(it) === 'sourced' && it.kind !== 'sourcing_fee')
+    .reduce((sum, it) => sum + computeLinePrice(it), 0))
+  return list.map(it => {
+    if (it.kind === 'hourly') {
+      const hours = Math.max(0, Number(it.hours) || 0)
+      const rate = Math.max(0, Number(it.rate) || 0)
+      return { ...it, hours, rate, price: round2(hours * rate), listPrice: null, discountType: null, discountValue: null }
+    }
+    if (it.kind === 'sourcing_fee') {
+      const value = Math.max(0, Number(it.feeValue) || 0)
+      const feeType = it.feeType === 'flat' ? 'flat' : 'percent'
+      const price = feeType === 'flat' ? round2(value) : round2(sourcedBase * (value / 100))
+      return { ...it, section: 'sourced' as const, feeType, feeValue: value, price, listPrice: null, discountType: null, discountValue: null }
+    }
+    return it
+  })
+}
+
+// Lines grouped by section, in section order, skipping empty sections.
+export function groupBySection(items: CustomItem[] | null | undefined) {
+  const list = items ?? []
+  return ESTIMATE_SECTIONS
+    .map(s => {
+      const lines = list.filter(it => sectionOf(it) === s.id)
+      return { ...s, lines, subtotal: round2(lines.reduce((sum, it) => sum + computeLinePrice(it), 0)) }
+    })
+    .filter(g => g.lines.length > 0)
+}
+
+export function hasSourcedItems(items: CustomItem[] | null | undefined): boolean {
+  return (items ?? []).some(it => sectionOf(it) === 'sourced' && it.kind !== 'sourcing_fee')
 }
 
 export type EstimateForBalance = {
@@ -65,8 +136,19 @@ export function customItemsNetTotal(items: CustomItem[] | null | undefined): num
   return round2((items ?? []).reduce((sum, it) => sum + computeLinePrice(it), 0))
 }
 
-export function computeDiscountAmount(est: EstimateForBalance): number {
+// The estimate-level discount never comes off "Sourced for you" lines: those
+// are at Monica's cost, so discounting them would lose her money. On every
+// estimate without sections this is the full total, same as before.
+export function discountBase(est: EstimateForBalance): number {
   const total = Number(est.quoted_total) || 0
+  const sourced = (est.custom_items ?? [])
+    .filter(it => sectionOf(it) === 'sourced')
+    .reduce((sum, it) => sum + computeLinePrice(it), 0)
+  return round2(Math.max(0, total - sourced))
+}
+
+export function computeDiscountAmount(est: EstimateForBalance): number {
+  const total = discountBase(est)
   const value = Number(est.discount_value) || 0
   if (!est.discount_type || !value) return 0
   if (est.discount_type === 'percent') return round2(total * (value / 100))
