@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-12-12 — Grab & Go price strip (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+## 2026-12-12 — Grab & Go price strip LIVE (Claude Code, PR #11 merged `897e207`)
 - Item pages: a white price strip above the button with what's chosen + this item's price, and "Your request so far" once anything is added. Button reads "Add to my request".
 - iPhone SE-size screens: smaller pinned drawing.
 
