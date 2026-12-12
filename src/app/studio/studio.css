@@ -110,3 +110,38 @@ html[data-smode='light'] #studio-root {
 .s-seg { display: flex; background: rgba(var(--s-fg), 0.07); border-radius: 10px; padding: 3px; gap: 2px; }
 .s-seg button { flex: 1; border: 0; background: none; padding: 7px 8px; border-radius: 8px; font: 600 13px -apple-system, 'Segoe UI', sans-serif; color: rgba(var(--s-fg), 0.55); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; min-height: 34px; }
 .s-seg button.on { background: var(--s-surface); color: var(--s-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
+
+/* Workspace tokens (estimate workspace, estimates table, later the Price List) */
+#studio-root {
+  --ew-bg: #0D0F0F;
+  --ew-card: #17191A;
+  --ew-raise: #1E2122;
+  --ew-line: rgba(255, 255, 255, 0.09);
+  --ew-muted: rgba(255, 255, 255, 0.58);
+  --ew-teal: #5BBFBF; --ew-teal-soft: #16302F;
+  --ew-gold: #D6B77E; --ew-gold-soft: #2C2619;
+  --ew-rose: #E39AB0; --ew-rose-soft: #30202A;
+  --ew-sage: #93C3A3; --ew-sage-soft: #1C2A21;
+  --ew-ink-soft: #24272A;
+}
+@media (prefers-color-scheme: light) {
+  html:not([data-smode='dark']) #studio-root {
+    --ew-bg: #F5F5F7; --ew-card: #FFFFFF; --ew-raise: #FBFBFD;
+    --ew-line: #E3E3E8; --ew-muted: #6E6E73;
+    --ew-teal: #1F8282; --ew-teal-soft: #E3F3F3;
+    --ew-gold: #8F6B2E; --ew-gold-soft: #F7EFE0;
+    --ew-rose: #A8476A; --ew-rose-soft: #F9E8EE;
+    --ew-sage: #477656; --ew-sage-soft: #E6F1E9;
+    --ew-ink-soft: #EFEFF3;
+  }
+}
+html[data-smode='light'] #studio-root {
+  --ew-bg: #F5F5F7; --ew-card: #FFFFFF; --ew-raise: #FBFBFD;
+  --ew-line: #E3E3E8; --ew-muted: #6E6E73;
+  --ew-teal: #1F8282; --ew-teal-soft: #E3F3F3;
+  --ew-gold: #8F6B2E; --ew-gold-soft: #F7EFE0;
+  --ew-rose: #A8476A; --ew-rose-soft: #F9E8EE;
+  --ew-sage: #477656; --ew-sage-soft: #E6F1E9;
+  --ew-ink-soft: #EFEFF3;
+}
+

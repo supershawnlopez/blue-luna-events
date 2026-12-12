@@ -2,7 +2,19 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (latest): Step 3 built — the estimate workspace (same draft PR #7, NOT live)
+## 2026-12-12 (latest): Step 4 built — Estimates list as a table on iPad/computers (same draft PR #7, NOT live)
+
+- **iPad / Mac / Dell:** Estimates is a table: Client (with the day it was started, to tell duplicates apart), Event, Event date, Stage, **Waiting on**, Total. Search box, "+ New estimate", tabs Estimates / Invoices / Trash.
+- **Waiting on** says who moves it next: **You** (Send it / Finish it / Collect $X after the event), the **client's first name** (To accept / Deposit $X / $X left), or Booked / Done / Closed (date passed).
+- Filter chips: All / Waiting on you / Waiting on clients. Tap Client, Event date or Total to sort. Invoices shows "Still owed on invoices $X".
+- Delete: trash icon on the row → tap again on the red "Delete". Still goes to Trash (restorable).
+- **Phone:** unchanged (swipe left to delete).
+
+**Shawn, test:** Mac → Estimates → tap "Waiting on you" → those are Monica's to-dos. Tap "Event date" to sort. Hover a row → trash → it asks "Delete" first. iPad portrait: the Event column hides so it fits.
+
+---
+
+## 2026-12-12 (later): Step 3 built — the estimate workspace (same draft PR #7, NOT live)
 
 - **Mac / Dell / iPad:** one estimate = three parts. Left: the list of sections (Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send, then Payments). Middle: only the open section. Right: the total with a colored bar per section, deposit, what the client saves, Preview and Review & Send.
 - **Phone:** the estimate opens on a map (total + sections, "Up next"). Tap a section → only that section, with a thumb bar at the bottom: total + "Ready · Next". Review shows a big Send button.

@@ -78,7 +78,7 @@ Exit criteria for Phase 1:
 1. Jony's clickable mockup of the estimate workspace, approved by Shawn + Monica before code. Mockup: https://claude.ai/artifact/37DaHYnc4Y55Di4UfY6n9H (Light / Dark / Auto switch).
 2. ✅ BUILT 2026-12-12 (draft PR, not live): Studio frame on every device: left sidebar on iPad/computers, bottom bar on phone; Windows fonts/scrollbars; 1366×768 laptops; no install needed (works in Chrome/Edge/Safari tab). Appearance setting Light / Dark / Auto (Auto follows the device).
 3. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Build the approved estimate workspace (outline of containers, open container, summary panel, guided "Ready · Next", side-by-side client preview).
-4. Estimates list as a desktop table (client, event, date, stage, total, waiting on whom).
+4. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Estimates list as a desktop table (client, event, date, stage, total, waiting on whom).
 5. Price List becomes a library that feeds the containers (was Phase 2: photos, sizes × colors, private cost/vendor, website packages into the database).
 6. Leads, Clients, Schedule get the desktop treatment; then the Grab & Go shop (was Phase 3).
 - Parked: commit 7c24f2c on claude/bold-maxwell-b3ppgc (quick two-column estimate screen). Shawn said no quick fix; replace it with step 2–3.

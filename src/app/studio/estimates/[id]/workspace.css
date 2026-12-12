@@ -4,38 +4,7 @@
    containers first, then one container at a time with a thumb bar.
    Colors come from the Studio tokens in studio.css plus the section hues below. */
 
-#studio-root {
-  --ew-bg: #0D0F0F;
-  --ew-card: #17191A;
-  --ew-raise: #1E2122;
-  --ew-line: rgba(255, 255, 255, 0.09);
-  --ew-muted: rgba(255, 255, 255, 0.58);
-  --ew-teal: #5BBFBF; --ew-teal-soft: #16302F;
-  --ew-gold: #D6B77E; --ew-gold-soft: #2C2619;
-  --ew-rose: #E39AB0; --ew-rose-soft: #30202A;
-  --ew-sage: #93C3A3; --ew-sage-soft: #1C2A21;
-  --ew-ink-soft: #24272A;
-}
-@media (prefers-color-scheme: light) {
-  html:not([data-smode='dark']) #studio-root {
-    --ew-bg: #F5F5F7; --ew-card: #FFFFFF; --ew-raise: #FBFBFD;
-    --ew-line: #E3E3E8; --ew-muted: #6E6E73;
-    --ew-teal: #1F8282; --ew-teal-soft: #E3F3F3;
-    --ew-gold: #8F6B2E; --ew-gold-soft: #F7EFE0;
-    --ew-rose: #A8476A; --ew-rose-soft: #F9E8EE;
-    --ew-sage: #477656; --ew-sage-soft: #E6F1E9;
-    --ew-ink-soft: #EFEFF3;
-  }
-}
-html[data-smode='light'] #studio-root {
-  --ew-bg: #F5F5F7; --ew-card: #FFFFFF; --ew-raise: #FBFBFD;
-  --ew-line: #E3E3E8; --ew-muted: #6E6E73;
-  --ew-teal: #1F8282; --ew-teal-soft: #E3F3F3;
-  --ew-gold: #8F6B2E; --ew-gold-soft: #F7EFE0;
-  --ew-rose: #A8476A; --ew-rose-soft: #F9E8EE;
-  --ew-sage: #477656; --ew-sage-soft: #E6F1E9;
-  --ew-ink-soft: #EFEFF3;
-}
+/* Workspace tokens (--ew-*) live in studio.css so other Studio screens can share them. */
 
 .ew { min-height: 100vh; background: var(--ew-bg); color: var(--s-ink); container-type: inline-size; font-size: 15px; line-height: 1.45; }
 .ew *, .ew *::before, .ew *::after { box-sizing: border-box; min-width: 0; }

@@ -181,3 +181,8 @@ Every Blue Luna Events screen must look like a $10,000 agency built it. Clean. E
 - Section colors: Décor teal, Sourced gold, Planning rose, Delivery sage. Same colors on the client page and PDF.
 - No redundancy: a section whose only line is named like the section shows once.
 - Preview as client is full screen (Email / Page / PDF, Phone / Computer) and never sends anything.
+
+## [2026-12-12] Estimates list on iPad/computers (step 4)
+- A table above 640px of content; the phone keeps full-width rows with swipe-to-delete.
+- Every row says who it is waiting on: You (gold), the client's first name (grey), or Booked/Done/Closed (teal). Chips filter by it.
+- Desktop delete is two taps on the row's trash icon (no swipe with a mouse); still a soft delete to Trash.

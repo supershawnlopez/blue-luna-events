@@ -13,7 +13,12 @@
 
 ---
 
-## Session: December 12, 2026 (latest) — Step 3: Estimate workspace
+## Session: December 12, 2026 (latest) — Step 4: Estimates table
+**AI:** Claude Code. `/studio/estimates` shows a table when its content area is 640px+ (container query, `list.css`): client, event, date, stage, waiting on (you / client / done), total; search, filter chips, sortable columns, two-tap delete, invoice amount still owed. Phone list unchanged. Workspace color tokens moved to `studio.css` so screens share them. Fixed a hydration mismatch when opening `?tab=trash` (tab now read after mount). Checked: build clean; Playwright iPhone 15 Pro, iPad Pro portrait + landscape, 1366×768, 1440×900 × light/dark on all three tabs plus filter, sort and delete-confirm: no errors, no sideways scroll; workspace re-checked.
+
+---
+
+## Session: December 12, 2026 (later) — Step 3: Estimate workspace
 **AI:** Claude Code. Rebuilt `/studio/estimates/[id]` as the approved workspace (`workspace.css`): outline of 6 sections + Payments, one open section, summary panel with section color bar; phone map → one section with thumb bar "Ready · Next"; inline planning hours/rate and sourcing %/flat; full-screen client preview (Email / Page / PDF × Phone / Computer) using a new read-only `GET /api/studio/estimates/[id]/email` (email HTML moved to `src/lib/estimateEmail.ts`). Client page `/q` and PDF now show each section as its own colored card; a single line named like its section shows once (`isSingleLineSection`). Checked: tsc + build clean; Playwright on iPhone 15 Pro / iPad Pro / 1366×768 / 1440×900 × light/dark across a draft, a sent and a paid estimate (sections, sheet, review, payments, more, preview): no errors, no sideways scroll; PDF rendered and checked. Not merged.
 
 ---
