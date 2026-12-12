@@ -657,7 +657,7 @@ function EstimateDetailInner() {
           ].filter(([, v]) => v).map(([label, value], i) => (
             <div key={i} style={{ display: 'flex', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
               <p style={{ width: '90px', fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', flexShrink: 0, margin: 0, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</p>
-              <p style={{ fontSize: '13px', fontWeight: 500, color: 'white', margin: 0 }}>{value}</p>
+              <p style={{ fontSize: '13px', fontWeight: 500, color: 'white', margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', minWidth: 0 }}>{value}</p>
             </div>
           ))}
 
@@ -670,7 +670,7 @@ function EstimateDetailInner() {
                 { label: 'Event Type', value: dEventType, set: setDEventType, type: 'select' },
                 { label: 'Event Date', value: dEventDate, set: setDEventDate, type: 'date' },
                 { label: 'Venue', value: dVenue, set: setDVenue, type: 'text' },
-                { label: 'Notes', value: dNotes, set: setDNotes, type: 'text' },
+                { label: 'Notes', value: dNotes, set: setDNotes, type: 'textarea' },
               ].map(f => (
                 <div key={f.label}>
                   <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>{f.label}</label>
@@ -684,6 +684,13 @@ function EstimateDetailInner() {
                         <option key={et.id} value={et.id} style={{ background: '#0D0F0F' }}>{et.label}</option>
                       ))}
                     </select>
+                  ) : f.type === 'textarea' ? (
+                    // Notes can be long: a real note box that grows, 16px so iPhone doesn't zoom.
+                    <textarea
+                      value={f.value} onChange={e => f.set(e.target.value)} rows={6}
+                      placeholder="Anything to remember about this event…"
+                      style={{ width: '100%', minHeight: '140px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '12px', fontSize: '16px', lineHeight: 1.5, color: 'white', boxSizing: 'border-box', resize: 'vertical', fontFamily: 'inherit' }}
+                    />
                   ) : (
                     <input
                       type={f.type} value={f.value} onChange={e => f.set(e.target.value)}
