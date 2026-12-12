@@ -164,17 +164,17 @@ export default function StudioTemplates() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '60px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '60px' }}>
 
       <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 20px 8px' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Link href="/studio/contacts" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>
+            <Link href="/studio/contacts" style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(var(--s-fg), 0.6)', textDecoration: 'none' }}>
               <ChevronLeft size={18} />
             </Link>
             <div>
-              <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna Studio</p>
-              <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'white', margin: 0 }}>Email Templates</h1>
+              <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna Studio</p>
+              <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0 }}>Email Templates</h1>
             </div>
           </div>
           <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#5BBFBF', border: 'none', borderRadius: '10px', padding: '9px 14px', color: '#0D0F0F', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
@@ -185,9 +185,9 @@ export default function StudioTemplates() {
 
       <div style={{ maxWidth: '600px', margin: '0 auto', padding: '8px 20px 0' }}>
         {loading ? (
-          <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
+          <p style={{ textAlign: 'center', color: 'rgba(var(--s-fg), 0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
         ) : templates.length === 0 ? (
-          <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.25)', padding: '60px 0', fontSize: '0.88rem' }}>No templates yet — create one to start sending campaigns.</p>
+          <p style={{ textAlign: 'center', color: 'rgba(var(--s-fg), 0.25)', padding: '60px 0', fontSize: '0.88rem' }}>No templates yet — create one to start sending campaigns.</p>
         ) : (
           // Grouped by when each email goes out. Full-width rows
           // (DESIGN_DECISIONS "STUDIO LISTS"); swipe left to delete (asks first).
@@ -199,8 +199,8 @@ export default function StudioTemplates() {
               if (!list.length) return null
               return (
                 <div key={section.id ?? 'own'} style={{ marginBottom: '22px' }}>
-                  <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', margin: '0 0 2px' }}>{section.title}</p>
-                  <p style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.3)', margin: '0 0 4px' }}>{section.note}</p>
+                  <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', margin: '0 0 2px' }}>{section.title}</p>
+                  <p style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.3)', margin: '0 0 4px' }}>{section.note}</p>
                   <div style={{ margin: '0 -20px' }}>
                     {list.map((t, i) => {
                       const auto = isAutomatic(t)
@@ -213,22 +213,22 @@ export default function StudioTemplates() {
                           onOpenChange={o => setOpenRowId(o ? t.id : null)}
                         >
                           <div style={{ padding: '0 20px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)' }}>
                               <button onClick={() => openEdit(t)} style={{ flex: 1, minWidth: 0, background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}>
-                                <p style={{ fontSize: '0.98rem', fontWeight: 600, color: 'white', margin: '0 0 4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</p>
-                                <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                                  {t.status === 'draft' && <span style={{ color: '#C9A96E', fontWeight: 700, flexShrink: 0 }}>Draft ·</span>}
-                                  {t.status === 'off' && <span style={{ color: 'rgba(255,255,255,0.4)', fontWeight: 700, flexShrink: 0 }}>Off ·</span>}
-                                  {t.status === 'approved' && auto && <span style={{ color: '#5BBFBF', fontWeight: 700, flexShrink: 0 }}>On ·</span>}
+                                <p style={{ fontSize: '0.98rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.name}</p>
+                                <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                                  {t.status === 'draft' && <span style={{ color: 'var(--s-gold)', fontWeight: 700, flexShrink: 0 }}>Draft ·</span>}
+                                  {t.status === 'off' && <span style={{ color: 'rgba(var(--s-fg), 0.4)', fontWeight: 700, flexShrink: 0 }}>Off ·</span>}
+                                  {t.status === 'approved' && auto && <span style={{ color: 'var(--s-accent)', fontWeight: 700, flexShrink: 0 }}>On ·</span>}
                                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.send_when || t.subject}</span>
                                 </p>
                               </button>
                               {!auto && (
                                 <>
-                                  <button onClick={() => handleDuplicate(t)} aria-label="Duplicate template" style={{ flexShrink: 0, background: 'none', border: 'none', padding: '8px', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', display: 'flex' }}>
+                                  <button onClick={() => handleDuplicate(t)} aria-label="Duplicate template" style={{ flexShrink: 0, background: 'none', border: 'none', padding: '8px', color: 'rgba(var(--s-fg), 0.4)', cursor: 'pointer', display: 'flex' }}>
                                     <Copy size={16} />
                                   </button>
-                                  <button onClick={() => openSend(t)} style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '5px', background: 'rgba(91,191,191,0.12)', border: 'none', borderRadius: '99px', padding: '8px 14px', color: '#5BBFBF', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
+                                  <button onClick={() => openSend(t)} style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: '5px', background: 'rgba(91,191,191,0.12)', border: 'none', borderRadius: '99px', padding: '8px 14px', color: 'var(--s-accent)', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}>
                                     <Send size={13} /> Send
                                   </button>
                                 </>
@@ -250,16 +250,16 @@ export default function StudioTemplates() {
       {(creating || editing) && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => { setCreating(false); setEditing(null) }} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: '#161616', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '88vh', overflowY: 'auto' }}>
-            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'white', margin: '0 0 6px' }}>{editing ? editing.name : 'New Template'}</p>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '88vh', overflowY: 'auto' }}>
+            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', margin: '0 0 6px' }}>{editing ? editing.name : 'New Template'}</p>
             {editing?.send_when && (
-              <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)', margin: '0 0 6px' }}>Sends: {editing.send_when}</p>
+              <p style={{ fontSize: '0.8rem', color: 'rgba(var(--s-fg), 0.5)', margin: '0 0 6px' }}>Sends: {editing.send_when}</p>
             )}
             {editing?.status === 'draft' && (
-              <p style={{ fontSize: '0.78rem', color: '#C9A96E', margin: '0 0 6px' }}>Draft. Read it over, change anything, then tap Approve. It never sends while it&apos;s a draft.</p>
+              <p style={{ fontSize: '0.78rem', color: 'var(--s-gold)', margin: '0 0 6px' }}>Draft. Read it over, change anything, then tap Approve. It never sends while it&apos;s a draft.</p>
             )}
             {editing && isAutomatic(editing) && (
-              <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.35)', margin: '0 0 16px', lineHeight: 1.5 }}>
+              <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.35)', margin: '0 0 16px', lineHeight: 1.5 }}>
                 {editing.channel === 'text'
                   ? <>Words in {'{{ }}'} fill in by themselves: {'{{name}}'} their first name, {'{{event}}'} their party, {'{{review_link}}'} their personal review link, {'{{share_link}}'} your inquiry form. You&apos;ll see the finished text before it sends.</>
                   : <>Words in {'{{ }}'} fill in by themselves: {'{{name}}'} their first name, {'{{honoree}}'} who it was for, {'{{event}}'} the party, {'{{date}}'} the date, {'{{link}}'} their estimate. If we don&apos;t know who it was for, it uses general wording.</>}
@@ -267,30 +267,30 @@ export default function StudioTemplates() {
             )}
             {!editing?.send_when && <div style={{ height: '14px' }} />}
 
-            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Template Name (just for you)</label>
+            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Template Name (just for you)</label>
             <input placeholder="Spring Promo 2027" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-              style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px 14px', color: 'white', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '14px' }} />
+              style={{ width: '100%', background: 'rgba(var(--s-fg), 0.05)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '12px 14px', color: 'var(--s-ink)', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '14px' }} />
 
             {editing?.channel !== 'text' && (<>
-            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Subject Line</label>
+            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Subject Line</label>
             <input placeholder="Spring is here — book your event 🌸" value={form.subject} onChange={e => setForm(p => ({ ...p, subject: e.target.value }))}
-              style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px 14px', color: 'white', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '14px' }} />
+              style={{ width: '100%', background: 'rgba(var(--s-fg), 0.05)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '12px 14px', color: 'var(--s-ink)', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '14px' }} />
             </>)}
 
-            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Message</label>
+            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '6px' }}>Message</label>
             <textarea
               placeholder={'Hi {{name}},\n\nSpring is one of our busiest seasons — if you\'re planning something, let\'s talk before dates fill up!'}
               value={form.body}
               onChange={e => setForm(p => ({ ...p, body: e.target.value }))}
               rows={6}
-              style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px 14px', color: 'white', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '8px', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.5 }}
+              style={{ width: '100%', background: 'rgba(var(--s-fg), 0.05)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '12px 14px', color: 'var(--s-ink)', fontSize: '0.85rem', boxSizing: 'border-box', marginBottom: '8px', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.5 }}
             />
             {!(editing && isAutomatic(editing)) && (
-              <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.3)', margin: '0 0 20px' }}>Use <code>{'{{name}}'}</code> anywhere you want the client's first name.</p>
+              <p style={{ fontSize: '0.7rem', color: 'rgba(var(--s-fg), 0.3)', margin: '0 0 20px' }}>Use <code>{'{{name}}'}</code> anywhere you want the client's first name.</p>
             )}
 
             <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={() => { setCreating(false); setEditing(null) }} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'white', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+              <button onClick={() => { setCreating(false); setEditing(null) }} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'var(--s-ink)', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
               <button onClick={handleSave} disabled={saving || !form.name.trim() || !form.subject.trim() || !form.body.trim()} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: 'none', background: '#5BBFBF', color: '#0D0F0F', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer', opacity: saving || !form.name.trim() || !form.subject.trim() || !form.body.trim() ? 0.5 : 1 }}>
                 {saving ? 'Saving…' : 'Save Template'}
               </button>
@@ -304,7 +304,7 @@ export default function StudioTemplates() {
                   </button>
                 ) : (
                   <button onClick={() => setStatus(editing, 'off')} disabled={statusSaving}
-                    style={{ width: '100%', padding: '13px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+                    style={{ width: '100%', padding: '13px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'rgba(var(--s-fg), 0.6)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
                     {editing.channel === 'text' ? 'Turn this text off' : 'Turn this email off'}
                   </button>
                 )}
@@ -318,14 +318,14 @@ export default function StudioTemplates() {
       {sendTemplate && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setSendTemplate(null)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: '#161616', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-              <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'white', margin: 0 }}>Send &ldquo;{sendTemplate.name}&rdquo;</p>
-              <button onClick={() => setSendTemplate(null)} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', display: 'flex' }}>
-                <X size={16} color="rgba(255,255,255,0.5)" />
+              <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0 }}>Send &ldquo;{sendTemplate.name}&rdquo;</p>
+              <button onClick={() => setSendTemplate(null)} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', display: 'flex' }}>
+                <X size={16} style={{ color: 'rgba(var(--s-fg), 0.5)' }} />
               </button>
             </div>
-            <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.4)', margin: '0 0 16px' }}>
+            <p style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.4)', margin: '0 0 16px' }}>
               {emailable.length} contact{emailable.length === 1 ? '' : 's'} can receive email (unsubscribed or missing-email contacts are hidden here).
             </p>
 
@@ -334,13 +334,13 @@ export default function StudioTemplates() {
                 const checked = selectedContacts.has(c.id)
                 return (
                   <button key={c.id} onClick={() => toggleContact(c.id)}
-                    style={{ display: 'flex', alignItems: 'center', gap: '12px', background: checked ? 'rgba(91,191,191,0.08)' : 'rgba(255,255,255,0.03)', border: checked ? '1px solid rgba(91,191,191,0.3)' : '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '11px 14px', cursor: 'pointer', textAlign: 'left' }}>
-                    <div style={{ width: '20px', height: '20px', borderRadius: '6px', flexShrink: 0, background: checked ? '#5BBFBF' : 'rgba(255,255,255,0.08)', border: checked ? 'none' : '1.5px solid rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: '12px', background: checked ? 'rgba(91,191,191,0.08)' : 'rgba(var(--s-fg), 0.03)', border: checked ? '1px solid rgba(91,191,191,0.3)' : '1px solid rgba(var(--s-fg), 0.06)', borderRadius: '10px', padding: '11px 14px', cursor: 'pointer', textAlign: 'left' }}>
+                    <div style={{ width: '20px', height: '20px', borderRadius: '6px', flexShrink: 0, background: checked ? '#5BBFBF' : 'rgba(var(--s-fg), 0.08)', border: checked ? 'none' : '1.5px solid rgba(var(--s-fg), 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {checked && <Check size={12} color="#0D0F0F" />}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: '0.84rem', fontWeight: 600, color: 'white', margin: 0 }}>{c.name}</p>
-                      <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.35)', margin: 0 }}>{c.email}</p>
+                      <p style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--s-ink)', margin: 0 }}>{c.name}</p>
+                      <p style={{ fontSize: '0.7rem', color: 'rgba(var(--s-fg), 0.35)', margin: 0 }}>{c.email}</p>
                     </div>
                   </button>
                 )
@@ -359,10 +359,10 @@ export default function StudioTemplates() {
       {confirmDeleteId && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 70 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setConfirmDeleteId(null)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: '#161616', borderRadius: '24px 24px 0 0', padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
-            <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'white', textAlign: 'center', margin: '0 0 24px' }}>Delete this template?</p>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+            <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 24px' }}>Delete this template?</p>
             <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={() => setConfirmDeleteId(null)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'white', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+              <button onClick={() => setConfirmDeleteId(null)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'var(--s-ink)', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
               <button onClick={() => handleDelete(confirmDeleteId)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: 'none', background: '#EF4444', color: 'white', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}>Delete</button>
             </div>
           </div>
@@ -371,9 +371,9 @@ export default function StudioTemplates() {
 
       {toast && (
         <div style={{ position: 'fixed', top: '72px', left: '50%', transform: 'translateX(-50%)', zIndex: 80, maxWidth: '340px', width: 'calc(100% - 40px)' }}>
-          <div style={{ background: '#1F1F1F', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
+          <div style={{ background: 'var(--s-surface)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#5BBFBF', flexShrink: 0 }} />
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.85)', margin: 0, lineHeight: 1.4 }}>{toast}</p>
+            <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.85)', margin: 0, lineHeight: 1.4 }}>{toast}</p>
           </div>
         </div>
       )}

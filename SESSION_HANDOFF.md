@@ -2,6 +2,95 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
+## 2026-12-12 (latest): Step 6a built — Leads, Clients, Schedule on iPad/computers (same draft PR #7, NOT live)
+
+- **Leads and Clients** work like Mail on wide screens: the list on the left, the person on the right (highlighted row). Nothing open yet → the right side says what to do. Phone and iPad portrait keep the sheet from the bottom.
+- **Add someone / Remove? / Block this date?** are centered cards on wide screens instead of sheets stretched across.
+- **Schedule** on wide screens: a bigger calendar with first names inside the days (like a wall calendar), and the month's events + blocked dates on the right. Phone unchanged.
+- Fixed: Schedule's month arrows were white (invisible) in Light mode; "Ask for a review" text was too faint in Light mode.
+- Shared classes in `src/app/studio/studio.css` ("List + detail", "Schedule on wide screens").
+- **Not built yet: Grab & Go shop (step 6b).** It's public, priced and takes deposits, so it needs a team meeting + Shawn/Monica decisions first (see TASKS.md).
+
+**Shawn, test:** Mac → Leads → tap Anika → she opens on the right. Tap Not Now → tap anyone. Clients → tap University of Arizona → right side. Add someone → centered card. Schedule → names in the days; tap Light → the arrows show.
+
+---
+
+
+## 2026-12-12 (latest): Step 5 built — Price List is a library (same draft PR #7, NOT live)
+
+- **Price List** is grouped by the estimate sections (Your Décor / Sourced for You / Planning / Delivery) with filter chips and search. Computers/iPad: photo cards. Phone: rows with a photo.
+- Each item can have: a **photo chosen from My Work**, **sizes with their own prices** ("From $300"), the **section** it belongs to, and a gold **"Only you see this"** box with her cost and where she buys it ("You keep $220 (73%)"). Sourced items are priced at her cost. **Show on the website** is saved for the Grab & Go shop (nothing shows on the site yet).
+- **Estimate → "Add to Your Décor"** now lists that section's items with photos (button to show everything), and items with sizes show size chips that fill in the price.
+- "Also save to my Price List" saves into the section she's in.
+- **Database (applied live by Claude):** `20261212180000_catalog_library.sql` adds `section`, `photo_url`, `options`, `cost`, `vendor`, `show_on_website` to `catalog_items`. Additive only; all 11 existing items are Décor, unchanged.
+- Not done here (left for the Grab & Go step): moving the website packages from `config.ts` into the database.
+- Suggestion for Monica: "Balloon Column Pair (6 ft)" and "(8 ft)" could become one item with two sizes. Not changed.
+
+**Shawn, test:** Studio → Price List → tap an item → Choose from My Work → pick a photo → Add a size (6 ft $300, 8 ft $400) → type a cost → Save. Then open an estimate → Your Décor → Add to Your Décor → the item shows its photo; tap it, pick 8 ft → price fills in. Cancel if you don't want it on the estimate.
+
+---
+
+## 2026-12-12 (later): Step 4 built — Estimates list as a table on iPad/computers (same draft PR #7, NOT live)
+
+- **iPad / Mac / Dell:** Estimates is a table: Client (with the day it was started, to tell duplicates apart), Event, Event date, Stage, **Waiting on**, Total. Search box, "+ New estimate", tabs Estimates / Invoices / Trash.
+- **Waiting on** says who moves it next: **You** (Send it / Finish it / Collect $X after the event), the **client's first name** (To accept / Deposit $X / $X left), or Booked / Done / Closed (date passed).
+- Filter chips: All / Waiting on you / Waiting on clients. Tap Client, Event date or Total to sort. Invoices shows "Still owed on invoices $X".
+- Delete: trash icon on the row → tap again on the red "Delete". Still goes to Trash (restorable).
+- **Phone:** unchanged (swipe left to delete).
+
+**Shawn, test:** Mac → Estimates → tap "Waiting on you" → those are Monica's to-dos. Tap "Event date" to sort. Hover a row → trash → it asks "Delete" first. iPad portrait: the Event column hides so it fits.
+
+---
+
+## 2026-12-12 (later): Step 3 built — the estimate workspace (same draft PR #7, NOT live)
+
+- **Mac / Dell / iPad:** one estimate = three parts. Left: the list of sections (Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send, then Payments). Middle: only the open section. Right: the total with a colored bar per section, deposit, what the client saves, Preview and Review & Send.
+- **Phone:** the estimate opens on a map (total + sections, "Up next"). Tap a section → only that section, with a thumb bar at the bottom: total + "Ready · Next". Review shows a big Send button.
+- **Preview as client** (eye button): full screen, Email / Estimate page / PDF, Phone / Computer. Nothing is sent from it.
+- Planning has −/+ half-hour and a rate box right on the line; sourcing fee has % / Flat right on the line. Tapping any other line opens Edit, where "Part of the estimate" moves it to another section.
+- **Payments** is a 7th section (deposit, discount, payments, receipts), added beyond the mockup so nothing was lost.
+- "Ready" checkmarks are remembered per device; once an estimate is sent, every section shows ready.
+- **Client page + PDF:** each section is its own card/bar in its color; a section with one line named like the section shows once.
+- **Heads-up:** Anika's live draft now has Planning at **8 hours ($520), total $1,770**. Someone changed it after last night ($195 / $1,445). Check that's intended.
+
+**Shawn, test (on the PR #7 preview link):**
+1. Mac: Estimates → Anika Smith → tap each section on the left; the middle changes, the right total stays.
+2. Planning → tap − until it's back to 3 hrs if 8 was a mistake (this really saves).
+3. Eye button → Email, Estimate page, PDF; switch Phone / Computer → Done.
+4. iPhone: open Anika → map → tap Your Décor → "Ready · Next" walks you through → Review shows Send (don't send unless you mean it).
+5. Ava Perella (paid) opens on Payments.
+
+---
+
+## 2026-12-12 (later): Step 2 built — Studio frame on every device (draft PR, NOT live)
+
+- **iPad / Mac / Dell:** a left sidebar with every Studio screen (Home, Leads, Clients, Estimates, Schedule, My Work, Galleries, then Price List, Email Templates, Proposals, Traffic). The button at its top shrinks it to icons; dragging its right edge makes it wider or narrower. Each computer remembers. **Phone:** unchanged bottom tab bar.
+- **Light / Dark / Auto:** bottom of the sidebar, and on Studio Home above the version line. Default is **Auto**, so if Monica's phone is in light mode, Studio turns light the first time she opens it.
+- Every screen now uses shared theme colors (`src/app/studio/studio.css`); photo badges, heart/trash buttons, the photo viewer and the camera stay white on purpose.
+- Windows: system fonts and thin scrollbars.
+- Pages still sit in a narrow center column on big screens; steps 3–6 (estimate workspace, estimates table, price list, leads/clients/schedule) fix each screen.
+- The PR also includes the parked commit `7c24f2c` (two-column estimate screen). It's harmless and gets replaced in step 3.
+
+**Shawn, test (on the PR preview link):**
+1. Mac or iPad: open Studio → the sidebar shows. Tap the panel button at its top → icons only. Tap again → wide. Drag its edge wider, reload → it stays.
+2. Tap Light, then Dark, then Auto at the bottom of the sidebar. Check Estimates, an estimate, Schedule, My Work in both.
+3. iPhone: the tab bar is still at the bottom; Studio Home → Appearance → try Light.
+
+---
+
+## 2026-12-12 (later): Desktop audit → plan approved, mockup ready for Monica
+
+Shawn saw the estimate screen on his Mac (line items pushed out of view, phone tab bar stretched wide) and asked for a team audit, not a quick fix. Jony + Steve led; Shawn approved the 6-step order (see TASKS.md top) and asked for Light / Dark / Auto. Monica has only used Google Docs/Sheets, Excel, Word and email, so the tool must teach itself.
+
+- **Mockup (nothing saves):** https://claude.ai/artifact/37DaHYnc4Y55Di4UfY6n9H, checked at Mac 1440, Dell 1366×768, iPad Pro, iPhone, in light and dark.
+- A quick two-column fix is parked on the work branch (commit `7c24f2c`), NOT live. It gets replaced by the real build.
+- **Mockup rounds 2-3 (Shawn liked them on Mac, iPad Pro and iPhone):** the Studio sidebar collapses to icons and can be dragged wider (each computer remembers it). Preview as client is a full screen with Email / Estimate page / PDF tabs and a Phone / Computer switch. Phone: the estimate opens on a map (total + sections, "Up next"), tapping a section shows only that section, a thumb bar at the bottom shows the total and "Ready · Next", tapping a line lets her edit it or move it to another section, and she can type her own items. The client page and PDF show each section as its own card with its color; a section with one line named like the section shows once (no "Planning & Coordination" twice). Build these into the real client page and PDF too.
+- **Next:** Shawn shows Monica; once she approves, build step 2 (Studio frame on every device).
+
+**Shawn, test:** open the mockup on phone, iPad and Mac. Tap sections on the left, press "Ready · Next", + / − on Planning hours and the sourcing %, "Add to Your Décor", Preview as client, Review & Send, and Auto / Light / Dark.
+
+---
+
 ## 2026-12-12: Estimate Editor 2.0 — Phase 1 (sections, planning & sourcing, versions)
 
 **Context:** Anika Smith's job (balloon décor + things Monica shops for + coordination) was split across two estimates with a $40/hr line, and Anika kept asking for changes. Team meeting held; Shawn approved: planning/sourcing becomes a real offer, sourcing fee default 15% (changeable to % or flat), market-rate coordination ($65/hr recommended; Tucson planners charge $50–75), a third combined Anika estimate, and a 3-phase rebuild. Earlier the same night: review page made button-only (PR #4, live) and the Notes box made large (PR #5, live).

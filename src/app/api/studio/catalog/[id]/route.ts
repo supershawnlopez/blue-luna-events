@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { serverClient } from '@/lib/supabase'
+import { cleanCatalogFields } from '@/lib/catalog'
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const body = await req.json()
@@ -10,6 +11,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   for (const key of allowed) {
     if (key in body) update[key] = body[key]
   }
+  const { fields, error: fieldError } = cleanCatalogFields(body)
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 })
+  Object.assign(update, fields)
+  const opts = fields.options as { price: number }[] | undefined
+  if (opts?.length) update.price = Math.min(...opts.map(o => o.price))
+  if ('price' in update && !(Number(update.price) > 0)) return NextResponse.json({ error: 'Price must be greater than zero' }, { status: 400 })
   if (Object.keys(update).length === 0) {
     return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 })
   }

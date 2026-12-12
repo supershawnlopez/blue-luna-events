@@ -1,0 +1,78 @@
+/* Estimates list (step 4, approved order 2026-12-12). Phone keeps the
+   full-width rows with swipe-to-delete. Wider than 640px of content (iPad,
+   Mac, Dell) it becomes a table: client, event, date, stage, waiting on,
+   total. Colors are the shared --ew-* tokens in studio.css. */
+
+.el-root { container-type: inline-size; min-height: 100vh; background: var(--s-bg); }
+.el-desk { display: none; }
+@container (min-width: 640px) {
+  .el-phone { display: none; }
+  .el-desk { display: block; }
+}
+
+.el-desk { background: var(--ew-bg); min-height: 100vh; color: var(--s-ink); font-size: 14px; padding: 26px max(3cqi, 20px) 48px; }
+.el-desk *, .el-desk *::before, .el-desk *::after { box-sizing: border-box; }
+.el-desk :where(button) { font: inherit; color: inherit; cursor: pointer; }
+
+.el-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.el-head h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+.el-search { margin-left: auto; position: relative; }
+.el-search input { width: 240px; height: 40px; border-radius: 10px; border: 1px solid var(--ew-line); background: var(--ew-card); color: var(--s-ink); padding: 0 12px 0 34px; font: inherit; }
+.el-search input::placeholder { color: var(--ew-muted); }
+.el-search svg { position: absolute; left: 11px; top: 12px; color: var(--ew-muted); }
+.el-new { display: inline-flex; align-items: center; gap: 7px; background: #5BBFBF; color: #0D0F0F; border-radius: 10px; padding: 0 16px; height: 40px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.el-new:hover { background: #6CC9C9; }
+
+.el-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.el-tabs { display: flex; background: var(--ew-ink-soft); border-radius: 10px; padding: 3px; gap: 2px; }
+.el-tabs button { border: 0; background: none; padding: 7px 14px; border-radius: 8px; font-weight: 600; color: var(--ew-muted); display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.el-tabs button.on { background: var(--ew-card); color: var(--s-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
+.el-tabs em { font-style: normal; font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: var(--ew-line); }
+.el-tabs button.on em { background: var(--ew-teal-soft); color: var(--ew-teal); }
+.el-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.el-chips button { border: 1px solid var(--ew-line); background: var(--ew-card); border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--ew-muted); white-space: nowrap; }
+.el-chips button.on { border-color: var(--ew-teal); color: var(--ew-teal); background: var(--ew-teal-soft); }
+.el-owed { margin-left: auto; font-size: 13px; color: var(--ew-muted); }
+.el-owed b { color: var(--s-ink); font-size: 15px; }
+
+.el-table { background: var(--ew-card); border: 1px solid var(--ew-line); border-radius: 16px; overflow: hidden; }
+.el-tr { display: grid; grid-template-columns: minmax(170px, 1.6fr) minmax(110px, 1fr) 104px 128px minmax(150px, 1.3fr) 108px 44px; align-items: center; gap: 0 14px; padding: 0 12px 0 20px; min-height: 58px; text-decoration: none; color: inherit; border-top: 1px solid var(--ew-line); }
+.el-th { min-height: 40px; border-top: 0; background: var(--ew-raise); font-size: 12px; font-weight: 600; color: var(--ew-muted); }
+.el-th button { border: 0; background: none; padding: 0; font-weight: 600; color: inherit; display: inline-flex; align-items: center; gap: 3px; }
+.el-th button.on { color: var(--s-ink); }
+a.el-tr:hover { background: var(--ew-raise); }
+.el-tr > * { min-width: 0; }
+.el-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-small { font-size: 12.5px; color: var(--ew-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-muted { color: var(--ew-muted); }
+.el-stage { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; white-space: nowrap; }
+.el-stage i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.el-wait { display: flex; align-items: center; gap: 8px; font-size: 13.5px; overflow: hidden; }
+.el-wait span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-who { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
+.el-who.you { background: var(--ew-gold-soft); color: var(--ew-gold); }
+.el-who.client { background: var(--ew-ink-soft); color: var(--ew-muted); }
+.el-who.none { background: var(--ew-teal-soft); color: var(--ew-teal); }
+.el-total { text-align: right; white-space: nowrap; }
+.el-total b { font-size: 15px; }
+.el-total s { font-size: 12px; color: var(--ew-muted); margin-right: 5px; }
+.el-act { display: flex; justify-content: flex-end; }
+.el-del { border: 0; background: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; color: var(--ew-muted); opacity: 0; }
+a.el-tr:hover .el-del, .el-del:focus-visible, .el-del.ask { opacity: 1; }
+.el-del:hover { background: var(--ew-ink-soft); color: #E5484D; }
+.el-del.ask { width: auto; padding: 0 10px; background: #E5484D; color: #fff; font-weight: 700; font-size: 12.5px; }
+.el-err { grid-column: 1 / -1; color: #E5484D; font-size: 12.5px; padding-bottom: 8px; }
+.el-empty { padding: 48px 20px; text-align: center; color: var(--ew-muted); }
+.el-restore { border: 1px solid var(--ew-teal); background: var(--ew-teal-soft); color: var(--ew-teal); border-radius: 99px; padding: 6px 14px; font-weight: 700; font-size: 13px; }
+.el-hint { margin: 12px 4px 0; font-size: 12.5px; color: var(--ew-muted); }
+
+/* narrower (iPad portrait with the sidebar, small laptops): drop the Event column */
+@container (max-width: 940px) {
+  .el-tr { grid-template-columns: minmax(130px, 1.5fr) 100px 108px minmax(110px, 1.2fr) 84px 36px; gap: 0 10px; padding: 0 8px 0 16px; }
+  .el-total s { display: none; }
+  .el-col-event { display: none; }
+  .el-search input { width: 180px; }
+  .el-owed { margin-left: 0; width: 100%; }
+}
+@media (hover: none) { .el-del { opacity: 1; } }

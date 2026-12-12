@@ -497,22 +497,22 @@ export default function StudioMedia() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '120px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '120px' }}>
 
       <input ref={fileRef} type="file" multiple accept="image/*,video/*"
         style={{ display: 'none' }} onChange={e => onFilesChosen(e.target.files)} />
 
       {/* Header */}
-      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 20px) 20px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 20px) 20px 16px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div>
-              <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna</p>
-              <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'white', margin: 0, letterSpacing: '-0.01em' }}>My Work</h1>
+              <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna</p>
+              <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0, letterSpacing: '-0.01em' }}>My Work</h1>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button onClick={() => openTypeSheet('camera')}
-                style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '9px 13px', color: 'rgba(255,255,255,0.6)', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '9px 13px', color: 'rgba(var(--s-fg), 0.6)', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>
                 <Camera size={14} /> Shoot
               </button>
               <button onClick={() => openTypeSheet('file')}
@@ -525,10 +525,10 @@ export default function StudioMedia() {
           {uploading && (
             <div style={{ marginBottom: '12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-                <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)' }}>Uploading…</span>
-                <span style={{ fontSize: '0.75rem', color: '#5BBFBF', fontWeight: 700 }}>{uploadProgress}%</span>
+                <span style={{ fontSize: '0.75rem', color: 'rgba(var(--s-fg), 0.4)' }}>Uploading…</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--s-accent)', fontWeight: 700 }}>{uploadProgress}%</span>
               </div>
-              <div style={{ height: '3px', background: 'rgba(255,255,255,0.08)', borderRadius: '99px' }}>
+              <div style={{ height: '3px', background: 'rgba(var(--s-fg), 0.08)', borderRadius: '99px' }}>
                 <div style={{ height: '100%', width: `${uploadProgress}%`, background: '#5BBFBF', borderRadius: '99px', transition: 'width 0.3s ease' }} />
               </div>
             </div>
@@ -554,12 +554,12 @@ export default function StudioMedia() {
                     Upload Now
                   </button>
                   <button onClick={() => { setRemainingFiles([]); setRemainingEventType(null) }}
-                    style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '7px', padding: '5px 8px', color: 'rgba(255,255,255,0.4)', fontSize: '0.72rem', cursor: 'pointer' }}>
+                    style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '7px', padding: '5px 8px', color: 'rgba(var(--s-fg), 0.4)', fontSize: '0.72rem', cursor: 'pointer' }}>
                     Dismiss
                   </button>
                 </div>
               </div>
-              <p style={{ margin: 0, fontSize: '0.68rem', color: 'rgba(255,255,255,0.35)', lineHeight: 1.5, wordBreak: 'break-all' }}>
+              <p style={{ margin: 0, fontSize: '0.68rem', color: 'rgba(var(--s-fg), 0.35)', lineHeight: 1.5, wordBreak: 'break-all' }}>
                 {remainingFiles.slice(0, 4).map(f => f.name).join(', ')}
                 {remainingFiles.length > 4 ? ` +${remainingFiles.length - 4} more` : ''}
               </p>
@@ -569,8 +569,8 @@ export default function StudioMedia() {
           {/* Thumbnail backfill status */}
           {!loading && videosNeedingThumbs.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(91,191,191,0.06)', border: '1px solid rgba(91,191,191,0.15)', borderRadius: '10px', padding: '9px 14px', marginBottom: '12px' }}>
-              <Sparkles size={12} color="#5BBFBF" />
-              <span style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.45)', lineHeight: 1.4 }}>
+              <Sparkles size={12} style={{ color: 'var(--s-accent)' }} />
+              <span style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.45)', lineHeight: 1.4 }}>
                 Generating thumbnails for {videosNeedingThumbs.length} video{videosNeedingThumbs.length !== 1 ? 's' : ''}…
               </span>
             </div>
@@ -579,10 +579,10 @@ export default function StudioMedia() {
           {generatingThumbs && (
             <div style={{ marginBottom: '12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
-                <span style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)' }}>Generating thumbnails…</span>
-                <span style={{ fontSize: '0.75rem', color: '#5BBFBF', fontWeight: 700 }}>{thumbProgress.done} / {thumbProgress.total}</span>
+                <span style={{ fontSize: '0.75rem', color: 'rgba(var(--s-fg), 0.4)' }}>Generating thumbnails…</span>
+                <span style={{ fontSize: '0.75rem', color: 'var(--s-accent)', fontWeight: 700 }}>{thumbProgress.done} / {thumbProgress.total}</span>
               </div>
-              <div style={{ height: '3px', background: 'rgba(255,255,255,0.08)', borderRadius: '99px' }}>
+              <div style={{ height: '3px', background: 'rgba(var(--s-fg), 0.08)', borderRadius: '99px' }}>
                 <div style={{ height: '100%', width: `${Math.round((thumbProgress.done / thumbProgress.total) * 100)}%`, background: '#5BBFBF', borderRadius: '99px', transition: 'width 0.4s ease' }} />
               </div>
             </div>
@@ -592,7 +592,7 @@ export default function StudioMedia() {
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: activeEventTypes.length > 0 ? '8px' : '0' }}>
             {(['all', 'website'] as Filter[]).map(f => (
               <button key={f} onClick={() => setFilter(f)}
-                style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 13px', borderRadius: '999px', border: filter === f ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.1)', background: filter === f ? 'rgba(91,191,191,0.12)' : 'transparent', color: filter === f ? '#5BBFBF' : 'rgba(255,255,255,0.35)', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>
+                style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 13px', borderRadius: '999px', border: filter === f ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.1)', background: filter === f ? 'rgba(91,191,191,0.12)' : 'transparent', color: filter === f ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.35)', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }}>
                 {f === 'website' && <Heart size={11} fill="currentColor" />}
                 {f === 'all' ? `All (${media.length})` : `Website (${media.filter(m => m.show_on_website).length})`}
               </button>
@@ -607,8 +607,8 @@ export default function StudioMedia() {
                 const active = eventFilter === et.id
                 return (
                   <button key={et.id} onClick={() => setEventFilter(active ? null : et.id)}
-                    style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '999px', border: `1px solid ${active ? et.color + '88' : 'rgba(255,255,255,0.1)'}`, background: active ? et.bg : 'transparent', color: active ? et.color : 'rgba(255,255,255,0.35)', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, transition: 'all 0.15s ease' }}>
-                    <et.icon size={10} color={active ? et.color : 'rgba(255,255,255,0.35)'} />
+                    style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '999px', border: `1px solid ${active ? et.color + '88' : 'rgba(var(--s-fg), 0.1)'}`, background: active ? et.bg : 'transparent', color: active ? et.color : 'rgba(var(--s-fg), 0.35)', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0, transition: 'all 0.15s ease' }}>
+                    <et.icon size={10} style={{ color: active ? et.color : 'rgba(var(--s-fg), 0.35)' }} />
                     {et.label} ({count})
                   </button>
                 )
@@ -621,10 +621,10 @@ export default function StudioMedia() {
       {/* Grid */}
       <div style={{ maxWidth: '600px', margin: '0 auto', padding: '12px 20px' }}>
         {loading ? (
-          <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
+          <p style={{ textAlign: 'center', color: 'rgba(var(--s-fg), 0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
         ) : filtered.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: '0.88rem', marginBottom: '20px' }}>
+            <p style={{ color: 'rgba(var(--s-fg), 0.25)', fontSize: '0.88rem', marginBottom: '20px' }}>
               {filter === 'all' ? 'No photos or videos yet.' : 'Nothing hearted for the website yet.'}
             </p>
             {filter === 'all' && (
@@ -639,7 +639,7 @@ export default function StudioMedia() {
             {filtered.map((item, idx) => (
               <div key={item.id}
                 onClick={() => setLightboxIndex(idx)}
-                style={{ position: 'relative', aspectRatio: '1/1', borderRadius: '6px', overflow: 'hidden', background: '#1A1A1A', cursor: 'pointer' }}>
+                style={{ position: 'relative', aspectRatio: '1/1', borderRadius: '6px', overflow: 'hidden', background: 'var(--s-surface)', cursor: 'pointer' }}>
 
                 {/* Thumbnail for videos, photo for images */}
                 {item.type === 'video' && item.thumbnail_url ? (
@@ -650,7 +650,7 @@ export default function StudioMedia() {
                   /* Styled placeholder — tap to open lightbox, which auto-captures the thumbnail */
                   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(145deg, #0e1822 0%, #16213e 60%, #0a2540 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'rgba(91,191,191,0.18)', border: '1.5px solid rgba(91,191,191,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Play size={15} color="#5BBFBF" fill="#5BBFBF" style={{ marginLeft: '2px' }} />
+                      <Play size={15} fill="#5BBFBF" style={{ color: 'var(--s-accent)', marginLeft: '2px' }} />
                     </div>
                   </div>
                 ) : (
@@ -689,21 +689,21 @@ export default function StudioMedia() {
                   <button onClick={e => { e.stopPropagation(); setConfirmDeleteId(item.id) }}
                     style={{ flex: 1, background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <Trash2 size={13} color="rgba(255,255,255,0.7)" />
+                      <Trash2 size={13} color="rgba(255,255,255,0.85)" />
                     </div>
                   </button>
                 </div>
 
                 {/* Delete confirm overlay */}
                 {confirmDeleteId === item.id && (
-                  <div onClick={e => e.stopPropagation()} style={{ position: 'absolute', inset: 0, background: 'rgba(13,15,15,0.96)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', zIndex: 10 }}>
+                  <div onClick={e => e.stopPropagation()} style={{ position: 'absolute', inset: 0, background: 'rgba(var(--s-bg-rgb), 0.96)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px', zIndex: 10 }}>
                     <Trash2 size={20} color="#ef4444" />
-                    <p style={{ fontSize: '11px', color: 'white', fontWeight: 700, textAlign: 'center', margin: 0 }}>Delete this?</p>
+                    <p style={{ fontSize: '11px', color: 'var(--s-ink)', fontWeight: 700, textAlign: 'center', margin: 0 }}>Delete this?</p>
                     <div style={{ display: 'flex', gap: '6px' }}>
                       <button onClick={() => deleteItem(item.id)}
                         style={{ background: '#ef4444', border: 'none', borderRadius: '8px', padding: '8px 14px', color: 'white', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>Delete</button>
                       <button onClick={() => setConfirmDeleteId(null)}
-                        style={{ background: 'rgba(255,255,255,0.1)', border: 'none', borderRadius: '8px', padding: '8px 12px', color: 'white', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+                        style={{ background: 'rgba(var(--s-fg), 0.1)', border: 'none', borderRadius: '8px', padding: '8px 12px', color: 'var(--s-ink)', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
                     </div>
                   </div>
                 )}
@@ -736,7 +736,7 @@ export default function StudioMedia() {
       {/* Lightbox */}
       {lightboxItem && (
         <div
-          style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.97)', display: 'flex', flexDirection: 'column' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 100, background: 'rgba(0,0,0,0.97)', display: 'flex', flexDirection: 'column', ['--s-fg' as string]: '255,255,255', ['--s-ink' as string]: '#FFFFFF' } as React.CSSProperties}
           onTouchStart={e => { touchStartX.current = e.touches[0].clientX }}
           onTouchEnd={e => {
             const diff = touchStartX.current - e.changedTouches[0].clientX
@@ -745,16 +745,16 @@ export default function StudioMedia() {
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: 'calc(env(safe-area-inset-top, 44px) + 12px) 20px 12px', flexShrink: 0 }}>
             <button onClick={() => setLightboxIndex(null)}
-              style={{ background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '10px', padding: '8px', display: 'flex', cursor: 'pointer' }}>
+              style={{ background: 'rgba(var(--s-fg), 0.08)', border: 'none', borderRadius: '10px', padding: '8px', display: 'flex', cursor: 'pointer' }}>
               <X size={18} color="white" />
             </button>
-            <span style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.4)', fontWeight: 600 }}>
+            <span style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.4)', fontWeight: 600 }}>
               {lightboxIndex !== null ? lightboxIndex + 1 : 0} / {filtered.length}
             </span>
             {(() => { const et = getEventType(lightboxItem.event_type); return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: et ? et.bg : 'rgba(255,255,255,0.06)', border: `1px solid ${et ? et.color + '44' : 'rgba(255,255,255,0.1)'}`, borderRadius: '8px', padding: '5px 10px' }}>
-              {et ? <et.icon size={12} color={et.color} /> : <Tag size={11} color="rgba(255,255,255,0.35)" />}
-              <span style={{ fontSize: '0.7rem', fontWeight: 600, color: et ? et.color : 'rgba(255,255,255,0.3)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: et ? et.bg : 'rgba(var(--s-fg), 0.06)', border: `1px solid ${et ? et.color + '44' : 'rgba(var(--s-fg), 0.1)'}`, borderRadius: '8px', padding: '5px 10px' }}>
+              {et ? <et.icon size={12} color={et.color} /> : <Tag size={11} style={{ color: 'rgba(var(--s-fg), 0.35)' }} />}
+              <span style={{ fontSize: '0.7rem', fontWeight: 600, color: et ? et.color : 'rgba(var(--s-fg), 0.3)' }}>
                 {et?.label ?? 'Untagged'}
               </span>
             </div>
@@ -804,11 +804,11 @@ export default function StudioMedia() {
             {filtered.length > 1 && (
               <>
                 <button onClick={goPrev}
-                  style={{ position: 'absolute', left: '12px', background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  style={{ position: 'absolute', left: '12px', background: 'rgba(var(--s-fg), 0.08)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <ChevronLeft size={20} color="white" />
                 </button>
                 <button onClick={goNext}
-                  style={{ position: 'absolute', right: '12px', background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+                  style={{ position: 'absolute', right: '12px', background: 'rgba(var(--s-fg), 0.08)', border: 'none', borderRadius: '50%', width: '40px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                   <ChevronRight size={20} color="white" />
                 </button>
               </>
@@ -818,10 +818,10 @@ export default function StudioMedia() {
           <div style={{ padding: '16px 24px env(safe-area-inset-bottom, 24px)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px', flexShrink: 0 }}>
             <button onClick={() => toggle(lightboxItem.id, lightboxItem.show_on_website)}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', background: 'transparent', border: 'none', cursor: 'pointer', padding: '8px 20px' }}>
-              <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: lightboxItem.show_on_website ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.06)', border: lightboxItem.show_on_website ? '1.5px solid rgba(239,68,68,0.5)' : '1.5px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s ease' }}>
-                <Heart size={22} color={lightboxItem.show_on_website ? '#ef4444' : 'rgba(255,255,255,0.4)'} fill={lightboxItem.show_on_website ? '#ef4444' : 'none'} />
+              <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: lightboxItem.show_on_website ? 'rgba(239,68,68,0.2)' : 'rgba(var(--s-fg), 0.06)', border: lightboxItem.show_on_website ? '1.5px solid rgba(239,68,68,0.5)' : '1.5px solid rgba(var(--s-fg), 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.15s ease' }}>
+                <Heart size={22} fill={lightboxItem.show_on_website ? '#ef4444' : 'none'} style={{ color: lightboxItem.show_on_website ? '#ef4444' : 'rgba(var(--s-fg), 0.4)' }} />
               </div>
-              <span style={{ fontSize: '0.68rem', fontWeight: 600, color: lightboxItem.show_on_website ? '#ef4444' : 'rgba(255,255,255,0.3)', letterSpacing: '0.05em' }}>Website</span>
+              <span style={{ fontSize: '0.68rem', fontWeight: 600, color: lightboxItem.show_on_website ? '#ef4444' : 'rgba(var(--s-fg), 0.3)', letterSpacing: '0.05em' }}>Website</span>
             </button>
           </div>
         </div>
@@ -830,9 +830,9 @@ export default function StudioMedia() {
       {/* Toast */}
       {toast && (
         <div style={{ position: 'fixed', top: '72px', left: '50%', transform: 'translateX(-50%)', zIndex: 60, maxWidth: '340px', width: 'calc(100% - 40px)' }}>
-          <div style={{ background: '#1F1F1F', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
+          <div style={{ background: 'var(--s-surface)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '12px 16px', display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}>
             <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#5BBFBF', flexShrink: 0 }} />
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.85)', margin: 0, lineHeight: 1.4 }}>{toast}</p>
+            <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.85)', margin: 0, lineHeight: 1.4 }}>{toast}</p>
           </div>
         </div>
       )}
@@ -842,12 +842,12 @@ export default function StudioMedia() {
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }}
             onClick={() => { setShowTypeSheet(false); setEditingTypeId(null) }} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: '#161616', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '85vh', overflowY: 'auto' }}>
-            <div style={{ width: '36px', height: '4px', background: 'rgba(255,255,255,0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
-            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'white', textAlign: 'center', margin: '0 0 6px' }}>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '85vh', overflowY: 'auto' }}>
+            <div style={{ width: '36px', height: '4px', background: 'rgba(var(--s-fg), 0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
+            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 6px' }}>
               {editingTypeId ? 'Change Category' : 'What type of event?'}
             </p>
-            <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.35)', textAlign: 'center', margin: '0 0 20px' }}>
+            <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.35)', textAlign: 'center', margin: '0 0 20px' }}>
               {editingTypeId ? 'Pick the best match for this photo' : 'Tag your photos so they show in the right gallery filter'}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
@@ -864,11 +864,11 @@ export default function StudioMedia() {
                         selectType(et.id)
                       }
                     }}
-                    style={{ display: 'flex', alignItems: 'center', gap: '16px', background: isActive ? et.bg : 'rgba(255,255,255,0.04)', border: `1.5px solid ${isActive ? et.color + '66' : 'rgba(255,255,255,0.07)'}`, borderRadius: '14px', padding: '16px 18px', cursor: 'pointer', minHeight: '64px' }}>
+                    style={{ display: 'flex', alignItems: 'center', gap: '16px', background: isActive ? et.bg : 'rgba(var(--s-fg), 0.04)', border: `1.5px solid ${isActive ? et.color + '66' : 'rgba(var(--s-fg), 0.07)'}`, borderRadius: '14px', padding: '16px 18px', cursor: 'pointer', minHeight: '64px' }}>
                     <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: et.bg, border: `1px solid ${et.color}44`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <et.icon size={20} color={et.color} />
                     </div>
-                    <span style={{ fontSize: '0.95rem', fontWeight: 600, color: isActive ? et.color : 'white', textAlign: 'left', lineHeight: 1.2, flex: 1 }}>{et.label}</span>
+                    <span style={{ fontSize: '0.95rem', fontWeight: 600, color: isActive ? et.color : 'var(--s-ink)', textAlign: 'left', lineHeight: 1.2, flex: 1 }}>{et.label}</span>
                     {isActive && <Check size={16} color={et.color} />}
                   </button>
                 )
@@ -876,7 +876,7 @@ export default function StudioMedia() {
             </div>
             {!editingTypeId && (
               <button onClick={() => selectType(null)}
-                style={{ width: '100%', background: 'transparent', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '14px', color: 'rgba(255,255,255,0.35)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
+                style={{ width: '100%', background: 'transparent', border: '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '12px', padding: '14px', color: 'rgba(var(--s-fg), 0.35)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>
                 Skip — upload without tagging
               </button>
             )}

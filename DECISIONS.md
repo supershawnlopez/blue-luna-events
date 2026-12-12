@@ -446,3 +446,10 @@ Approved by: Shawn (direct ask — delete needed everywhere, deleting one duplic
 Why: a real client estimate isn't as disposable as an abandoned $0 in-progress draft — a permanent, no-recovery delete on real business records was too risky to ship without an undo path.
 What shipped: `estimates.deleted_at` column (nullable timestamp, added via Supabase Management API). `DELETE /api/studio/estimates/[id]` now sets `deleted_at` instead of removing the row; `GET /api/studio/estimates` excludes trashed rows by default, `?trash=1` returns only trashed rows. Delete is available on every row of the Estimates list and on the estimate detail page, both gated behind an inline confirm (not a native browser dialog). A duplicate and its original are fully independent rows with no relationship between them, so a delete can never cascade from one to the other — confirmed directly against the schema, not just assumed. The existing payment guard (estimates with recorded `estimate_payments` can't be deleted) still applies to trashing, unchanged.
 Also fixed same session, real feedback from Shawn testing: the Selection editor on an existing estimate (`src/app/studio/estimates/[id]/page.tsx`) required a separate "Save" tap after adding/removing a line item, which read as if items weren't actually being added — every change now persists to the server immediately, and the editor is just "Done." The new-estimate wizard's autosave status line was also invisible until a real server draft existed; now shows "Autosaves as you go" from the first keystroke.
+
+
+## GRAB & GO SHOP — first decisions (Shawn, 2026-12-12)
+- Request first: the client picks items and sends a request; it lands in Studio; Monica confirms and sends her normal deposit link. No instant online checkout in version one.
+- Two ways to get it: Pickup or Delivery. Both by appointment only. Delivery costs extra (amount not set yet).
+- Monica must have an easy way to agree on the pickup/delivery day and time with the client.
+- Items: not decided yet.

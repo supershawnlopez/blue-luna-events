@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Camera, FolderOpen, FileText, LogOut, Phone, CalendarClock, CircleDollarSign, CheckCircle2, TrendingUp, TrendingDown, X, ChevronRight, ClipboardList } from 'lucide-react'
 import StudioNav from '@/components/studio/StudioNav'
 import NotificationSetup from '@/components/studio/NotificationSetup'
+import { AppearanceSwitch } from '@/components/studio/StudioFrame'
 
 type Stats = { totalPhotos: number; onWebsite: number; galleries: number; estimates: number }
 
@@ -87,7 +88,7 @@ function buildTodayItems(data: TodayData): TodayItem[] {
 const TONE_COLOR: Record<TodayItem['tone'], string> = {
   urgent: '#E8926B',
   attention: '#5BBFBF',
-  neutral: 'rgba(255,255,255,0.5)',
+  neutral: 'rgba(var(--s-fg), 0.5)',
 }
 
 export default function StudioHome() {
@@ -136,21 +137,21 @@ export default function StudioHome() {
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '120px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '120px' }}>
 
       {/* Header */}
-      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 24px 24px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 24px 24px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 4px' }}>
+            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 4px' }}>
               Blue Luna Studio
             </p>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'white', letterSpacing: '-0.02em', margin: 0 }}>
+            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--s-ink)', letterSpacing: '-0.02em', margin: 0 }}>
               {greeting}, Monica
             </h1>
           </div>
           <button onClick={handleLogout}
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '10px', cursor: 'pointer', display: 'flex', color: 'rgba(255,255,255,0.4)' }}>
+            style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '10px', cursor: 'pointer', display: 'flex', color: 'rgba(var(--s-fg), 0.4)' }}>
             <LogOut size={18} />
           </button>
         </div>
@@ -162,13 +163,13 @@ export default function StudioHome() {
 
         {/* Needs Your Attention — deliberately not called "Today": items here
             can be waiting days, and the heading shouldn't imply otherwise. */}
-        <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 14px' }}>
+        <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 14px' }}>
           Needs Your Attention
         </p>
         {today === null ? null : todayItems.length === 0 ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', background: 'rgba(91,191,191,0.06)', border: '1px solid rgba(91,191,191,0.16)', borderRadius: '14px', padding: '18px', marginBottom: '36px' }}>
-            <CheckCircle2 size={20} color="#5BBFBF" />
-            <p style={{ fontSize: '0.86rem', color: 'rgba(255,255,255,0.7)', margin: 0 }}>You&apos;re all caught up — nothing needs your attention right now.</p>
+            <CheckCircle2 size={20} style={{ color: 'var(--s-accent)' }} />
+            <p style={{ fontSize: '0.86rem', color: 'rgba(var(--s-fg), 0.7)', margin: 0 }}>You&apos;re all caught up — nothing needs your attention right now.</p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '36px' }}>
@@ -176,17 +177,17 @@ export default function StudioHome() {
               const Icon = item.icon
               const color = TONE_COLOR[item.tone]
               return (
-                <Link key={item.key} href={item.href} style={{ display: 'flex', alignItems: 'center', gap: '14px', background: 'rgba(255,255,255,0.04)', border: `1px solid ${item.tone === 'urgent' ? 'rgba(232,146,107,0.3)' : 'rgba(255,255,255,0.08)'}`, borderRadius: '14px', padding: '14px 16px', textDecoration: 'none' }}>
+                <Link key={item.key} href={item.href} style={{ display: 'flex', alignItems: 'center', gap: '14px', background: 'rgba(var(--s-fg), 0.04)', border: `1px solid ${item.tone === 'urgent' ? 'rgba(232,146,107,0.3)' : 'rgba(var(--s-fg), 0.08)'}`, borderRadius: '14px', padding: '14px 16px', textDecoration: 'none' }}>
                   <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: `${color}1A`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Icon size={16} color={color} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'white', margin: '0 0 2px' }}>{item.title}</p>
-                    <p style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>{item.sub}</p>
+                    <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 2px' }}>{item.title}</p>
+                    <p style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.4)', margin: 0 }}>{item.sub}</p>
                   </div>
                   {item.leadId && (
-                    <button onClick={e => dismissLead(item.leadId!, e)} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '8px', padding: '7px', cursor: 'pointer', display: 'flex', flexShrink: 0 }}>
-                      <X size={13} color="rgba(255,255,255,0.4)" />
+                    <button onClick={e => dismissLead(item.leadId!, e)} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '8px', padding: '7px', cursor: 'pointer', display: 'flex', flexShrink: 0 }}>
+                      <X size={13} style={{ color: 'rgba(var(--s-fg), 0.4)' }} />
                     </button>
                   )}
                 </Link>
@@ -197,22 +198,22 @@ export default function StudioHome() {
 
         {/* This Month — where leads actually come from */}
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '0 0 14px' }}>
-          <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: 0 }}>
+          <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: 0 }}>
             This Month
           </p>
           {leadSources && leadSources.totalThisWeek > 0 && (
-            <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+            <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.35)', margin: 0 }}>
               {leadSources.totalThisWeek} this week
             </p>
           )}
         </div>
-        <Link href="/studio/analytics" style={{ display: 'block', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '20px', marginBottom: '36px', textDecoration: 'none' }}>
+        <Link href="/studio/analytics" style={{ display: 'block', background: 'rgba(var(--s-fg), 0.04)', border: '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '16px', padding: '20px', marginBottom: '36px', textDecoration: 'none' }}>
           {leadSources === null ? (
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>Loading...</p>
+            <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.3)', margin: 0 }}>Loading...</p>
           ) : leadSources.total === 0 ? (
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>No new leads yet this month.</p>
+            <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.4)', margin: 0 }}>No new leads yet this month.</p>
           ) : (
-            <p style={{ fontSize: '0.92rem', color: 'white', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: '0.92rem', color: 'var(--s-ink)', margin: 0, lineHeight: 1.6 }}>
               <span style={{ fontWeight: 700 }}>{leadSources.total} lead{leadSources.total === 1 ? '' : 's'}</span>
               {' — '}
               {leadSources.channels.map((c, i) => (
@@ -228,17 +229,17 @@ export default function StudioHome() {
           {/* Site traffic — secondary, smaller, but now with the channel
               breakdown that was already being computed and just never shown. */}
           {analytics && !(analytics.visitsThisWeek === 0 && analytics.visitsPrevWeek === 0) && (
-            <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+            <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid rgba(var(--s-fg), 0.06)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: analytics.channels.length > 0 ? '6px' : 0 }}>
                 {analytics.visitsPrevWeek > 0 && (analytics.visitsThisWeek >= analytics.visitsPrevWeek
-                  ? <TrendingUp size={12} color="rgba(255,255,255,0.3)" />
-                  : <TrendingDown size={12} color="rgba(255,255,255,0.3)" />)}
-                <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.35)', margin: 0 }}>
+                  ? <TrendingUp size={12} style={{ color: 'rgba(var(--s-fg), 0.3)' }} />
+                  : <TrendingDown size={12} style={{ color: 'rgba(var(--s-fg), 0.3)' }} />)}
+                <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.35)', margin: 0 }}>
                   {analytics.visitsThisWeek} site visits this week
                 </p>
               </div>
               {analytics.channels.length > 0 && (
-                <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.3)', margin: 0 }}>
+                <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.3)', margin: 0 }}>
                   {analytics.channels.map((c, i) => (
                     <span key={c.channel}>
                       {i > 0 && ', '}
@@ -251,8 +252,8 @@ export default function StudioHome() {
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px', marginTop: '14px' }}>
-            <span style={{ fontSize: '0.72rem', color: '#5BBFBF', fontWeight: 600 }}>Full traffic report</span>
-            <ChevronRight size={13} color="#5BBFBF" />
+            <span style={{ fontSize: '0.72rem', color: 'var(--s-accent)', fontWeight: 600 }}>Full traffic report</span>
+            <ChevronRight size={13} style={{ color: 'var(--s-accent)' }} />
           </div>
         </Link>
 
@@ -264,18 +265,18 @@ export default function StudioHome() {
             { label: 'Live Galleries',    value: stats?.galleries,   sub: 'shared with clients', href: '/studio/galleries' },
             { label: 'Open Estimates',    value: stats?.estimates,   sub: 'pending or sent', href: '/studio/estimates' },
           ].map(({ label, value, sub, href }) => (
-            <Link key={label} href={href} style={{ textDecoration: 'none', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '16px', padding: '20px 18px', display: 'block', transition: 'border-color 0.15s' }}>
-              <p style={{ fontSize: '2rem', fontWeight: 700, color: 'white', margin: '0 0 2px', letterSpacing: '-0.03em', lineHeight: 1 }}>
-                {value === undefined || value === null ? <span style={{ color: 'rgba(255,255,255,0.15)', fontSize: '1.4rem' }}>—</span> : value}
+            <Link key={label} href={href} style={{ textDecoration: 'none', background: 'rgba(var(--s-fg), 0.04)', border: '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '16px', padding: '20px 18px', display: 'block', transition: 'border-color 0.15s' }}>
+              <p style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--s-ink)', margin: '0 0 2px', letterSpacing: '-0.03em', lineHeight: 1 }}>
+                {value === undefined || value === null ? <span style={{ color: 'rgba(var(--s-fg), 0.15)', fontSize: '1.4rem' }}>—</span> : value}
               </p>
-              <p style={{ fontSize: '0.82rem', fontWeight: 600, color: 'rgba(255,255,255,0.7)', margin: '0 0 2px' }}>{label}</p>
-              <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.25)', margin: 0 }}>{sub}</p>
+              <p style={{ fontSize: '0.82rem', fontWeight: 600, color: 'rgba(var(--s-fg), 0.7)', margin: '0 0 2px' }}>{label}</p>
+              <p style={{ fontSize: '0.68rem', color: 'rgba(var(--s-fg), 0.25)', margin: 0 }}>{sub}</p>
             </Link>
           ))}
         </div>
 
         {/* Quick actions */}
-        <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 14px' }}>
+        <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 14px' }}>
           Quick Actions
         </p>
         {/* iOS Settings-style rows: icon tile, then a divider that starts
@@ -289,22 +290,29 @@ export default function StudioHome() {
           ].map(({ href, Icon, label, sub }, i) => (
             <Link key={href} href={href} style={{ display: 'flex', alignItems: 'center', gap: '14px', textDecoration: 'none' }}>
               <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'rgba(91,191,191,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <Icon size={18} color="#5BBFBF" />
+                <Icon size={18} style={{ color: 'var(--s-accent)' }} />
               </div>
-              <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)' }}>
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'white', margin: '0 0 3px' }}>{label}</p>
-                  <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>{sub}</p>
+                  <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 3px' }}>{label}</p>
+                  <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.4)', margin: 0 }}>{sub}</p>
                 </div>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2.5"><path d="M9 18l6-6-6-6"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" style={{ color: 'rgba(var(--s-fg), 0.2)' }} strokeWidth="2.5"><path d="M9 18l6-6-6-6"/></svg>
               </div>
             </Link>
           ))}
         </div>
 
+        {/* Light / Dark / Auto (on iPad and computers it's also in the sidebar). */}
+        <div style={{ marginTop: '28px' }}>
+          <p style={{ fontSize: '0.72rem', fontWeight: 600, color: 'rgba(var(--s-fg), 0.45)', margin: '0 0 8px 4px' }}>Appearance</p>
+          <AppearanceSwitch />
+          <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.4)', margin: '8px 0 0 4px' }}>Auto follows your phone or computer’s setting.</p>
+        </div>
+
         {/* Which version this phone is running — so Shawn can confirm at a
             glance that Monica has the latest update. */}
-        <p style={{ textAlign: 'center', fontSize: '0.68rem', color: 'rgba(255,255,255,0.22)', margin: '28px 0 0', letterSpacing: '0.04em' }}>
+        <p style={{ textAlign: 'center', fontSize: '0.68rem', color: 'rgba(var(--s-fg), 0.22)', margin: '28px 0 0', letterSpacing: '0.04em' }}>
           Version {process.env.NEXT_PUBLIC_BUILD_DATE} · {process.env.NEXT_PUBLIC_BUILD_ID}
         </p>
       </div>

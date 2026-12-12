@@ -1,241 +1,286 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+// Price List library (step 5, approved order 2026-12-12). Every item belongs
+// to a part of the estimate (Your Décor, Sourced for You, Planning, Delivery),
+// can have a photo from My Work and sizes with their own prices, and carries a
+// private cost + vendor that clients never see. The estimate's "Add to …"
+// sheet shows the items of that section.
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ChevronLeft, Plus, X, Check, Tag } from 'lucide-react'
-import SwipeRow from '@/components/studio/SwipeRow'
+import { ChevronLeft, Plus, Search, X, Image as ImageIcon, Balloon, ShoppingBag, Clock, Truck, Trash2 } from 'lucide-react'
+import StudioNav from '@/components/studio/StudioNav'
 import { CATALOG_UNITS } from '@/lib/config'
+import { ESTIMATE_SECTIONS, SECTION_STYLE, STUDIO_SECTION_NAMES, type EstimateSection } from '@/lib/estimateBalance'
+import { priceLine, type CatalogItem } from '@/lib/catalog'
+import './catalog.css'
 
-type CatalogItem = {
-  id: string
-  label: string
-  description: string | null
-  pricing_type: 'flat' | 'per_unit'
-  price: number
-  unit: string | null
-  active: boolean
+const SECTION_ICONS = { decor: Balloon, sourced: ShoppingBag, planning: Clock, delivery: Truck } as const
+const SEC_VAR: Record<EstimateSection, string> = { decor: 'var(--ew-teal)', sourced: 'var(--ew-gold)', planning: 'var(--ew-rose)', delivery: 'var(--ew-sage)' }
+
+type Media = { id: string; url: string; thumbnail_url?: string | null; type: string }
+type Form = {
+  label: string; description: string; section: EstimateSection
+  pricing_type: 'flat' | 'per_unit'; unit: string; price: string
+  sizes: { label: string; price: string }[]
+  photo_url: string | null; cost: string; vendor: string; show_on_website: boolean
 }
-
-const EMPTY = { label: '', description: '', pricing_type: 'flat' as 'flat' | 'per_unit', price: '', unit: CATALOG_UNITS[0] as string }
+const EMPTY: Form = { label: '', description: '', section: 'decor', pricing_type: 'flat', unit: CATALOG_UNITS[0], price: '', sizes: [], photo_url: null, cost: '', vendor: '', show_on_website: false }
 
 function fmt(n: number) {
-  return `$${n.toLocaleString()}`
+  const whole = Number.isInteger(Math.round(n * 100) / 100)
+  return `$${n.toLocaleString('en-US', whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
 export default function StudioCatalog() {
   const [items, setItems] = useState<CatalogItem[]>([])
   const [loading, setLoading] = useState(true)
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
-  const [form, setForm] = useState(EMPTY)
+  const [filter, setFilter] = useState<EstimateSection | 'all'>('all')
+  const [query, setQuery] = useState('')
+  const [editing, setEditing] = useState<CatalogItem | 'new' | null>(null)
+  const [form, setForm] = useState<Form>(EMPTY)
   const [saving, setSaving] = useState(false)
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
-  const [openRowId, setOpenRowId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [askRemove, setAskRemove] = useState(false)
+  const [picker, setPicker] = useState<Media[] | null>(null)
 
   function load() {
     setLoading(true)
     fetch('/api/studio/catalog')
-      .then(r => r.ok ? r.json() : [])
-      .then(data => setItems(Array.isArray(data) ? data : []))
+      .then(r => (r.ok ? r.json() : []))
+      .then(d => setItems(Array.isArray(d) ? d : []))
       .finally(() => setLoading(false))
   }
-
   useEffect(() => { load() }, [])
 
-  function openCreate() {
-    setForm(EMPTY)
-    setCreating(true)
-    setEditingId(null)
-  }
-
-  function openEdit(item: CatalogItem) {
+  function open(item: CatalogItem | 'new', section?: EstimateSection) {
+    setError(null)
+    setAskRemove(false)
+    setEditing(item)
+    if (item === 'new') { setForm({ ...EMPTY, section: section ?? (filter === 'all' ? 'decor' : filter) }); return }
     setForm({
-      label: item.label,
-      description: item.description ?? '',
-      pricing_type: item.pricing_type,
-      price: String(item.price),
-      unit: item.unit ?? CATALOG_UNITS[0],
+      label: item.label, description: item.description ?? '', section: item.section ?? 'decor',
+      pricing_type: item.pricing_type, unit: item.unit ?? CATALOG_UNITS[0], price: String(item.price),
+      sizes: (item.options ?? []).map(o => ({ label: o.label, price: String(o.price) })),
+      photo_url: item.photo_url ?? null, cost: item.cost != null ? String(item.cost) : '', vendor: item.vendor ?? '',
+      show_on_website: !!item.show_on_website,
     })
-    setEditingId(item.id)
-    setCreating(false)
   }
 
-  function closeForm() {
-    setCreating(false)
-    setEditingId(null)
-    setForm(EMPTY)
+  async function openPicker() {
+    setPicker([])
+    const r = await fetch('/api/studio/media')
+    const d = r.ok ? await r.json() : []
+    const list: Media[] = Array.isArray(d) ? d : d.media ?? []
+    setPicker(list.filter(m => m.type !== 'video' || m.thumbnail_url))
   }
 
-  async function handleSave() {
-    const price = parseFloat(form.price)
-    if (!form.label.trim() || !price || price <= 0) return
-    setSaving(true)
+  async function save() {
+    const sizes = form.sizes.filter(s => s.label.trim() || s.price)
     const body = {
       label: form.label.trim(),
       description: form.description.trim() || null,
-      pricing_type: form.pricing_type,
-      price,
-      unit: form.pricing_type === 'per_unit' ? form.unit : null,
+      section: form.section,
+      pricing_type: sizes.length ? 'flat' : form.pricing_type,
+      unit: !sizes.length && form.pricing_type === 'per_unit' ? form.unit : null,
+      price: parseFloat(form.price),
+      options: sizes.map(s => ({ label: s.label.trim(), price: parseFloat(s.price) })),
+      photo_url: form.photo_url,
+      cost: form.cost === '' ? null : parseFloat(form.cost),
+      vendor: form.vendor.trim() || null,
+      show_on_website: form.show_on_website,
     }
-    if (editingId) {
-      await fetch(`/api/studio/catalog/${editingId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    } else {
-      await fetch('/api/studio/catalog', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    }
-    closeForm()
-    setSaving(false)
-    load()
-  }
-
-  async function handleDelete(id: string) {
+    if (!body.label) { setError('Give it a name.'); return }
+    if (!sizes.length && !(body.price > 0)) { setError('Add a price, or add sizes with their prices.'); return }
     setSaving(true)
-    await fetch(`/api/studio/catalog/${id}`, { method: 'DELETE' })
-    setConfirmDeleteId(null)
+    setError(null)
+    const res = editing === 'new'
+      ? await fetch('/api/studio/catalog', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      : await fetch(`/api/studio/catalog/${(editing as CatalogItem).id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     setSaving(false)
+    if (!res.ok) { const d = await res.json().catch(() => null); setError(d?.error || 'Couldn’t save. Try again.'); return }
+    setEditing(null)
     load()
   }
 
-  const showForm = creating || !!editingId
+  async function remove() {
+    if (!askRemove) { setAskRemove(true); return }
+    setSaving(true)
+    await fetch(`/api/studio/catalog/${(editing as CatalogItem).id}`, { method: 'DELETE' })
+    setSaving(false)
+    setEditing(null)
+    load()
+  }
+
+  const q = query.trim().toLowerCase()
+  const visible = items.filter(i => !q || `${i.label} ${i.description ?? ''}`.toLowerCase().includes(q))
+  const groups = ESTIMATE_SECTIONS.filter(s => filter === 'all' || s.id === filter)
+    .map(s => ({ ...s, items: visible.filter(i => (i.section ?? 'decor') === s.id) }))
+    .filter(g => g.items.length || filter !== 'all')
+
+  const priceNum = form.sizes.length ? Math.min(...form.sizes.map(s => parseFloat(s.price)).filter(n => n > 0)) : parseFloat(form.price)
+  const costNum = parseFloat(form.cost)
+  const keep = form.section !== 'sourced' && costNum >= 0 && priceNum > 0 && Number.isFinite(priceNum) ? priceNum - costNum : null
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '60px' }}>
-      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 20px) 20px 8px' }}>
-        <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Link href="/studio/estimates" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>
-              <ChevronLeft size={18} />
-            </Link>
-            <div>
-              <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.15em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna</p>
-              <h1 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'white', margin: 0 }}>Price List</h1>
-            </div>
-          </div>
-          {!showForm && (
-            <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#5BBFBF', color: '#0D0F0F', border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}>
-              <Plus size={16} /> Add
-            </button>
-          )}
-        </div>
+    <div className="pl">
+      <div className="pl-head">
+        <Link href="/studio/estimates" className="pl-back" aria-label="Back to Estimates"><ChevronLeft size={22} /></Link>
+        <h1>Price List</h1>
+        <label className="pl-search">
+          <Search size={16} />
+          <input type="search" placeholder="Find an item" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search the price list" />
+        </label>
+        <button type="button" className="pl-add" onClick={() => open('new')}><Plus size={17} /> Add item</button>
+      </div>
+      <p className="pl-lead">Your library. When you build an estimate, “Add to Your Décor” shows your Décor items here, with photos and sizes. Changing something here never changes an estimate you already sent.</p>
+
+      <div className="pl-chips">
+        <button type="button" className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>All {items.length}</button>
+        {ESTIMATE_SECTIONS.map(s => (
+          <button key={s.id} type="button" className={filter === s.id ? 'on' : ''} onClick={() => setFilter(s.id)}>
+            <em style={{ background: SEC_VAR[s.id] }} />{s.short} {items.filter(i => (i.section ?? 'decor') === s.id).length}
+          </button>
+        ))}
       </div>
 
-      <div style={{ maxWidth: '600px', margin: '0 auto', padding: '12px 20px 0' }}>
-        <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.4)', marginBottom: '20px', lineHeight: 1.6 }}>
-          Items you add here show up when you&apos;re building an estimate — pick one and it fills in the name, description, and price for you. Editing or removing something here never changes an estimate you already sent.
-        </p>
-
-        {showForm && (
-          <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(91,191,191,0.3)', borderRadius: '14px', padding: '18px', marginBottom: '20px' }}>
-            <p style={{ fontSize: '11px', fontWeight: 700, color: '#5BBFBF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '14px' }}>{editingId ? 'Edit Item' : 'New Item'}</p>
-
-            <div style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Name</label>
-              <input
-                type="text" placeholder="e.g. Balloon Garland" value={form.label}
-                onChange={e => setForm(f => ({ ...f, label: e.target.value }))}
-                style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '11px 12px', fontSize: '16px', color: 'white', boxSizing: 'border-box' }}
-              />
-            </div>
-
-            <div style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Description (optional)</label>
-              <textarea
-                placeholder="What this includes" value={form.description} rows={3}
-                onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '11px 12px', fontSize: '16px', color: 'white', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }}
-              />
-            </div>
-
-            <div style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Pricing</label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <button onClick={() => setForm(f => ({ ...f, pricing_type: 'flat' }))} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: form.pricing_type === 'flat' ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.12)', background: form.pricing_type === 'flat' ? 'rgba(91,191,191,0.1)' : 'transparent', color: form.pricing_type === 'flat' ? '#5BBFBF' : 'rgba(255,255,255,0.6)', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}>Flat Price</button>
-                <button onClick={() => setForm(f => ({ ...f, pricing_type: 'per_unit' }))} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: form.pricing_type === 'per_unit' ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.12)', background: form.pricing_type === 'per_unit' ? 'rgba(91,191,191,0.1)' : 'transparent', color: form.pricing_type === 'per_unit' ? '#5BBFBF' : 'rgba(255,255,255,0.6)', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer' }}>Per Unit</button>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
-              <div style={{ flex: form.pricing_type === 'per_unit' ? 1 : undefined, width: form.pricing_type === 'flat' ? '100%' : undefined }}>
-                <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>
-                  {form.pricing_type === 'per_unit' ? 'Price per unit' : 'Price'}
-                </label>
-                <input
-                  type="number" inputMode="decimal" placeholder="$" value={form.price}
-                  onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
-                  style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '11px 12px', fontSize: '16px', color: 'white', boxSizing: 'border-box' }}
-                />
-              </div>
-              {form.pricing_type === 'per_unit' && (
-                <div style={{ flex: 1 }}>
-                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>Unit</label>
-                  <select
-                    value={form.unit}
-                    onChange={e => setForm(f => ({ ...f, unit: e.target.value }))}
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '8px', padding: '11px 12px', fontSize: '16px', color: 'white', boxSizing: 'border-box' }}
-                  >
-                    {CATALOG_UNITS.map(u => <option key={u} value={u}>{u}</option>)}
-                  </select>
+      {loading ? <div className="pl-empty">Loading…</div>
+        : items.length === 0 ? <div className="pl-empty">Nothing here yet. Tap <b>Add item</b> to start your library.</div>
+        : groups.length === 0 ? <div className="pl-empty">Nothing matches.</div>
+        : groups.map(g => {
+          const Icon = SECTION_ICONS[g.id]
+          return (
+            <section key={g.id} className="pl-group">
+              <div className="pl-gh"><i style={{ background: SEC_VAR[g.id] }} /><h2>{STUDIO_SECTION_NAMES[g.id]}</h2><span>{g.items.length} item{g.items.length === 1 ? '' : 's'}</span></div>
+              {g.items.length === 0 ? (
+                <div className="pl-empty">No {g.short} items yet. <button type="button" className="pl-link" onClick={() => open('new', g.id)}><Plus size={15} /> Add one</button></div>
+              ) : (
+                <div className="pl-grid">
+                  {g.items.map(item => (
+                    <button key={item.id} type="button" className="pl-card" onClick={() => open(item)}>
+                      <div className="pl-ph" style={item.photo_url ? undefined : { background: SECTION_STYLE[g.id].soft }}>
+                        {item.photo_url ? <img src={item.photo_url} alt="" loading="lazy" /> : <Icon size={26} color={SECTION_STYLE[g.id].color} />}
+                      </div>
+                      <div className="pl-body">
+                        <div className="pl-name">{item.label}</div>
+                        <div className="pl-price">{priceLine(item)}</div>
+                        {(item.options?.length > 0 || item.cost != null || item.show_on_website) && (
+                          <div className="pl-tags">
+                            {item.options?.length > 0 && <b>{item.options.length} sizes</b>}
+                            {item.cost != null && <b>Costs you {fmt(Number(item.cost))}</b>}
+                            {item.show_on_website && <b className="web">Website</b>}
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  ))}
                 </div>
               )}
+            </section>
+          )
+        })}
+
+      {editing && (
+        <div className="pl-sheet" onClick={e => { if (e.target === e.currentTarget) setEditing(null) }}>
+          <div className="in" role="dialog" aria-label={editing === 'new' ? 'New item' : 'Edit item'}>
+            <h3>{editing === 'new' ? 'New item' : 'Edit item'}</h3>
+
+            <label className="pl-lab">Photo</label>
+            <div className="pl-photo">
+              <div className="pl-ph" style={form.photo_url ? undefined : { background: SECTION_STYLE[form.section].soft }}>
+                {form.photo_url ? <img src={form.photo_url} alt="" /> : <ImageIcon size={22} color={SECTION_STYLE[form.section].color} />}
+              </div>
+              <div style={{ display: 'grid', gap: 6, justifyItems: 'start' }}>
+                <button type="button" className="pl-btn" onClick={openPicker}>{form.photo_url ? 'Change photo' : 'Choose from My Work'}</button>
+                {form.photo_url && <button type="button" className="pl-link" onClick={() => setForm(f => ({ ...f, photo_url: null }))}>Remove photo</button>}
+              </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button onClick={closeForm} style={{ flex: 1, padding: '11px', borderRadius: '8px', background: 'rgba(255,255,255,0.06)', border: 'none', color: 'rgba(255,255,255,0.6)', fontSize: '0.85rem', cursor: 'pointer' }}>
-                <X size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} />Cancel
-              </button>
-              <button onClick={handleSave} disabled={saving || !form.label.trim() || !form.price} style={{ flex: 1, padding: '11px', borderRadius: '8px', background: '#5BBFBF', border: 'none', color: '#0D0F0F', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>
-                <Check size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} />Save
-              </button>
-            </div>
-          </div>
-        )}
+            <label className="pl-lab" htmlFor="pl-n">Name</label>
+            <input id="pl-n" className="pl-in" value={form.label} placeholder="e.g. Balloon Garland" onChange={e => setForm(f => ({ ...f, label: e.target.value }))} />
+            <label className="pl-lab" htmlFor="pl-d">Description (clients see this)</label>
+            <textarea id="pl-d" className="pl-in" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} />
 
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.3)' }}>Loading…</p>
-          </div>
-        ) : items.length === 0 && !showForm ? (
-          <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <Tag size={40} color="rgba(255,255,255,0.1)" style={{ marginBottom: '16px' }} />
-            <p style={{ fontSize: '1rem', color: 'rgba(255,255,255,0.3)', marginBottom: '8px' }}>No items yet</p>
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.2)' }}>Add your first priced item to start building your price list</p>
-          </div>
-        ) : (
-          // Full-width rows (DESIGN_DECISIONS "STUDIO LISTS"): tap a row to
-          // edit, swipe left to remove (still asks first — removal is permanent).
-          <div style={{ margin: '0 -20px' }}>
-            {items.map((item, i) => (
-              <SwipeRow
-                key={item.id}
-                actionLabel="Remove"
-                onAction={() => { setOpenRowId(null); setConfirmDeleteId(item.id) }}
-                open={openRowId === item.id}
-                onOpenChange={o => setOpenRowId(o ? item.id : null)}
-              >
-              <div style={{ padding: '0 20px' }}>
-              <div style={{ padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)' }}>
-                <button onClick={() => openEdit(item)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', width: '100%', background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: '0.98rem', fontWeight: 600, color: 'white', margin: 0 }}>{item.label}</p>
-                    {item.description && <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.45)', margin: '3px 0 0' }}>{item.description}</p>}
-                  </div>
-                  <p style={{ fontSize: '0.95rem', fontWeight: 700, color: 'white', margin: 0, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                    {fmt(item.price)}{item.pricing_type === 'per_unit' ? <span style={{ fontWeight: 500, color: 'rgba(255,255,255,0.45)' }}>/{item.unit}</span> : ''}
-                  </p>
-                </button>
-                {confirmDeleteId === item.id && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px', padding: '10px', background: 'rgba(239,68,68,0.08)', borderRadius: '8px' }}>
-                    <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.7)', margin: 0, flex: 1 }}>Remove this from your price list?</p>
-                    <button onClick={() => setConfirmDeleteId(null)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-                    <button onClick={() => handleDelete(item.id)} disabled={saving} style={{ background: 'rgba(239,68,68,0.15)', border: 'none', color: '#f87171', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', padding: '6px 10px', borderRadius: '6px' }}>Remove</button>
-                  </div>
-                )}
+            <label className="pl-lab">Part of the estimate</label>
+            <div className="pl-seg">
+              {ESTIMATE_SECTIONS.map(s => (
+                <button key={s.id} type="button" className={form.section === s.id ? 'on' : ''} onClick={() => setForm(f => ({ ...f, section: s.id }))}><em style={{ background: SEC_VAR[s.id] }} />{s.short}</button>
+              ))}
+            </div>
+
+            <label className="pl-lab">Sizes {form.sizes.length > 0 && '(each with its own price)'}</label>
+            {form.sizes.map((s, i) => (
+              <div key={i} className="pl-size">
+                <input className="pl-in" aria-label="Size" placeholder="e.g. 10 ft" value={s.label} onChange={e => setForm(f => ({ ...f, sizes: f.sizes.map((x, j) => j === i ? { ...x, label: e.target.value } : x) }))} />
+                <input className="pl-in" aria-label="Price" type="number" inputMode="decimal" placeholder="$" value={s.price} onChange={e => setForm(f => ({ ...f, sizes: f.sizes.map((x, j) => j === i ? { ...x, price: e.target.value } : x) }))} />
+                <button type="button" className="pl-x" aria-label="Remove size" onClick={() => setForm(f => ({ ...f, sizes: f.sizes.filter((_, j) => j !== i) }))}><X size={17} /></button>
               </div>
-              </div>
-              </SwipeRow>
             ))}
+            <div><button type="button" className="pl-link" onClick={() => setForm(f => ({ ...f, sizes: [...f.sizes, { label: '', price: '' }] }))}><Plus size={15} /> Add a size{form.sizes.length ? '' : ' (6 ft, 10 ft…)'}</button></div>
+
+            {form.sizes.length === 0 && (
+              <>
+                <label className="pl-lab">{form.section === 'sourced' ? 'What it costs you' : 'Price'}</label>
+                <div className="pl-row2">
+                  <input className="pl-in" type="number" inputMode="decimal" placeholder="$" aria-label="Price" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))} />
+                  <select className="pl-in" aria-label="Priced" value={form.pricing_type === 'per_unit' ? form.unit : 'flat'}
+                    onChange={e => setForm(f => e.target.value === 'flat' ? { ...f, pricing_type: 'flat' } : { ...f, pricing_type: 'per_unit', unit: e.target.value })}>
+                    <option value="flat">Flat</option>
+                    {CATALOG_UNITS.map(u => <option key={u} value={u}>per {u}</option>)}
+                  </select>
+                </div>
+                {form.section === 'sourced' && <p className="pl-note">Sourced items go on estimates at your cost; your sourcing fee is added on top.</p>}
+              </>
+            )}
+
+            {form.section !== 'sourced' && (
+              <div className="pl-private">
+                <label className="pl-lab" htmlFor="pl-c">Only you see this · what it costs you</label>
+                <div className="pl-row2">
+                  <input id="pl-c" className="pl-in" type="number" inputMode="decimal" placeholder="Your cost $" value={form.cost} onChange={e => setForm(f => ({ ...f, cost: e.target.value }))} />
+                  <input className="pl-in" aria-label="Where you buy it" placeholder="Where" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} />
+                </div>
+                {keep != null && form.cost !== '' && <p>You keep {fmt(keep)}{priceNum > 0 ? ` (${Math.round(keep / priceNum * 100)}%)` : ''}{form.sizes.length ? ' on the smallest size' : ''}</p>}
+              </div>
+            )}
+            {form.section === 'sourced' && (
+              <>
+                <label className="pl-lab" htmlFor="pl-v">Where you buy it (only you see this)</label>
+                <input id="pl-v" className="pl-in" placeholder="Store or website" value={form.vendor} onChange={e => setForm(f => ({ ...f, vendor: e.target.value }))} />
+              </>
+            )}
+
+            <button type="button" className={`pl-toggle${form.show_on_website ? ' on' : ''}`} onClick={() => setForm(f => ({ ...f, show_on_website: !f.show_on_website }))} aria-pressed={form.show_on_website}>
+              <i />
+              <span>Show on the website<small>Saved for the Grab &amp; Go shop. Nothing shows on the website yet.</small></span>
+            </button>
+
+            {error && <p className="pl-err">{error}</p>}
+            <div className="pl-foot">
+              {editing !== 'new' && <button type="button" className={`pl-btn danger${askRemove ? ' ask' : ''}`} onClick={remove} disabled={saving} onBlur={() => setAskRemove(false)}><Trash2 size={15} /> {askRemove ? 'Remove it' : 'Remove'}</button>}
+              <span className="sp" />
+              <button type="button" className="pl-btn" onClick={() => setEditing(null)}>Cancel</button>
+              <button type="button" className="pl-btn pri" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {picker && (
+        <div className="pl-pick" role="dialog" aria-label="Choose a photo from My Work">
+          <header><h3>Choose a photo</h3><button type="button" className="pl-btn" onClick={() => setPicker(null)}>Cancel</button></header>
+          {picker.length === 0 ? <div className="pl-empty">Loading My Work…</div> : (
+            <div className="grid">
+              {picker.map(m => {
+                const src = m.type === 'video' ? m.thumbnail_url! : m.url
+                return <button key={m.id} type="button" onClick={() => { setForm(f => ({ ...f, photo_url: src })); setPicker(null) }}><img src={m.thumbnail_url || src} alt="" loading="lazy" /></button>
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      <StudioNav />
     </div>
   )
 }

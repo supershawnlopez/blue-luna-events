@@ -91,6 +91,34 @@ export function groupBySection(items: CustomItem[] | null | undefined) {
     .filter(g => g.lines.length > 0)
 }
 
+// Section look, shared by the client page and the PDF (light backgrounds).
+// Studio uses the same hues through its theme tokens.
+export const SECTION_STYLE: Record<EstimateSection, { color: string; soft: string }> = {
+  decor: { color: '#3A8F8F', soft: '#E3F3F3' },
+  sourced: { color: '#9A7433', soft: '#F7EFE0' },
+  planning: { color: '#B04F6D', soft: '#F9E8EE' },
+  delivery: { color: '#4D7D5C', soft: '#E6F1E9' },
+}
+
+// What Monica calls each section inside Studio.
+export const STUDIO_SECTION_NAMES: Record<EstimateSection, string> = {
+  decor: 'Your Décor',
+  sourced: 'Sourced for You',
+  planning: 'Planning & Coordination',
+  delivery: 'Delivery, Setup & Cleanup',
+}
+
+const nameKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+// A section holding one line named like the section ("Planning & Coordination"
+// under Planning & Coordination) shows once: the section header carries the
+// price and the line's details sit under it. No repeated title or price.
+export function isSingleLineSection(group: { id: EstimateSection; label: string; lines: CustomItem[] }): boolean {
+  if (group.lines.length !== 1 || group.id === 'sourced') return false
+  const n = nameKey(group.lines[0].label)
+  return [group.label, STUDIO_SECTION_NAMES[group.id]].some(name => nameKey(name) === n)
+}
+
 export function hasSourcedItems(items: CustomItem[] | null | undefined): boolean {
   return (items ?? []).some(it => sectionOf(it) === 'sourced' && it.kind !== 'sourcing_fee')
 }

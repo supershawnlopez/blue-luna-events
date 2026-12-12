@@ -95,45 +95,45 @@ export default function TextComposer({
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.78)' }} onClick={onClose} />
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0, margin: '0 auto', maxWidth: '560px',
-        background: '#161616', borderRadius: '24px 24px 0 0',
+        background: 'var(--s-surface)', borderRadius: '24px 24px 0 0',
         padding: '10px 20px calc(env(safe-area-inset-bottom, 0px) + 24px)',
         maxHeight: '92dvh', overflowY: 'auto', boxSizing: 'border-box',
       }}>
-        <div style={{ width: '38px', height: '4px', borderRadius: '2px', background: 'rgba(255,255,255,0.14)', margin: '0 auto 16px' }} />
+        <div style={{ width: '38px', height: '4px', borderRadius: '2px', background: 'rgba(var(--s-fg), 0.14)', margin: '0 auto 16px' }} />
 
         {/* Who */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
           <div style={{ minWidth: 0 }}>
-            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.2em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 4px' }}>
+            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.2em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 4px' }}>
               {queue ? `Review ${queue.index + 1} of ${queue.total}` : 'Text'}
             </p>
-            <p style={{ fontSize: '1.35rem', fontWeight: 700, color: 'white', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{person.name}</p>
-            {status && <p style={{ fontSize: '0.8rem', color: flag?.reviewed_at ? '#C9A96E' : 'rgba(255,255,255,0.5)', margin: '4px 0 0' }}>{status}</p>}
+            <p style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{person.name}</p>
+            {status && <p style={{ fontSize: '0.8rem', color: flag?.reviewed_at ? 'var(--s-gold)' : 'rgba(var(--s-fg), 0.5)', margin: '4px 0 0' }}>{status}</p>}
           </div>
-          <button onClick={onClose} aria-label="Close" style={{ flexShrink: 0, width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-            <X size={17} color="rgba(255,255,255,0.6)" />
+          <button onClick={onClose} aria-label="Close" style={{ flexShrink: 0, width: '36px', height: '36px', borderRadius: '50%', border: 'none', background: 'rgba(var(--s-fg), 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+            <X size={17} style={{ color: 'rgba(var(--s-fg), 0.6)' }} />
           </button>
         </div>
 
         {!person.phone ? (
-          <p style={{ fontSize: '0.92rem', color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, padding: '20px 0 8px' }}>
+          <p style={{ fontSize: '0.92rem', color: 'rgba(var(--s-fg), 0.6)', lineHeight: 1.6, padding: '20px 0 8px' }}>
             There&apos;s no phone number on file for {first} yet. Add one to their estimate and you&apos;re set.
           </p>
         ) : askConfirm ? (
           // Back from Messages
           <div style={{ textAlign: 'center', padding: '28px 0 8px' }}>
             <div style={{ width: '56px', height: '56px', borderRadius: '50%', background: 'rgba(91,191,191,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-              <MessageSquare size={24} color="#5BBFBF" />
+              <MessageSquare size={24} style={{ color: 'var(--s-accent)' }} />
             </div>
-            <p style={{ fontSize: '1.15rem', fontWeight: 700, color: 'white', margin: '0 0 6px' }}>Did it send to {first}?</p>
-            <p style={{ fontSize: '0.86rem', color: 'rgba(255,255,255,0.5)', margin: '0 0 24px' }}>
+            <p style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--s-ink)', margin: '0 0 6px' }}>Did it send to {first}?</p>
+            <p style={{ fontSize: '0.86rem', color: 'rgba(var(--s-fg), 0.5)', margin: '0 0 24px' }}>
               {isReviewTemplate(template) ? 'So Studio remembers you already asked.' : 'Just checking.'}
             </p>
             <button onClick={confirmSent} disabled={busy}
               style={{ width: '100%', minHeight: '54px', borderRadius: '16px', border: 'none', background: '#5BBFBF', color: '#0D0F0F', fontSize: '1rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '10px' }}>
               <Check size={18} /> {queue && queue.index + 1 < queue.total ? 'Yes, sent. Next client' : 'Yes, sent'}
             </button>
-            <button onClick={() => setAskConfirm(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', fontSize: '0.88rem', padding: '10px', cursor: 'pointer' }}>
+            <button onClick={() => setAskConfirm(false)} style={{ background: 'none', border: 'none', color: 'rgba(var(--s-fg), 0.5)', fontSize: '0.88rem', padding: '10px', cursor: 'pointer' }}>
               Not yet, take me back
             </button>
           </div>
@@ -145,7 +145,7 @@ export default function TextComposer({
                 const on = t.id === chosen
                 return (
                   <button key={t.id} onClick={() => setChosen(t.id)}
-                    style={{ flexShrink: 0, padding: '10px 15px', borderRadius: '999px', border: on ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.14)', background: on ? 'rgba(91,191,191,0.14)' : 'transparent', color: on ? '#5BBFBF' : 'rgba(255,255,255,0.7)', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    style={{ flexShrink: 0, padding: '10px 15px', borderRadius: '999px', border: on ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.14)', background: on ? 'rgba(91,191,191,0.14)' : 'transparent', color: on ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.7)', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
                     {t.name}
                   </button>
                 )
@@ -153,10 +153,10 @@ export default function TextComposer({
             </div>
 
             {/* What they'll see */}
-            <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>What {first} will see</p>
+            <p style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>What {first} will see</p>
             {editing ? (
               <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={7}
-                style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(91,191,191,0.4)', borderRadius: '16px', padding: '14px', color: 'white', fontSize: '16px', lineHeight: 1.5, resize: 'vertical', fontFamily: 'inherit', marginBottom: '8px' }} />
+                style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(91,191,191,0.4)', borderRadius: '16px', padding: '14px', color: 'var(--s-ink)', fontSize: '16px', lineHeight: 1.5, resize: 'vertical', fontFamily: 'inherit', marginBottom: '8px' }} />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', marginBottom: '8px' }}>
                 <div style={{ maxWidth: '86%', background: '#5BBFBF', color: '#0D0F0F', padding: '11px 15px', borderRadius: '20px 20px 6px 20px', fontSize: '0.95rem', lineHeight: 1.45, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
@@ -164,18 +164,18 @@ export default function TextComposer({
                 </div>
                 {isReviewTemplate(template) && (
                   // The preview card iMessage shows for the link
-                  <div style={{ width: '72%', maxWidth: '300px', borderRadius: '18px', overflow: 'hidden', background: '#262626' }}>
+                  <div style={{ width: '72%', maxWidth: '300px', borderRadius: '18px', overflow: 'hidden', background: 'var(--s-surface)' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/images/review-card.jpg" alt="" style={{ width: '100%', display: 'block', aspectRatio: '1200 / 630', objectFit: 'cover' }} />
                     <div style={{ padding: '9px 12px 11px' }}>
-                      <p style={{ fontSize: '0.78rem', fontWeight: 600, color: 'white', margin: '0 0 2px' }}>Thank you for celebrating with Blue Luna ✨</p>
-                      <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.45)', margin: 0 }}>bluelunaevents.com</p>
+                      <p style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 2px' }}>Thank you for celebrating with Blue Luna ✨</p>
+                      <p style={{ fontSize: '0.7rem', color: 'rgba(var(--s-fg), 0.45)', margin: 0 }}>bluelunaevents.com</p>
                     </div>
                   </div>
                 )}
               </div>
             )}
-            <button onClick={() => setEditing(e => !e)} style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: 'auto', background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', fontSize: '0.82rem', padding: '6px 0 18px', cursor: 'pointer' }}>
+            <button onClick={() => setEditing(e => !e)} style={{ display: 'flex', alignItems: 'center', gap: '6px', marginLeft: 'auto', background: 'none', border: 'none', color: 'rgba(var(--s-fg), 0.5)', fontSize: '0.82rem', padding: '6px 0 18px', cursor: 'pointer' }}>
               <PenLine size={13} /> {editing ? 'Done editing' : 'Change the words'}
             </button>
 
@@ -187,17 +187,17 @@ export default function TextComposer({
               style={{ width: '100%', minHeight: '56px', borderRadius: '16px', background: '#5BBFBF', color: '#0D0F0F', fontSize: '1.02rem', fontWeight: 700, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '9px', boxSizing: 'border-box' }}>
               <MessageSquare size={19} /> Open in Messages
             </a>
-            <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.4)', textAlign: 'center', margin: '10px 0 0' }}>
+            <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.4)', textAlign: 'center', margin: '10px 0 0' }}>
               It opens with everything typed. You just tap send.
             </p>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'center', gap: '18px', marginTop: '14px' }}>
               {queue && (
-                <button onClick={queue.onSkip} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', fontSize: '0.86rem', padding: '8px', cursor: 'pointer' }}>Skip for now</button>
+                <button onClick={queue.onSkip} style={{ background: 'none', border: 'none', color: 'rgba(var(--s-fg), 0.5)', fontSize: '0.86rem', padding: '8px', cursor: 'pointer' }}>Skip for now</button>
               )}
               {isReviewTemplate(template) && (
-                <button onClick={toggleReviewed} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', color: flag?.reviewed_at ? '#C9A96E' : 'rgba(255,255,255,0.5)', fontSize: '0.86rem', padding: '8px', cursor: 'pointer' }}>
+                <button onClick={toggleReviewed} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'none', border: 'none', color: flag?.reviewed_at ? 'var(--s-gold)' : 'rgba(var(--s-fg), 0.5)', fontSize: '0.86rem', padding: '8px', cursor: 'pointer' }}>
                   <Star size={14} fill={flag?.reviewed_at ? '#C9A96E' : 'none'} /> {flag?.reviewed_at ? 'Reviewed' : 'Already reviewed?'}
                 </button>
               )}

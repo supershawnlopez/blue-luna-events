@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Plus, ChevronRight, FileText, Trash2 } from 'lucide-react'
+import { Plus, ChevronRight, ChevronDown, ChevronUp, FileText, Trash2, Search } from 'lucide-react'
+import './list.css'
 import StudioNav from '@/components/studio/StudioNav'
 import SwipeRow from '@/components/studio/SwipeRow'
 import { labelForEventType } from '@/lib/config'
@@ -34,11 +35,11 @@ type EstimateTab = 'pending' | 'invoices' | 'trash'
 // Same words and colors as the Schedule's dots (Shawn, 2026-11-17):
 // Sent = grey, Accepted = teal (waiting on deposit), Deposit Paid = booked.
 const STATUS_STYLES: Record<DisplayStatus, { label: string; color: string }> = {
-  in_progress:  { label: 'In Progress',  color: '#C9A96E' },
-  draft:        { label: 'Draft',        color: 'rgba(255,255,255,0.45)' },
-  sent:         { label: 'Sent',         color: 'rgba(255,255,255,0.7)' },
-  owing:        { label: 'Accepted',     color: '#5BBFBF' },
-  partial_paid: { label: 'Deposit Paid', color: '#8DD4D4' },
+  in_progress:  { label: 'In Progress',  color: 'var(--s-gold)' },
+  draft:        { label: 'Draft',        color: 'rgba(var(--s-fg), 0.45)' },
+  sent:         { label: 'Sent',         color: 'rgba(var(--s-fg), 0.7)' },
+  owing:        { label: 'Accepted',     color: 'var(--s-accent)' },
+  partial_paid: { label: 'Deposit Paid', color: 'var(--s-accent)' },
   paid_full:    { label: 'Paid in Full', color: '#4ade80' },
   declined:     { label: 'Declined',     color: 'rgba(239,68,68,0.75)' },
 }
@@ -79,6 +80,25 @@ function shortDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+type Waiting = { who: 'you' | 'client' | 'none'; tag: string; text: string }
+
+// "Waiting on whom": the one thing that moves each estimate forward.
+function waitingOn(est: Estimate, st: DisplayStatus, balance: ReturnType<typeof computeBalance>, todayIso: string): Waiting {
+  const first = (est.client_name || 'Client').trim().split(' ')[0]
+  const past = !!est.event_date && est.event_date.slice(0, 10) < todayIso
+  switch (st) {
+    case 'in_progress': return { who: 'you', tag: 'You', text: 'Finish it' }
+    case 'draft': return { who: 'you', tag: 'You', text: past ? 'Date passed' : 'Send it' }
+    case 'sent': return past ? { who: 'none', tag: 'Closed', text: 'Date passed' } : { who: 'client', tag: first, text: 'To accept' }
+    case 'owing': return { who: 'client', tag: first, text: `Deposit ${fmt(balance.suggestedDeposit)}` }
+    case 'partial_paid': return past ? { who: 'you', tag: 'You', text: `Collect ${fmt(balance.amountOwed)}` } : { who: 'client', tag: first, text: `${fmt(balance.amountOwed)} left` }
+    case 'paid_full': return { who: 'none', tag: past ? 'Done' : 'Booked', text: 'All paid' }
+    default: return { who: 'none', tag: 'Closed', text: 'Not right now' }
+  }
+}
+
+type SortKey = 'client' | 'date' | 'total' | null
+
 function tabFromUrl(): EstimateTab {
   if (typeof window === 'undefined') return 'pending'
   const tab = new URLSearchParams(window.location.search).get('tab')
@@ -89,11 +109,15 @@ export default function EstimatesList() {
   const [estimates, setEstimates] = useState<Estimate[]>([])
   const [trashed, setTrashed] = useState<Estimate[]>([])
   const [loading, setLoading] = useState(true)
-  const [tab, setTabState] = useState<EstimateTab>(tabFromUrl)
+  const [tab, setTabState] = useState<EstimateTab>('pending') // read from the URL after mount (avoids a hydration mismatch)
   const [openRowId, setOpenRowId] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [restoringId, setRestoringId] = useState<string | null>(null)
   const [rowError, setRowError] = useState<{ id: string; message: string } | null>(null)
+  const [query, setQuery] = useState('')
+  const [whoFilter, setWhoFilter] = useState<'all' | 'you' | 'client'>('all')
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: null, dir: 1 })
+  const [askDelete, setAskDelete] = useState<string | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -171,14 +195,131 @@ export default function EstimatesList() {
   })
   const visible = tab === 'pending' ? pending : invoices
 
+  // ---------- desktop / iPad table ----------
+  const q = query.trim().toLowerCase()
+  const rows = visible.map(x => {
+    const st = displayStatus(x.est, x.accepted, x.balance)
+    return { ...x, st, wait: waitingOn(x.est, st, x.balance, todayIso) }
+  })
+  const mine = rows.filter(r => r.wait.who === 'you').length
+  const theirs = rows.filter(r => r.wait.who === 'client').length
+  let shown = rows.filter(r => (!q || `${r.est.client_name} ${labelForEventType(r.est.event_type) ?? ''}`.toLowerCase().includes(q)) && (whoFilter === 'all' || r.wait.who === whoFilter))
+  if (sort.key) {
+    const k = sort.key
+    shown = [...shown].sort((a, b) => {
+      const va = k === 'client' ? (a.est.client_name || '').toLowerCase() : k === 'date' ? (a.est.event_date ?? '9999') : a.balance.finalTotal
+      const vb = k === 'client' ? (b.est.client_name || '').toLowerCase() : k === 'date' ? (b.est.event_date ?? '9999') : b.balance.finalTotal
+      return (va < vb ? -1 : va > vb ? 1 : 0) * sort.dir
+    })
+  }
+  const owedTotal = invoices.reduce((s, x) => s + (x.balance.isPaidInFull ? 0 : x.balance.amountOwed), 0)
+  const shownTrash = trashed.filter(e => !q || (e.client_name || '').toLowerCase().includes(q))
+  const sortBtn = (key: Exclude<SortKey, null>, label: string) => (
+    <button type="button" className={sort.key === key ? 'on' : ''} onClick={() => setSort(s0 => ({ key, dir: s0.key === key ? (s0.dir === 1 ? -1 : 1) : 1 }))}>
+      {label}{sort.key === key && (sort.dir === 1 ? <ChevronUp size={13} /> : <ChevronDown size={13} />)}
+    </button>
+  )
+
+  const desk = (
+    <div className="el-desk">
+      <div className="el-head">
+        <h1>Estimates</h1>
+        <label className="el-search">
+          <Search size={16} />
+          <input type="search" placeholder="Find a client or event" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search estimates" />
+        </label>
+        <Link href="/studio/estimates/new" className="el-new"><Plus size={17} /> New estimate</Link>
+      </div>
+
+      <div className="el-bar">
+        <div className="el-tabs" role="tablist">
+          {([['pending', 'Estimates', pending.length], ['invoices', 'Invoices', invoices.length], ['trash', 'Trash', trashed.length]] as const).map(([id, label, n]) => (
+            <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => { setTab(id); setWhoFilter('all'); setAskDelete(null) }}>
+              {id === 'trash' && <Trash2 size={14} />}{label}<em>{n}</em>
+            </button>
+          ))}
+        </div>
+        {tab !== 'trash' && (
+          <div className="el-chips">
+            <button type="button" className={whoFilter === 'all' ? 'on' : ''} onClick={() => setWhoFilter('all')}>All {rows.length}</button>
+            <button type="button" className={whoFilter === 'you' ? 'on' : ''} onClick={() => setWhoFilter('you')}>Waiting on you {mine}</button>
+            <button type="button" className={whoFilter === 'client' ? 'on' : ''} onClick={() => setWhoFilter('client')}>Waiting on clients {theirs}</button>
+          </div>
+        )}
+        {tab === 'invoices' && owedTotal > 0 && <div className="el-owed">Still owed on invoices <b>{fmt(owedTotal)}</b></div>}
+      </div>
+
+      {tab === 'trash' ? (
+        <div className="el-table">
+          {loading ? <div className="el-empty">Loading…</div> : shownTrash.length === 0 ? <div className="el-empty">Nothing in Trash.</div> : shownTrash.map(est => (
+            <div key={est.id} className="el-tr" style={{ gridTemplateColumns: 'minmax(0,1fr) 140px 120px auto' }}>
+              <div className="el-name">{est.client_name || 'Untitled'}</div>
+              <div className="el-small">Deleted {est.deleted_at ? shortDate(est.deleted_at) : ''}</div>
+              <div className="el-total"><b>{fmt(Number(est.quoted_total))}</b></div>
+              <div className="el-act"><button type="button" className="el-restore" onClick={() => restoreEstimate(est.id)} disabled={restoringId === est.id}>{restoringId === est.id ? 'Restoring…' : 'Restore'}</button></div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="el-table" role="table">
+          <div className="el-tr el-th" role="row">
+            <div>{sortBtn('client', 'Client')}</div>
+            <div className="el-col-event">Event</div>
+            <div>{sortBtn('date', 'Event date')}</div>
+            <div>Stage</div>
+            <div>Waiting on</div>
+            <div className="el-total">{sortBtn('total', 'Total')}</div>
+            <div />
+          </div>
+          {loading ? <div className="el-empty">Loading…</div>
+            : estimates.length === 0 ? (
+              <div className="el-empty">No estimates yet. <Link href="/studio/estimates/new" style={{ color: 'var(--ew-teal)', fontWeight: 600 }}>Create the first one</Link></div>
+            ) : shown.length === 0 ? (
+              <div className="el-empty">{q || whoFilter !== 'all' ? 'Nothing matches.' : tab === 'pending' ? 'Nothing pending. Everything sent has been accepted.' : 'No invoices yet. Nothing has been accepted.'}</div>
+            ) : shown.map(({ est, balance, st, wait }) => {
+              const inProgress = isInProgress(est)
+              const s0 = STATUS_STYLES[st]
+              const href = inProgress ? `/studio/estimates/new?draft=${est.id}&fromTab=${tab}` : `/studio/estimates/${est.id}?fromTab=${tab}`
+              return (
+                <Link key={est.id} href={href} className="el-tr" role="row">
+                  <div>
+                    <div className="el-name">{est.client_name || 'Untitled'}</div>
+                    <div className="el-small">Started {shortDate(est.created_at)}</div>
+                  </div>
+                  <div className="el-cell el-col-event">{labelForEventType(est.event_type) ?? <span className="el-muted">—</span>}</div>
+                  <div className="el-cell">{est.event_date ? eventDateLabel(est.event_date) : <span className="el-muted">No date</span>}</div>
+                  <div><span className="el-stage" style={{ color: s0.color }}><i style={{ background: s0.color }} />{s0.label}</span></div>
+                  <div className="el-wait"><b className={`el-who ${wait.who}`}>{wait.tag}</b><span>{wait.text}</span></div>
+                  <div className="el-total">
+                    {inProgress ? <span className="el-muted">—</span> : <>{balance.totalSavings > 0 && <s>{fmt(balance.grossSubtotal)}</s>}<b>{fmt(balance.finalTotal)}</b></>}
+                  </div>
+                  <div className="el-act">
+                    <button type="button" className={`el-del${askDelete === est.id ? ' ask' : ''}`} aria-label={askDelete === est.id ? 'Confirm delete' : 'Delete'}
+                      onClick={e => { e.preventDefault(); e.stopPropagation(); if (askDelete === est.id) { setAskDelete(null); confirmDelete(est.id) } else setAskDelete(est.id) }}
+                      onBlur={() => setAskDelete(a => (a === est.id ? null : a))}>
+                      {deletingId === est.id ? '…' : askDelete === est.id ? 'Delete' : <Trash2 size={16} />}
+                    </button>
+                  </div>
+                  {rowError?.id === est.id && <div className="el-err">{rowError.message}</div>}
+                </Link>
+              )
+            })}
+        </div>
+      )}
+      {tab !== 'trash' && shown.length > 0 && <p className="el-hint">Deleted estimates go to Trash, where you can restore them.</p>}
+    </div>
+  )
+
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '100px' }}>
+    <div className="el-root">
+    {desk}
+    <div className="el-phone" style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '100px' }}>
       {/* Header */}
       <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 20px) 20px 16px' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna</p>
-            <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'white', letterSpacing: '-0.01em', margin: 0 }}>Estimates</h1>
+            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna</p>
+            <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', letterSpacing: '-0.01em', margin: 0 }}>Estimates</h1>
           </div>
           <Link href="/studio/estimates/new" style={{
             display: 'flex', alignItems: 'center', gap: '6px',
@@ -195,7 +336,7 @@ export default function EstimatesList() {
         {/* iPhone-style segmented control — counts are small badges so the
             labels never wrap onto a second line. */}
         <div style={{ padding: '16px 20px 8px' }}>
-          <div role="tablist" style={{ display: 'flex', background: 'rgba(255,255,255,0.06)', borderRadius: '12px', padding: '3px' }}>
+          <div role="tablist" style={{ display: 'flex', background: 'rgba(var(--s-fg), 0.06)', borderRadius: '12px', padding: '3px' }}>
             {([
               { id: 'pending', label: 'Estimates', count: pending.length },
               { id: 'invoices', label: 'Invoices', count: invoices.length },
@@ -213,34 +354,34 @@ export default function EstimatesList() {
                     flex: t.label ? 1 : '0 0 64px',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
                     padding: '9px 6px', borderRadius: '9px', border: 'none', cursor: 'pointer',
-                    background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
-                    color: active ? 'white' : 'rgba(255,255,255,0.5)',
+                    background: active ? 'rgba(var(--s-fg), 0.12)' : 'transparent',
+                    color: active ? 'var(--s-ink)' : 'rgba(var(--s-fg), 0.5)',
                     fontSize: '0.84rem', fontWeight: 600, whiteSpace: 'nowrap',
                   }}
                 >
                   {t.label ?? <Trash2 size={15} />}
                   <span style={{
                     minWidth: '20px', padding: '1px 6px', borderRadius: '99px', fontSize: '0.7rem', fontWeight: 700,
-                    background: active ? 'rgba(91,191,191,0.22)' : 'rgba(255,255,255,0.08)',
-                    color: active ? '#8DD4D4' : 'rgba(255,255,255,0.45)',
+                    background: active ? 'rgba(91,191,191,0.22)' : 'rgba(var(--s-fg), 0.08)',
+                    color: active ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.45)',
                   }}>{t.count}</span>
                 </button>
               )
             })}
           </div>
           {tab !== 'trash' && visible.length > 0 && (
-            <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.25)', margin: '10px 2px 0' }}>Swipe left on a row to delete.</p>
+            <p style={{ fontSize: '0.7rem', color: 'rgba(var(--s-fg), 0.25)', margin: '10px 2px 0' }}>Swipe left on a row to delete.</p>
           )}
         </div>
 
         {tab === 'trash' ? (
           loading ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
-              <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.3)' }}>Loading…</p>
+              <p style={{ fontSize: '0.85rem', color: 'rgba(var(--s-fg), 0.3)' }}>Loading…</p>
             </div>
           ) : trashed.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
-              <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.3)' }}>Nothing in Trash.</p>
+              <p style={{ fontSize: '0.9rem', color: 'rgba(var(--s-fg), 0.3)' }}>Nothing in Trash.</p>
             </div>
           ) : (
             <div>
@@ -249,18 +390,18 @@ export default function EstimatesList() {
                   <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
                     padding: '14px 0',
-                    borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)',
+                    borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)',
                   }}>
                     <div style={{ minWidth: 0 }}>
-                      <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'white', margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{est.client_name || 'Untitled'}</p>
-                      <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+                      <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{est.client_name || 'Untitled'}</p>
+                      <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.4)', margin: 0 }}>
                         {fmt(Number(est.quoted_total))} · Deleted {est.deleted_at ? shortDate(est.deleted_at) : ''}
                       </p>
                     </div>
                     <button
                       onClick={() => restoreEstimate(est.id)}
                       disabled={restoringId === est.id}
-                      style={{ background: 'rgba(91,191,191,0.1)', border: '1px solid rgba(91,191,191,0.3)', borderRadius: '99px', padding: '8px 16px', color: '#5BBFBF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', flexShrink: 0 }}
+                      style={{ background: 'rgba(91,191,191,0.1)', border: '1px solid rgba(91,191,191,0.3)', borderRadius: '99px', padding: '8px 16px', color: 'var(--s-accent)', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', flexShrink: 0 }}
                     >
                       {restoringId === est.id ? 'Restoring…' : 'Restore'}
                     </button>
@@ -271,13 +412,13 @@ export default function EstimatesList() {
           )
         ) : loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.3)' }}>Loading…</p>
+            <p style={{ fontSize: '0.85rem', color: 'rgba(var(--s-fg), 0.3)' }}>Loading…</p>
           </div>
         ) : estimates.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-            <FileText size={40} color="rgba(255,255,255,0.1)" style={{ marginBottom: '16px' }} />
-            <p style={{ fontSize: '1rem', color: 'rgba(255,255,255,0.3)', marginBottom: '8px' }}>No estimates yet</p>
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.2)', marginBottom: '28px' }}>Create your first estimate to share with a client</p>
+            <FileText size={40} style={{ color: 'rgba(var(--s-fg), 0.1)', marginBottom: '16px' }} />
+            <p style={{ fontSize: '1rem', color: 'rgba(var(--s-fg), 0.3)', marginBottom: '8px' }}>No estimates yet</p>
+            <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.2)', marginBottom: '28px' }}>Create your first estimate to share with a client</p>
             <Link href="/studio/estimates/new" style={{
               display: 'inline-flex', alignItems: 'center', gap: '8px',
               background: '#5BBFBF', color: '#0D0F0F',
@@ -289,7 +430,7 @@ export default function EstimatesList() {
           </div>
         ) : visible.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-            <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.3)' }}>
+            <p style={{ fontSize: '0.9rem', color: 'rgba(var(--s-fg), 0.3)' }}>
               {tab === 'pending' ? 'Nothing pending — everything sent has been accepted.' : 'No invoices yet — nothing has been accepted.'}
             </p>
           </div>
@@ -322,14 +463,14 @@ export default function EstimatesList() {
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: '12px',
                       padding: '15px 0',
-                      borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)',
+                      borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)',
                     }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{
-                          fontSize: '0.98rem', fontWeight: 600, color: 'white', margin: '0 0 4px', lineHeight: 1.3,
+                          fontSize: '0.98rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 4px', lineHeight: 1.3,
                           display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                         }}>{est.client_name || 'Untitled'}</p>
-                        <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                        <p style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
                           <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: s.color, flexShrink: 0 }} />
                           <span style={{ color: s.color, fontWeight: 600, whiteSpace: 'nowrap' }}>{s.label}</span>
                           {meta && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {meta}</span>}
@@ -341,15 +482,15 @@ export default function EstimatesList() {
                       {!inProgress && (
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
                           <p style={{ margin: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: '6px' }}>
-                            {hasDiscount && <span style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.3)', textDecoration: 'line-through' }}>{fmt(balance.grossSubtotal)}</span>}
-                            <span style={{ fontSize: '1rem', fontWeight: 700, color: 'white' }}>{fmt(balance.finalTotal)}</span>
+                            {hasDiscount && <span style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.3)', textDecoration: 'line-through' }}>{fmt(balance.grossSubtotal)}</span>}
+                            <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--s-ink)' }}>{fmt(balance.finalTotal)}</span>
                           </p>
                           {owedLine && (
-                            <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '3px 0 0', whiteSpace: 'nowrap' }}>{owedLine}</p>
+                            <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.4)', margin: '3px 0 0', whiteSpace: 'nowrap' }}>{owedLine}</p>
                           )}
                         </div>
                       )}
-                      <ChevronRight size={16} color="rgba(255,255,255,0.2)" style={{ flexShrink: 0 }} />
+                      <ChevronRight size={16} style={{ color: 'rgba(var(--s-fg), 0.2)', flexShrink: 0 }} />
                     </div>
                   </Link>
                 </SwipeRow>
@@ -360,6 +501,7 @@ export default function EstimatesList() {
       </div>
 
       <StudioNav />
+    </div>
     </div>
   )
 }

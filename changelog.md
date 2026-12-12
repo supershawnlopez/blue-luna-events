@@ -4,12 +4,39 @@
 
 ---
 
+
+## 2026-12-12 — Step 6a: Leads, Clients, Schedule on iPad/computers (Claude Code, draft PR #7)
+- Leads + Clients: list left, person right on wide screens (900px+ of content); sheets on phone. Small questions become centered cards.
+- Schedule: bigger calendar with names in the days, month events + blocks on the right.
+- Fixes: Schedule arrows invisible in Light mode; faint "Ask for a review" text in Light mode.
+- Checked: build clean; Playwright phone / iPad portrait / iPad landscape / Dell / Mac × light/dark, no errors, no overflow.
+
 ## Current History Policy
 
 - `SESSION_HANDOFF.md` is the first source of truth for what changed, what is open, and what Shawn tests next.
 - `changelog.md` keeps recent active work only: the current working window plus anything still affecting launch/test decisions.
 - `CHANGELOG_ARCHIVE.md` keeps older detailed history so context is never lost.
 - When history gets heavy, move older completed sessions to `CHANGELOG_ARCHIVE.md` and leave a short summary here.
+
+---
+
+## Session: December 12, 2026 (latest) — Step 5: Price List library
+**AI:** Claude Code. Migration `20261212180000_catalog_library.sql` applied live (additive). `src/lib/catalog.ts` (shared type, field validation, "From $X"). Catalog API accepts/validates section, photo_url, options (sizes), cost, vendor, show_on_website; price = smallest size. Price List rebuilt (`catalog.css`): section groups, photo cards / phone rows, editor drawer with My Work photo picker, sizes, private cost + vendor with margin, website toggle, two-tap Remove. Estimate Add sheet lists the section's items with photos, size chips fill the price, save-to-Price-List keeps the section. Checked: build clean; Playwright iPhone 15 Pro, iPad Pro portrait, 1366×768, 1440×900 × light/dark with real data and with test photos/sizes injected in the browser only (no writes): no errors, no sideways scroll; estimates table re-checked.
+
+---
+
+## Session: December 12, 2026 (later) — Step 4: Estimates table
+**AI:** Claude Code. `/studio/estimates` shows a table when its content area is 640px+ (container query, `list.css`): client, event, date, stage, waiting on (you / client / done), total; search, filter chips, sortable columns, two-tap delete, invoice amount still owed. Phone list unchanged. Workspace color tokens moved to `studio.css` so screens share them. Fixed a hydration mismatch when opening `?tab=trash` (tab now read after mount). Checked: build clean; Playwright iPhone 15 Pro, iPad Pro portrait + landscape, 1366×768, 1440×900 × light/dark on all three tabs plus filter, sort and delete-confirm: no errors, no sideways scroll; workspace re-checked.
+
+---
+
+## Session: December 12, 2026 (later) — Step 3: Estimate workspace
+**AI:** Claude Code. Rebuilt `/studio/estimates/[id]` as the approved workspace (`workspace.css`): outline of 6 sections + Payments, one open section, summary panel with section color bar; phone map → one section with thumb bar "Ready · Next"; inline planning hours/rate and sourcing %/flat; full-screen client preview (Email / Page / PDF × Phone / Computer) using a new read-only `GET /api/studio/estimates/[id]/email` (email HTML moved to `src/lib/estimateEmail.ts`). Client page `/q` and PDF now show each section as its own colored card; a single line named like its section shows once (`isSingleLineSection`). Checked: tsc + build clean; Playwright on iPhone 15 Pro / iPad Pro / 1366×768 / 1440×900 × light/dark across a draft, a sent and a paid estimate (sections, sheet, review, payments, more, preview): no errors, no sideways scroll; PDF rendered and checked. Not merged.
+
+---
+
+## Session: December 12, 2026 (later) — Step 2: Studio frame on every device
+**AI:** Claude Code. Built the approved step 2: left sidebar on iPad/computers (collapse button + drag to resize, remembered per device), phone tab bar unchanged, Light / Dark / Auto appearance (sidebar + Studio Home), Windows-friendly fonts and thin scrollbars. Every Studio screen moved to theme tokens (`src/app/studio/studio.css`, new `src/components/studio/StudioFrame.tsx`); photo overlays and the camera stay white on purpose. Checked: `npm run build` clean; Playwright on 14 Studio screens × iPhone 15 Pro / iPad Pro landscape / 1366×768 × light/dark, no errors, no sideways scrolling; drag/collapse/reload tested. Not merged: draft PR.
 
 ---
 

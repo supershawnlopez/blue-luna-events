@@ -88,7 +88,7 @@ export default function SwipeRow({
           moved.current = false
         }}
         style={{
-          position: 'relative', background: '#0D0F0F', touchAction: 'pan-y',
+          position: 'relative', background: 'var(--s-bg)', touchAction: 'pan-y',
           transform: `translateX(${offset}px)`,
           transition: drag === null ? 'transform 0.22s ease' : 'none',
         }}

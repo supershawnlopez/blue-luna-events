@@ -4,6 +4,22 @@
 
 ---
 
+
+## [2026-12-12] Studio frame + Light/Dark/Auto (step 2, built)
+- iPad and computers (wider than 700px): a left sidebar replaces the phone tab bar. Collapse button at the top, or drag its edge (72px icons only, 200–340px wide). Each device remembers it. Phones keep the bottom tab bar.
+- Appearance lives at the bottom of the sidebar and on Studio Home: Auto / Light / Dark. Default Auto (follows the device).
+- **Rule:** Studio pages never use raw white, `rgba(255,255,255,…)`, `#0D0F0F` or `#5BBFBF` for text/borders. Use the tokens in `src/app/studio/studio.css`: `var(--s-ink)` (main text), `rgba(var(--s-fg), a)` (soft text, lines, fills), `var(--s-bg)`, `var(--s-surface)`, `var(--s-accent)` (teal text/borders), `var(--s-gold)`. Teal *fills* stay `#5BBFBF` with dark text in both modes.
+- Exception: things that sit on a photo or the camera (photo badges, heart/trash buttons, lightbox, CameraSheet) stay white.
+- Fixed bottom bars use `left: var(--so, 0px)` so they sit beside the sidebar.
+
+## [2026-12-12] Studio is a real back-office tool on every screen (Jony + Steve, approved by Shawn)
+- Monica thinks in categories and containers. An estimate is a set of labeled containers (Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send), each with its own icon, tint, subtotal and "ready" check.
+- Big screens: Studio sidebar | outline of containers | the open container | summary (total, deposit, version, Preview, Review & Send). iPad: icon rail + container chips. Phone: chips, one container, total bar above the tab bar.
+- Guided the first time ("Ready · Next: …"), free to jump after. "Add" lives inside each container so items can't land in the wrong place.
+- Appearance: Light / Dark / Auto (Auto follows the device), like every Apple app.
+- Must work on iPad Pro, Mac, Dell/HP and locked-down work computers in a browser tab, including 1366×768 screens and Windows fonts.
+- Design first: a clickable mockup is approved by Shawn and Monica before any build. No quick fixes.
+
 ## BRAND COLOR (LOCKED)
 
 **Teal (`#5BBFBF`) is the sole sitewide primary accent color, outside graduation pages.**
@@ -157,3 +173,22 @@ Why: This is the single highest-leverage idea from the July 8 frontend audit. Re
 ## THE STANDARD
 
 Every Blue Luna Events screen must look like a $10,000 agency built it. Clean. Editorial. Nothing that reads as "local business website." If a stranger from Instagram can't feel calm authority within 3 seconds of landing, it isn't done.
+
+
+## [2026-12-12] Estimate workspace (step 3) — approved via mockup
+- An estimate is a set of containers: Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send, then Payments (after sending). One container open at a time.
+- Desktop/iPad: outline | open container | summary. Phone: map first, then one container with a bottom thumb bar (total + "Ready · Next").
+- Section colors: Décor teal, Sourced gold, Planning rose, Delivery sage. Same colors on the client page and PDF.
+- No redundancy: a section whose only line is named like the section shows once.
+- Preview as client is full screen (Email / Page / PDF, Phone / Computer) and never sends anything.
+
+## [2026-12-12] Estimates list on iPad/computers (step 4)
+- A table above 640px of content; the phone keeps full-width rows with swipe-to-delete.
+- Every row says who it is waiting on: You (gold), the client's first name (grey), or Booked/Done/Closed (teal). Chips filter by it.
+- Desktop delete is two taps on the row's trash icon (no swipe with a mouse); still a soft delete to Trash.
+
+## [2026-12-12] Price List library (step 5)
+- Price List is grouped by estimate section with the same section colors; photo cards on wide screens, rows on phone.
+- Private numbers (her cost, where she buys it, what she keeps) live in a gold "Only you see this" box and are never copied onto an estimate.
+- Photos come from My Work (no second photo library). Sizes each carry their own price; the item shows "From $X".
+- The estimate's Add sheet shows only that section's items first, with a link to show everything.

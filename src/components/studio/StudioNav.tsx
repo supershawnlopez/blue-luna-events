@@ -16,11 +16,11 @@ const TABS = [
 export default function StudioNav() {
   const pathname = usePathname()
   return (
-    <div style={{
+    <div className="studio-tabs" style={{
       position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40,
-      background: 'rgba(13,15,15,0.98)',
+      background: 'rgba(var(--s-bg-rgb), 0.98)',
       backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
-      borderTop: '1px solid rgba(255,255,255,0.1)',
+      borderTop: '1px solid rgba(var(--s-fg), 0.1)',
       paddingBottom: 'env(safe-area-inset-bottom, 16px)',
     }}>
       <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex' }}>
@@ -31,9 +31,9 @@ export default function StudioNav() {
           return (
             <Link key={href} href={href} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', padding: '10px 0', textDecoration: 'none' }}>
               <div style={{ width: '44px', height: '28px', borderRadius: '14px', background: active ? 'rgba(91,191,191,0.15)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background 0.15s' }}>
-                <Icon size={18} color={active ? '#5BBFBF' : 'rgba(255,255,255,0.35)'} />
+                <Icon size={18} style={{ color: active ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.35)' }} />
               </div>
-              <span style={{ fontSize: '10px', fontWeight: 600, color: active ? '#5BBFBF' : 'rgba(255,255,255,0.35)', letterSpacing: '0.01em', whiteSpace: 'nowrap' }}>{label}</span>
+              <span style={{ fontSize: '10px', fontWeight: 600, color: active ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.35)', letterSpacing: '0.01em', whiteSpace: 'nowrap' }}>{label}</span>
             </Link>
           )
         })}

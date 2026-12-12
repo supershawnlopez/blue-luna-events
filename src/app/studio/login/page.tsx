@@ -37,7 +37,7 @@ export default function StudioLogin() {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '24px',
-      background: '#0D0F0F',
+      background: 'var(--s-bg)',
       position: 'relative',
     }}>
       {/* Ambient */}
@@ -59,15 +59,15 @@ export default function StudioLogin() {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             margin: '0 auto 16px',
           }}>
-            <Moon size={24} color="#5BBFBF" />
+            <Moon size={24} style={{ color: 'var(--s-accent)' }} />
           </div>
-          <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.2em', color: '#5BBFBF', textTransform: 'uppercase', marginBottom: '6px' }}>
+          <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.2em', color: 'var(--s-accent)', textTransform: 'uppercase', marginBottom: '6px' }}>
             Blue Luna Events
           </p>
-          <h1 style={{ fontSize: '1.6rem', fontWeight: 600, color: 'white', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 600, color: 'var(--s-ink)', letterSpacing: '-0.02em' }}>
             Studio
           </h1>
-          <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.4)', marginTop: '6px' }}>
+          <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.4)', marginTop: '6px' }}>
             Monica&apos;s private workspace
           </p>
         </div>
@@ -83,18 +83,18 @@ export default function StudioLogin() {
               autoFocus
               style={{
                 width: '100%',
-                background: 'rgba(255,255,255,0.06)',
-                border: error ? '1.5px solid rgba(239,68,68,0.6)' : '1.5px solid rgba(255,255,255,0.1)',
+                background: 'rgba(var(--s-fg), 0.06)',
+                border: error ? '1.5px solid rgba(239,68,68,0.6)' : '1.5px solid rgba(var(--s-fg), 0.1)',
                 borderRadius: '14px',
                 padding: '16px 50px 16px 18px',
                 fontSize: '1rem',
-                color: 'white',
+                color: 'var(--s-ink)',
                 outline: 'none',
                 transition: 'border-color 0.2s',
                 boxSizing: 'border-box',
               }}
               onFocus={e => { if (!error) e.target.style.borderColor = 'rgba(91,191,191,0.5)' }}
-              onBlur={e => { if (!error) e.target.style.borderColor = 'rgba(255,255,255,0.1)' }}
+              onBlur={e => { if (!error) e.target.style.borderColor = 'rgba(var(--s-fg), 0.1)' }}
             />
             <button
               type="button"
@@ -103,7 +103,7 @@ export default function StudioLogin() {
                 position: 'absolute', right: '16px', top: '50%',
                 transform: 'translateY(-50%)',
                 background: 'none', border: 'none', cursor: 'pointer',
-                color: 'rgba(255,255,255,0.4)', padding: '4px',
+                color: 'rgba(var(--s-fg), 0.4)', padding: '4px',
                 display: 'flex', alignItems: 'center',
               }}
             >
@@ -123,7 +123,7 @@ export default function StudioLogin() {
             style={{
               width: '100%', padding: '16px',
               background: loading || !password ? 'rgba(91,191,191,0.3)' : '#5BBFBF',
-              color: loading || !password ? 'rgba(255,255,255,0.4)' : '#0D0F0F',
+              color: loading || !password ? 'rgba(var(--s-fg), 0.4)' : '#0D0F0F',
               border: 'none', borderRadius: '14px', cursor: loading || !password ? 'not-allowed' : 'pointer',
               fontSize: '0.95rem', fontWeight: 700,
               transition: 'all 0.2s',

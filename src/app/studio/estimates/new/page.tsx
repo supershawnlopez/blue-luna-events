@@ -158,8 +158,8 @@ function DraftRestoredBanner({ onDiscard }: { onDiscard: () => void }) {
   return (
     <div style={{ maxWidth: '500px', margin: '0 auto', padding: '16px 24px 0' }}>
       <div style={{ background: 'rgba(91,191,191,0.08)', border: '1px solid rgba(91,191,191,0.25)', borderRadius: '12px', padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-        <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.7)', margin: 0 }}>Picked up where you left off — nothing was lost.</p>
-        <button onClick={onDiscard} style={{ background: 'none', border: 'none', color: '#5BBFBF', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}>
+        <p style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.7)', margin: 0 }}>Picked up where you left off — nothing was lost.</p>
+        <button onClick={onDiscard} style={{ background: 'none', border: 'none', color: 'var(--s-accent)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap' }}>
           Start Over
         </button>
       </div>
@@ -172,7 +172,7 @@ function SaveStatusLine({ status }: { status: SaveStatus }) {
     : status === 'saved' ? 'Saved — visible in Estimates from any device'
     : status === 'error' ? "Couldn't save — check your connection"
     : 'Autosaves as you go'
-  const color = status === 'error' ? 'rgba(248,113,113,0.7)' : 'rgba(255,255,255,0.25)'
+  const color = status === 'error' ? 'rgba(248,113,113,0.7)' : 'rgba(var(--s-fg), 0.25)'
   return (
     <p style={{ fontSize: '0.68rem', color, textAlign: 'center', marginTop: '10px' }}>{text}</p>
   )
@@ -185,7 +185,7 @@ function TopSaveIndicator({ status }: { status: SaveStatus }) {
     : status === 'saved' ? 'Saved'
     : status === 'error' ? "Couldn't save"
     : 'Autosaves as you go'
-  const color = status === 'error' ? '#f87171' : status === 'idle' ? 'rgba(255,255,255,0.3)' : '#5BBFBF'
+  const color = status === 'error' ? '#f87171' : status === 'idle' ? 'rgba(var(--s-fg), 0.3)' : '#5BBFBF'
   return (
     <div style={{ maxWidth: '500px', margin: '0 auto', padding: '10px 24px 0', display: 'flex', justifyContent: 'flex-end' }}>
       <p style={{ fontSize: '0.72rem', fontWeight: 600, color, margin: 0 }}>{text}</p>
@@ -197,7 +197,7 @@ function ProposalNotice({ text }: { text: string }) {
   return (
     <div style={{ maxWidth: '500px', margin: '0 auto', padding: '16px 24px 0' }}>
       <div style={{ background: 'rgba(91,191,191,0.1)', border: '1px solid rgba(91,191,191,0.28)', borderRadius: '12px', padding: '12px 14px' }}>
-        <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.78)', lineHeight: 1.5, margin: 0 }}>{text}</p>
+        <p style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.78)', lineHeight: 1.5, margin: 0 }}>{text}</p>
       </div>
     </div>
   )
@@ -609,8 +609,8 @@ function NewEstimateInner() {
   // ── Loading an existing draft from the server ───────────────────────────────────
   if (loadingDraft) {
     return (
-      <div style={{ minHeight: '100vh', background: '#0D0F0F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.85rem' }}>Loading…</p>
+      <div style={{ minHeight: '100vh', background: 'var(--s-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p style={{ color: 'rgba(var(--s-fg), 0.3)', fontSize: '0.85rem' }}>Loading…</p>
       </div>
     )
   }
@@ -619,20 +619,20 @@ function NewEstimateInner() {
   if (saved) {
     const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/q/${saved.shareToken}`
     return (
-      <div style={{ minHeight: '100vh', background: '#0D0F0F', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--s-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
         <div style={{ maxWidth: '400px', width: '100%', textAlign: 'center' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(91,191,191,0.12)', border: '2px solid #5BBFBF', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-            <Check size={28} color="#5BBFBF" />
+          <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'rgba(91,191,191,0.12)', border: '2px solid var(--s-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+            <Check size={28} style={{ color: 'var(--s-accent)' }} />
           </div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'white', marginBottom: '8px' }}>Estimate Created</h2>
-          <p style={{ fontSize: '0.88rem', color: 'rgba(255,255,255,0.4)', marginBottom: '32px' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--s-ink)', marginBottom: '8px' }}>Estimate Created</h2>
+          <p style={{ fontSize: '0.88rem', color: 'rgba(var(--s-fg), 0.4)', marginBottom: '32px' }}>
             Share this link with {state.client.name} so they can view their estimate and pay the deposit.
           </p>
 
-          <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <p style={{ flex: 1, fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)', wordBreak: 'break-all', textAlign: 'left', margin: 0 }}>{url}</p>
-            <button onClick={copyLink} style={{ background: copied ? '#5BBFBF' : 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', flexShrink: 0 }}>
-              {copied ? <Check size={16} color="#0D0F0F" /> : <Copy size={16} color="rgba(255,255,255,0.6)" />}
+          <div style={{ background: 'rgba(var(--s-fg), 0.04)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '12px', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+            <p style={{ flex: 1, fontSize: '0.8rem', color: 'rgba(var(--s-fg), 0.6)', wordBreak: 'break-all', textAlign: 'left', margin: 0 }}>{url}</p>
+            <button onClick={copyLink} style={{ background: copied ? '#5BBFBF' : 'rgba(var(--s-fg), 0.08)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', flexShrink: 0 }}>
+              {copied ? <Check size={16} color="#0D0F0F" /> : <Copy size={16} style={{ color: 'rgba(var(--s-fg), 0.6)' }} />}
             </button>
           </div>
 
@@ -640,7 +640,7 @@ function NewEstimateInner() {
             Preview Client View <ExternalLink size={15} />
           </a>
 
-          <Link href="/studio/estimates" style={{ display: 'block', textAlign: 'center', color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem', textDecoration: 'none', marginTop: '8px' }}>
+          <Link href="/studio/estimates" style={{ display: 'block', textAlign: 'center', color: 'rgba(var(--s-fg), 0.4)', fontSize: '0.85rem', textDecoration: 'none', marginTop: '8px' }}>
             Back to Estimates
           </Link>
         </div>
@@ -653,15 +653,15 @@ function NewEstimateInner() {
     const { client } = state
     const valid = client.name && client.email
     return (
-      <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '40px' }}>
-        <div style={{ padding: '56px 24px 24px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '40px' }}>
+        <div style={{ padding: '56px 24px 24px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
           <div style={{ maxWidth: '500px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Link href="/studio/estimates" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>
+            <Link href="/studio/estimates" style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(var(--s-fg), 0.6)', textDecoration: 'none' }}>
               <ChevronLeft size={18} />
             </Link>
             <div>
-              <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase' }}>Step 1 of 3</p>
-              <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'white' }}>Client Info</h1>
+              <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase' }}>Step 1 of 3</p>
+              <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'var(--s-ink)' }}>Client Info</h1>
             </div>
           </div>
         </div>
@@ -679,8 +679,8 @@ function NewEstimateInner() {
               { key: 'notes', label: 'Notes (private)', placeholder: 'Colors requested, special setup notes...', type: 'text' },
             ].map(field => (
               <div key={field.key}>
-                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '6px' }}>
-                  {field.label}{field.required && <span style={{ color: '#5BBFBF' }}> *</span>}
+                <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.4)', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '6px' }}>
+                  {field.label}{field.required && <span style={{ color: 'var(--s-accent)' }}> *</span>}
                 </label>
                 {field.key === 'notes' ? (
                   // Notes can be long: a real note box, 16px so iPhone doesn't zoom.
@@ -691,8 +691,8 @@ function NewEstimateInner() {
                     value={(client as Record<string, string>)[field.key]}
                     onChange={e => dispatch({ type: 'SET_CLIENT', client: { [field.key]: e.target.value } })}
                     style={{
-                      width: '100%', minHeight: '120px', background: 'rgba(255,255,255,0.06)', border: '1.5px solid rgba(255,255,255,0.1)',
-                      borderRadius: '12px', padding: '13px 16px', fontSize: '16px', lineHeight: 1.5, color: 'white', outline: 'none', boxSizing: 'border-box',
+                      width: '100%', minHeight: '120px', background: 'rgba(var(--s-fg), 0.06)', border: '1.5px solid rgba(var(--s-fg), 0.1)',
+                      borderRadius: '12px', padding: '13px 16px', fontSize: '16px', lineHeight: 1.5, color: 'var(--s-ink)', outline: 'none', boxSizing: 'border-box',
                       resize: 'vertical', fontFamily: 'inherit',
                     }}
                   />
@@ -704,8 +704,8 @@ function NewEstimateInner() {
                   value={(client as Record<string, string>)[field.key]}
                   onChange={e => dispatch({ type: 'SET_CLIENT', client: { [field.key]: e.target.value } })}
                   style={{
-                    width: '100%', background: 'rgba(255,255,255,0.06)', border: '1.5px solid rgba(255,255,255,0.1)',
-                    borderRadius: '12px', padding: '13px 16px', fontSize: '0.95rem', color: 'white', outline: 'none', boxSizing: 'border-box',
+                    width: '100%', background: 'rgba(var(--s-fg), 0.06)', border: '1.5px solid rgba(var(--s-fg), 0.1)',
+                    borderRadius: '12px', padding: '13px 16px', fontSize: '0.95rem', color: 'var(--s-ink)', outline: 'none', boxSizing: 'border-box',
                   }}
                 />
                 )}
@@ -716,7 +716,7 @@ function NewEstimateInner() {
                 text ("Maria Hernandez") got mistaken for an already-filled-in
                 template. Inline styles can't target ::placeholder, hence this. */}
             <style>{`
-              .est-client-input::placeholder { color: rgba(255,255,255,0.32); font-style: italic; }
+              .est-client-input::placeholder { color: rgba(var(--s-fg), 0.32); font-style: italic; }
             `}</style>
             <button
               onClick={() => dispatch({ type: 'SET_STEP', step: state.eventTypeId && state.items.length > 0 ? 'items' : 'event' })}
@@ -739,15 +739,15 @@ function NewEstimateInner() {
   // ── Event type step ───────────────────────────────────────────────────────────
   if (state.step === 'event') {
     return (
-      <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '40px' }}>
-        <div style={{ padding: '56px 24px 24px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '40px' }}>
+        <div style={{ padding: '56px 24px 24px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
           <div style={{ maxWidth: '500px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <button onClick={() => dispatch({ type: 'SET_STEP', step: 'client' })} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(255,255,255,0.6)', cursor: 'pointer' }}>
+            <button onClick={() => dispatch({ type: 'SET_STEP', step: 'client' })} style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(var(--s-fg), 0.6)', cursor: 'pointer' }}>
               <ChevronLeft size={18} />
             </button>
             <div>
-              <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase' }}>Step 2 of 3</p>
-              <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'white' }}>Event Type</h1>
+              <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase' }}>Step 2 of 3</p>
+              <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'var(--s-ink)' }}>Event Type</h1>
             </div>
           </div>
         </div>
@@ -761,14 +761,14 @@ function NewEstimateInner() {
               onClick={() => pickEventAndBuild(et.id)}
               disabled={handingOff}
               style={{
-                background: state.eventTypeId === et.id ? 'rgba(91,191,191,0.15)' : 'rgba(255,255,255,0.04)',
-                border: state.eventTypeId === et.id ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.08)',
+                background: state.eventTypeId === et.id ? 'rgba(91,191,191,0.15)' : 'rgba(var(--s-fg), 0.04)',
+                border: state.eventTypeId === et.id ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.08)',
                 borderRadius: '14px', padding: '18px 16px', cursor: 'pointer', textAlign: 'left',
               }}
             >
               <p style={{ fontSize: '1.5rem', marginBottom: '6px' }}>{et.emoji}</p>
-              <p style={{ fontSize: '0.92rem', fontWeight: 600, color: 'white', marginBottom: '3px' }}>{et.label}</p>
-              <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)' }}>{et.description}</p>
+              <p style={{ fontSize: '0.92rem', fontWeight: 600, color: 'var(--s-ink)', marginBottom: '3px' }}>{et.label}</p>
+              <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.4)' }}>{et.description}</p>
             </button>
           ))}
         </div>
@@ -779,15 +779,15 @@ function NewEstimateInner() {
   // ── Items step ────────────────────────────────────────────────────────────────
   if (state.step === 'items') {
     return (
-      <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '160px' }}>
-        <div style={{ padding: '56px 24px 24px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '160px' }}>
+        <div style={{ padding: '56px 24px 24px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
           <div style={{ maxWidth: '500px', margin: '0 auto', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <button onClick={() => dispatch({ type: 'SET_STEP', step: 'event' })} style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(255,255,255,0.6)', cursor: 'pointer' }}>
+            <button onClick={() => dispatch({ type: 'SET_STEP', step: 'event' })} style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(var(--s-fg), 0.6)', cursor: 'pointer' }}>
               <ChevronLeft size={18} />
             </button>
             <div>
-              <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase' }}>Step 3 of 3</p>
-              <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'white' }}>Items</h1>
+              <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase' }}>Step 3 of 3</p>
+              <h1 style={{ fontSize: '1.3rem', fontWeight: 600, color: 'var(--s-ink)' }}>Items</h1>
             </div>
           </div>
         </div>
@@ -798,22 +798,22 @@ function NewEstimateInner() {
           {state.items.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '16px' }}>
               {state.items.map((it, i) => (
-                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', background: editingIndex === i ? 'rgba(91,191,191,0.08)' : 'rgba(255,255,255,0.04)', border: editingIndex === i ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '10px 14px' }}>
+                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', background: editingIndex === i ? 'rgba(91,191,191,0.08)' : 'rgba(var(--s-fg), 0.04)', border: editingIndex === i ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '10px', padding: '10px 14px' }}>
                   <button onClick={() => editItem(i)} style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer', minWidth: 0, marginRight: '10px', flex: 1 }}>
-                    <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'white', margin: 0 }}>{it.label}</p>
-                    {it.description && <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>{it.description}</p>}
+                    <p style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--s-ink)', margin: 0 }}>{it.label}</p>
+                    {it.description && <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.4)', margin: '2px 0 0' }}>{it.description}</p>}
                   </button>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
                     <div style={{ textAlign: 'right' }}>
                       {lineItemSavings(it) > 0 && (
-                        <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.3)', textDecoration: 'line-through', margin: 0 }}>${Number(it.listPrice ?? it.price).toLocaleString()}</p>
+                        <p style={{ fontSize: '0.68rem', color: 'rgba(var(--s-fg), 0.3)', textDecoration: 'line-through', margin: 0 }}>${Number(it.listPrice ?? it.price).toLocaleString()}</p>
                       )}
-                      <p style={{ fontSize: '0.85rem', fontWeight: 700, color: '#5BBFBF', margin: 0 }}>${Number(it.price).toLocaleString()}</p>
+                      <p style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--s-accent)', margin: 0 }}>${Number(it.price).toLocaleString()}</p>
                     </div>
-                    <button onClick={() => editItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', padding: '2px' }}>
+                    <button onClick={() => editItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(var(--s-fg), 0.4)', cursor: 'pointer', padding: '2px' }}>
                       <Pencil size={14} />
                     </button>
-                    <button onClick={() => removeItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', padding: '2px' }}>
+                    <button onClick={() => removeItem(i)} style={{ background: 'none', border: 'none', color: 'rgba(var(--s-fg), 0.3)', cursor: 'pointer', padding: '2px' }}>
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -824,7 +824,7 @@ function NewEstimateInner() {
 
           <button
             onClick={openAddItemSheet}
-            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: 'rgba(91,191,191,0.1)', border: '1.5px dashed rgba(91,191,191,0.4)', borderRadius: '10px', padding: '13px', color: '#5BBFBF', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', background: 'rgba(91,191,191,0.1)', border: '1.5px dashed rgba(91,191,191,0.4)', borderRadius: '10px', padding: '13px', color: 'var(--s-accent)', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer' }}
           >
             <Plus size={15} /> Add Item
           </button>
@@ -832,23 +832,23 @@ function NewEstimateInner() {
 
         {/* Sticky total + save */}
         <div style={{
-          position: 'fixed', bottom: 0, left: 0, right: 0,
-          background: 'rgba(13,15,15,0.98)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
-          borderTop: '1px solid rgba(255,255,255,0.08)',
+          position: 'fixed', bottom: 0, left: 'var(--so, 0px)', right: 0,
+          background: 'rgba(var(--s-bg-rgb), 0.98)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
+          borderTop: '1px solid rgba(var(--s-fg), 0.08)',
           padding: '16px 24px env(safe-area-inset-bottom, 16px)',
         }}>
           <div style={{ maxWidth: '500px', margin: '0 auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
               <div>
-                <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '2px' }}>Total</p>
-                <p style={{ fontSize: '1.5rem', fontWeight: 700, color: 'white' }}>{formatPrice(total)}</p>
+                <p style={{ fontSize: '0.7rem', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '2px' }}>Total</p>
+                <p style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--s-ink)' }}>{formatPrice(total)}</p>
                 {lineSavings > 0 && (
-                  <p style={{ fontSize: '0.72rem', color: '#5BBFBF', margin: '2px 0 0' }}>Client saves {formatPrice(lineSavings)}</p>
+                  <p style={{ fontSize: '0.72rem', color: 'var(--s-accent)', margin: '2px 0 0' }}>Client saves {formatPrice(lineSavings)}</p>
                 )}
               </div>
               <div style={{ textAlign: 'right' }}>
-                <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '2px' }}>Deposit (50%)</p>
-                <p style={{ fontSize: '1.5rem', fontWeight: 700, color: '#5BBFBF' }}>{formatPrice(deposit)}</p>
+                <p style={{ fontSize: '0.7rem', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '2px' }}>Deposit (50%)</p>
+                <p style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--s-accent)' }}>{formatPrice(deposit)}</p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
@@ -856,8 +856,8 @@ function NewEstimateInner() {
                 onClick={() => handleSave(false)}
                 disabled={saving}
                 style={{
-                  flex: 1, padding: '14px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)',
-                  borderRadius: '12px', color: 'rgba(255,255,255,0.7)', fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer',
+                  flex: 1, padding: '14px', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)',
+                  borderRadius: '12px', color: 'rgba(var(--s-fg), 0.7)', fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer',
                 }}
               >
                 Save Draft
@@ -885,83 +885,83 @@ function NewEstimateInner() {
         {itemSheetOpen && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
             <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={resetItemForm} />
-            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, maxHeight: '85vh', overflowY: 'auto', background: '#161616', borderTop: '2px solid #5BBFBF', boxShadow: '0 -8px 32px rgba(0,0,0,0.5)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
-              <div style={{ width: '36px', height: '4px', background: 'rgba(255,255,255,0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
-              <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'white', textAlign: 'center', margin: '0 0 20px' }}>
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, maxHeight: '85vh', overflowY: 'auto', background: 'var(--s-surface)', borderTop: '2px solid var(--s-accent)', boxShadow: '0 -8px 32px rgba(0,0,0,0.5)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+              <div style={{ width: '36px', height: '4px', background: 'rgba(var(--s-fg), 0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
+              <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 20px' }}>
                 {editingIndex !== null ? 'Edit Item' : 'Add Item'}
               </p>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {catalogItems.length > 0 && (
                   <div>
-                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Pick from Price List (optional)</label>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Pick from Price List (optional)</label>
                     <button
                       type="button" onClick={() => setCatalogPickerOpen(true)}
-                      style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: selectedCatalogItem ? 'white' : 'rgba(255,255,255,0.4)', textAlign: 'left', cursor: 'pointer' }}
+                      style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: selectedCatalogItem ? 'var(--s-ink)' : 'rgba(var(--s-fg), 0.4)', textAlign: 'left', cursor: 'pointer' }}
                     >
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {selectedCatalogItem ? `${selectedCatalogItem.label} — $${selectedCatalogItem.price}${selectedCatalogItem.pricing_type === 'per_unit' ? `/${selectedCatalogItem.unit}` : ''}` : 'Type a custom item instead'}
                       </span>
-                      <ChevronDown size={16} color="rgba(255,255,255,0.4)" style={{ flexShrink: 0 }} />
+                      <ChevronDown size={16} style={{ color: 'rgba(var(--s-fg), 0.4)', flexShrink: 0 }} />
                     </button>
                   </div>
                 )}
                 <div>
-                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Item Name</label>
+                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Item Name</label>
                   <input
                     type="text" placeholder="e.g. Balloon Garland" value={itemLabel}
                     onChange={e => setItemLabel(e.target.value)}
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'white', boxSizing: 'border-box' }}
+                    style={{ width: '100%', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'var(--s-ink)', boxSizing: 'border-box' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Description (optional)</label>
+                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Description (optional)</label>
                   <textarea
                     placeholder="Any detail worth noting" value={itemDescription} rows={3}
                     onChange={e => setItemDescription(e.target.value)}
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'white', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }}
+                    style={{ width: '100%', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'var(--s-ink)', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical' }}
                   />
                 </div>
                 {selectedCatalogItem?.pricing_type === 'per_unit' && (
                   <div>
-                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>
+                    <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>
                       Quantity ({selectedCatalogItem.unit}) — ${selectedCatalogItem.price}/{selectedCatalogItem.unit}
                     </label>
                     <input
                       type="number" inputMode="decimal" placeholder="e.g. 12" value={itemQty}
                       onChange={e => updateQty(e.target.value)}
-                      style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'white', boxSizing: 'border-box' }}
+                      style={{ width: '100%', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'var(--s-ink)', boxSizing: 'border-box' }}
                     />
                   </div>
                 )}
                 <div>
-                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Full Price / Value</label>
+                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Full Price / Value</label>
                   <input
                     type="number" inputMode="decimal" placeholder="$" value={itemPrice}
                     onChange={e => setItemPrice(e.target.value)}
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'white', boxSizing: 'border-box' }}
+                    style={{ width: '100%', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'var(--s-ink)', boxSizing: 'border-box' }}
                   />
                 </div>
 
                 {/* Optional per-line discount — leave blank for a full-price line */}
                 <div>
-                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Discount This Line (optional)</label>
+                  <label style={{ display: 'block', fontSize: '10px', fontWeight: 700, color: 'rgba(var(--s-fg), 0.35)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Discount This Line (optional)</label>
                   <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-                    <button type="button" onClick={() => setItemDiscType('percent')} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: itemDiscType === 'percent' ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.12)', background: itemDiscType === 'percent' ? 'rgba(91,191,191,0.1)' : 'transparent', color: itemDiscType === 'percent' ? '#5BBFBF' : 'rgba(255,255,255,0.6)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>% off</button>
-                    <button type="button" onClick={() => setItemDiscType('flat')} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: itemDiscType === 'flat' ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.12)', background: itemDiscType === 'flat' ? 'rgba(91,191,191,0.1)' : 'transparent', color: itemDiscType === 'flat' ? '#5BBFBF' : 'rgba(255,255,255,0.6)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>$ off</button>
+                    <button type="button" onClick={() => setItemDiscType('percent')} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: itemDiscType === 'percent' ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.12)', background: itemDiscType === 'percent' ? 'rgba(91,191,191,0.1)' : 'transparent', color: itemDiscType === 'percent' ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.6)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>% off</button>
+                    <button type="button" onClick={() => setItemDiscType('flat')} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: itemDiscType === 'flat' ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.12)', background: itemDiscType === 'flat' ? 'rgba(91,191,191,0.1)' : 'transparent', color: itemDiscType === 'flat' ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.6)', fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer' }}>$ off</button>
                   </div>
                   <input
                     type="number" inputMode="decimal" placeholder={itemDiscType === 'percent' ? 'e.g. 20' : 'e.g. 100'} value={itemDiscValue}
                     onChange={e => setItemDiscValue(e.target.value)}
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'white', boxSizing: 'border-box', marginBottom: '8px' }}
+                    style={{ width: '100%', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'var(--s-ink)', boxSizing: 'border-box', marginBottom: '8px' }}
                   />
                   <input
                     type="text" placeholder="Reason — loyal client, package deal… (client sees this)" value={itemDiscNote}
                     onChange={e => setItemDiscNote(e.target.value)}
-                    style={{ width: '100%', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'white', boxSizing: 'border-box' }}
+                    style={{ width: '100%', background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.12)', borderRadius: '10px', padding: '12px 14px', fontSize: '16px', color: 'var(--s-ink)', boxSizing: 'border-box' }}
                   />
                   {itemFormDiscValue > 0 && itemFormList > 0 && (
-                    <p style={{ fontSize: '0.8rem', color: '#5BBFBF', margin: '10px 0 0', fontWeight: 600 }}>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--s-accent)', margin: '10px 0 0', fontWeight: 600 }}>
                       Value {formatPrice(itemFormList)} · {itemDiscType === 'percent' ? `${itemFormDiscValue}% off` : `${formatPrice(itemFormDiscValue)} off`} · Client pays {formatPrice(itemFormNet)}
                     </p>
                   )}
@@ -969,7 +969,7 @@ function NewEstimateInner() {
               </div>
 
               <div style={{ display: 'flex', gap: '12px', marginTop: '20px' }}>
-                <button onClick={resetItemForm} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'white', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>
+                <button onClick={resetItemForm} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'var(--s-ink)', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>
                   Cancel
                 </button>
                 <button
@@ -994,18 +994,18 @@ function NewEstimateInner() {
         {catalogPickerOpen && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 70 }}>
             <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setCatalogPickerOpen(false)} />
-            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, maxHeight: '75vh', display: 'flex', flexDirection: 'column', background: '#161616', borderTop: '2px solid #5BBFBF', boxShadow: '0 -8px 32px rgba(0,0,0,0.5)', borderRadius: '24px 24px 0 0' }}>
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, maxHeight: '75vh', display: 'flex', flexDirection: 'column', background: 'var(--s-surface)', borderTop: '2px solid var(--s-accent)', boxShadow: '0 -8px 32px rgba(0,0,0,0.5)', borderRadius: '24px 24px 0 0' }}>
               <div style={{ padding: '20px 20px 0', flexShrink: 0 }}>
-                <div style={{ width: '36px', height: '4px', background: 'rgba(255,255,255,0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
-                <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'white', textAlign: 'center', margin: '0 0 16px' }}>Price List</p>
+                <div style={{ width: '36px', height: '4px', background: 'rgba(var(--s-fg), 0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
+                <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 16px' }}>Price List</p>
               </div>
               <div style={{ overflowY: 'auto', padding: '0 20px calc(env(safe-area-inset-bottom, 0px) + 24px)' }}>
                 <button
                   onClick={() => { selectCatalogItem(''); setCatalogPickerOpen(false) }}
-                  style={{ width: '100%', textAlign: 'left', background: !itemCatalogId ? 'rgba(91,191,191,0.1)' : 'rgba(255,255,255,0.04)', border: !itemCatalogId ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '13px 16px', marginBottom: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+                  style={{ width: '100%', textAlign: 'left', background: !itemCatalogId ? 'rgba(91,191,191,0.1)' : 'rgba(var(--s-fg), 0.04)', border: !itemCatalogId ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '10px', padding: '13px 16px', marginBottom: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
                 >
-                  <span style={{ fontSize: '0.88rem', fontWeight: 600, color: !itemCatalogId ? '#5BBFBF' : 'rgba(255,255,255,0.6)' }}>Type a custom item instead</span>
-                  {!itemCatalogId && <Check size={16} color="#5BBFBF" />}
+                  <span style={{ fontSize: '0.88rem', fontWeight: 600, color: !itemCatalogId ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.6)' }}>Type a custom item instead</span>
+                  {!itemCatalogId && <Check size={16} style={{ color: 'var(--s-accent)' }} />}
                 </button>
                 {catalogItems.map(c => {
                   const selected = itemCatalogId === c.id
@@ -1013,15 +1013,15 @@ function NewEstimateInner() {
                     <button
                       key={c.id}
                       onClick={() => { selectCatalogItem(c.id); setCatalogPickerOpen(false) }}
-                      style={{ width: '100%', textAlign: 'left', background: selected ? 'rgba(91,191,191,0.1)' : 'rgba(255,255,255,0.04)', border: selected ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '13px 16px', marginBottom: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}
+                      style={{ width: '100%', textAlign: 'left', background: selected ? 'rgba(91,191,191,0.1)' : 'rgba(var(--s-fg), 0.04)', border: selected ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '10px', padding: '13px 16px', marginBottom: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}
                     >
                       <div style={{ minWidth: 0 }}>
-                        <p style={{ fontSize: '0.88rem', fontWeight: 600, color: 'white', margin: 0 }}>{c.label}</p>
-                        {c.description && <p style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', margin: '2px 0 0' }}>{c.description}</p>}
+                        <p style={{ fontSize: '0.88rem', fontWeight: 600, color: 'var(--s-ink)', margin: 0 }}>{c.label}</p>
+                        {c.description && <p style={{ fontSize: '0.75rem', color: 'rgba(var(--s-fg), 0.4)', margin: '2px 0 0' }}>{c.description}</p>}
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                        <p style={{ fontSize: '0.85rem', fontWeight: 700, color: '#5BBFBF', margin: 0, whiteSpace: 'nowrap' }}>${c.price}{c.pricing_type === 'per_unit' ? `/${c.unit}` : ''}</p>
-                        {selected && <Check size={16} color="#5BBFBF" />}
+                        <p style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--s-accent)', margin: 0, whiteSpace: 'nowrap' }}>${c.price}{c.pricing_type === 'per_unit' ? `/${c.unit}` : ''}</p>
+                        {selected && <Check size={16} style={{ color: 'var(--s-accent)' }} />}
                       </div>
                     </button>
                   )
