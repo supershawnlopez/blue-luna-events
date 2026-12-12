@@ -15,6 +15,10 @@
 
 ## CORE PRODUCT DECISIONS
 
+**[2026-12-12] — Estimates have sections; planning and sourcing are a real, priced offer.**
+Approved by: Shawn + Steve Jobs + Jony Ive + Angela Ahrendts + Marcus Webb + Priya Nair + Craig Federighi + Phil Schiller + Chris Lattner
+Why: Jobs like Anika Smith's (décor + things Monica buys for the client + her coordination time) were split across two estimates with a $40/hr line. Now one estimate has sections: Your Décor by Blue Luna / Sourced for You / Planning & Coordination / Delivery, Setup & Cleanup. Sourced items are entered at Monica's cost plus a sourcing fee (default 15%, changeable to any % or a flat $). Coordination is hourly, default 3 hours at $65/hr (Tucson planners charge $50–75/hr; $40 was low). Estimate-wide discounts never come off sourced items. Sourced items: paid in full when ordered, non-refundable once ordered, Blue Luna not responsible for outside-vendor delays (best effort to replace). Changes keep the same link and become "Version N" with a plain list of what changed; after 2 rounds of changes Studio suggests adding an hour. Defaults are still open for Shawn/Monica to confirm. Phases 2 (Catalog 2.0) and 3 (Grab & Go shop) approved in that order.
+
 **[2026-12-06] — Review asks go out by text from Monica's own phone, through a pretty personal link.**
 Approved by: Shawn + Steve Jobs + Jony Ive + Phil Schiller + Angela Ahrendts + Marcus Webb + Chris Lattner + Priya Nair + Craig Federighi
 Why: Reviews are the #1 lever for Google Maps ranking, and the volume is low, so no automation: Monica taps "Ask for a review", sees exactly what the client gets, and Messages opens with it typed. The link is `bluelunaevents.com/review/<name>` (never a raw Google link) so iMessage shows a branded card and Studio knows who opened it; the page shows Monica's thank-you and one big button to Google's 5-star box (no automatic jump: Shawn saw it flash and chose land-then-tap). Studio only records "asked" after Monica confirms it sent. Corporate clients are greeted by the person, not the company.

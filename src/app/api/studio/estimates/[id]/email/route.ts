@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { serverClient } from '@/lib/supabase'
+import { publishVersion } from '@/lib/estimateVersions'
 import { SITE_CONFIG } from '@/lib/config'
 import { computeBalance } from '@/lib/estimateBalance'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
@@ -22,6 +23,9 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
   const body = await req.json().catch(() => ({}))
   const supabase = serverClient()
+
+  // The client is about to get the link: lock in this version first.
+  await publishVersion(supabase, params.id)
 
   const [{ data: est, error }, { data: payments }] = await Promise.all([
     supabase.from('estimates').select('*').eq('id', params.id).single(),
@@ -60,7 +64,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
   <tr><td style="background:#0D0F0F;border-radius:16px 16px 0 0;padding:36px 32px;text-align:center">
     <p style="margin:0 0 6px;font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#5BBFBF">Blue Luna Events</p>
-    <h1 style="margin:0;font-size:24px;font-weight:700;color:#FFFFFF">Hi ${first}, here's your ${docLabel.toLowerCase()} ✨</h1>
+    <h1 style="margin:0;font-size:24px;font-weight:700;color:#FFFFFF">Hi ${first}, here's your ${(est.version ?? 1) > 1 ? 'updated ' : ''}${docLabel.toLowerCase()} ✨</h1>
   </td></tr>
 
   <tr><td style="background:#FFFFFF;padding:28px 32px 0">
@@ -100,7 +104,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     from: `Monica at Blue Luna Events <monica@bluelunaevents.com>`,
     replyTo: SITE_CONFIG.email,
     to: [recipient],
-    subject: `Your Blue Luna Events ${docLabel} — ${fmt(balance.finalTotal)}`,
+    subject: `Your ${(est.version ?? 1) > 1 ? 'Updated ' : ''}Blue Luna Events ${docLabel} — ${fmt(balance.finalTotal)}`,
     html,
     attachments: [{
       filename: `blue-luna-estimate-${est.client_name.replace(/\s+/g, '-').toLowerCase()}.pdf`,

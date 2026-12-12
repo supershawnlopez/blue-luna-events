@@ -13,6 +13,11 @@
 
 ---
 
+## Session: December 12, 2026 — Estimate Editor 2.0, Phase 1
+**AI:** Claude Code. Review page made button-only (PR #4), Notes box made large (PR #5). Built a third combined Anika Smith estimate (draft) and then Phase 1 of the estimating rebuild: estimate sections (Décor / Sourced for You / Planning & Coordination / Delivery, Setup & Cleanup) with subtotals; sourcing fee line (15% of sourced items or flat $) and hourly coordination line (hours × rate, default 3 × $65) re-priced server-side on every save; "Add planning & sourcing" one tap; −/+ half hours; "Also save to my Price List"; Valid Until date; estimate-level discount never comes off sourced items; versions on the same link (Version N + "what changed", recorded when Monica emails or copies the link), with a nudge after 2 change rounds; client page + PDF grouped by section with sourced-items terms; "+ New" hands off to the full editor after the event type; estimate screen uses two columns on iPad/desktop; cents always show two digits; PDF long descriptions no longer overlap prices. Migration `20261212120000_estimate_editor_v2.sql` applied live. All 25 live estimates recalc to their stored totals; Anika's third estimate converted to sections, still $1,445.
+
+---
+
 ## Session: December 6, 2026 — Review asks by text
 **AI:** Claude Code. Confirmed the site's review link targets the real Google profile; Shawn removed the duplicate. Built pretty personal review links (`/review`, `/review/[slug]`, branded OG card, thank-you page with one button to Google (no auto-jump, per Shawn), open tracking), `client_flags` table + `/api/studio/client-flags`, `TextComposer` (guided one-at-a-time review asks, text bubble + card preview, Open in Messages, "Did it send?"), 3 text templates (`email_templates.channel='text'`), greet-the-person for corporate clients (`Client.contactName`). Migration applied live. Verified build + 4 device sizes.
 

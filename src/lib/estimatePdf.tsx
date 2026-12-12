@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToBuffer, Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import { SITE_CONFIG, labelForAddOn, labelForEventType } from '@/lib/config'
-import { computeBalance, lineItemSavings, type EstimateForBalance, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
+import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, type EstimateForBalance, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 
 const styles = StyleSheet.create({
@@ -22,6 +22,9 @@ const styles = StyleSheet.create({
   owedRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, marginTop: 8, backgroundColor: '#F9FAFB', paddingHorizontal: 12, borderRadius: 4 },
   owedLabel: { fontSize: 13, fontWeight: 700, color: '#0D0F0F' },
   owedValue: { fontSize: 13, fontWeight: 700 },
+  groupRow: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  groupLabel: { fontSize: 10, fontWeight: 700, color: '#0D0F0F' },
+  terms: { fontSize: 8, color: '#6B7280', marginTop: 2, lineHeight: 1.4 },
   footer: { position: 'absolute', bottom: 40, left: 40, right: 40, fontSize: 8, color: '#9CA3AF', textAlign: 'center', borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 12 },
 })
 
@@ -39,10 +42,14 @@ export type EstimateRow = EstimateForBalance & {
   discount_note?: string | null
   accepted_at?: string | null
   created_at: string
+  valid_until?: string | null
+  version?: number | null
 }
 
 function fmt(n: number) {
-  return `$${n.toLocaleString()}`
+  // Whole dollars stay "$1,445"; cents always show two digits ("$391.50").
+  const cents = Math.round(n * 100) % 100 !== 0
+  return `$${n.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 })}`
 }
 
 function parseAddOns(raw?: string | null): string[] {
@@ -62,13 +69,34 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
     ...(est.event_type ? [['Event', labelForEventType(est.event_type)] as [string, string]] : []),
     ...(est.event_date ? [['Date', est.event_date] as [string, string]] : []),
     ...(est.venue ? [['Venue', est.venue] as [string, string]] : []),
+    ...(est.valid_until ? [['Prices held until', est.valid_until] as [string, string]] : []),
   ]
+  const groups = groupBySection(customItems)
+
+  function lineRow(it: CustomItem, key: string) {
+    const saved = lineItemSavings(it)
+    const detail = it.kind === 'hourly'
+      ? `${Number(it.hours)} hours × $${Number(it.rate)}/hr`
+      : it.kind === 'sourcing_fee' && it.feeType !== 'flat' ? `${Number(it.feeValue)}% of sourced items` : null
+    return React.createElement(View, { key, style: styles.row },
+      React.createElement(View, { style: { flex: 1, paddingRight: 14 } },
+        React.createElement(Text, { style: styles.rowLabel }, it.label),
+        ...(detail ? [React.createElement(Text, { key: 'dt', style: styles.rowSub }, detail)] : []),
+        ...(it.description ? [React.createElement(Text, { key: 'sub', style: styles.rowSub }, it.description)] : []),
+        ...(saved > 0 ? [React.createElement(Text, { key: 'sv', style: styles.rowSave }, `You save ${fmt(saved)}${it.discountNote ? ` — ${it.discountNote}` : ''}`)] : [])
+      ),
+      React.createElement(View, { style: { alignItems: 'flex-end', flexShrink: 0 } },
+        ...(saved > 0 ? [React.createElement(Text, { key: 'was', style: styles.rowWas }, fmt(Number(it.listPrice ?? it.price)))] : []),
+        React.createElement(Text, { style: styles.rowValue }, fmt(it.price))
+      )
+    )
+  }
 
   return React.createElement(Document, {},
     React.createElement(Page, { size: 'A4', style: styles.page },
       React.createElement(Text, { style: styles.brand }, 'Blue Luna Events'),
       React.createElement(Text, { style: styles.title }, `Event ${docLabel}`),
-      React.createElement(Text, { style: styles.subtitle }, `Issued ${new Date(est.created_at).toLocaleDateString()}`),
+      React.createElement(Text, { style: styles.subtitle }, `Issued ${new Date(est.created_at).toLocaleDateString()}${(est.version ?? 1) > 1 ? ` · Version ${est.version}` : ''}`),
 
       React.createElement(Text, { style: styles.sectionLabel }, 'Event Details'),
       ...detailRows.map(([label, value], i) =>
@@ -91,20 +119,15 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
           React.createElement(Text, { style: styles.rowValue }, 'Add-on')
         )
       ),
-      ...customItems.map((it, i) => {
-        const saved = lineItemSavings(it)
-        return React.createElement(View, { key: `c${i}`, style: styles.row },
-          React.createElement(View, {},
-            React.createElement(Text, { style: styles.rowLabel }, it.label),
-            ...(it.description ? [React.createElement(Text, { key: 'sub', style: styles.rowSub }, it.description)] : []),
-            ...(saved > 0 ? [React.createElement(Text, { key: 'sv', style: styles.rowSave }, `You save ${fmt(saved)}${it.discountNote ? ` — ${it.discountNote}` : ''}`)] : [])
-          ),
-          React.createElement(View, { style: { alignItems: 'flex-end' } },
-            ...(saved > 0 ? [React.createElement(Text, { key: 'was', style: styles.rowWas }, fmt(Number(it.listPrice ?? it.price)))] : []),
-            React.createElement(Text, { style: styles.rowValue }, fmt(it.price))
+      ...groups.flatMap((g, gi) => [
+        ...(groups.length > 1 ? [
+          React.createElement(View, { key: `g${gi}`, style: styles.groupRow },
+            React.createElement(Text, { style: styles.groupLabel }, g.label),
+            React.createElement(Text, { style: styles.groupLabel }, fmt(g.subtotal))
           )
-        )
-      }),
+        ] : []),
+        ...g.lines.map((it, i) => lineRow(it, `c${gi}-${i}`)),
+      ]),
 
       React.createElement(Text, { style: styles.sectionLabel }, 'Pricing'),
       React.createElement(View, { style: styles.row },
@@ -147,6 +170,13 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
         React.createElement(Text, { style: { ...styles.owedValue, color: balance.isPaidInFull ? '#22c55e' : '#0D0F0F' } },
           balance.isPaidInFull ? '✓' : fmt(balance.amountOwed))
       ),
+
+      ...(hasSourcedItems(customItems) ? [
+        React.createElement(Text, { key: 'tlabel', style: styles.sectionLabel }, 'Sourced Items'),
+        React.createElement(Text, { key: 't1', style: styles.terms }, '• Sourced items are paid in full when Monica orders them.'),
+        React.createElement(Text, { key: 't2', style: styles.terms }, '• Once ordered, they can’t be refunded or returned.'),
+        React.createElement(Text, { key: 't3', style: styles.terms }, '• Blue Luna isn’t responsible for delays or problems caused by outside stores or shipping, but Monica will always do her best to find a replacement.'),
+      ] : []),
 
       React.createElement(Text, { style: styles.footer },
         `${SITE_CONFIG.name} · ${SITE_CONFIG.phone} · ${SITE_CONFIG.email} · ${SITE_CONFIG.website}`

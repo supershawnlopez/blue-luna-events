@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { serverClient } from '@/lib/supabase'
+import { recalcItems, customItemsNetTotal, discountBase, type CustomItem } from '@/lib/estimateBalance'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const supabase = serverClient()
@@ -22,12 +23,21 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     'client_name', 'client_email', 'client_phone',
     'event_type', 'event_date', 'venue',
     'package_id', 'package_name', 'add_ons', 'custom_items', 'quoted_total',
-    'deposit_type', 'deposit_value', 'deleted_at',
+    'deposit_type', 'deposit_value', 'deleted_at', 'valid_until',
   ]
   const update: Record<string, unknown> = {}
   for (const key of allowed) {
     if (key in body) update[key] = body[key]
   }
+
+  // Lines Studio prices (sourcing fee, hourly coordination) are always
+  // re-priced here, and the total always follows the lines: one source of truth.
+  if ('custom_items' in update) {
+    const items = recalcItems(Array.isArray(update.custom_items) ? update.custom_items as CustomItem[] : [])
+    update.custom_items = items
+    update.quoted_total = customItemsNetTotal(items)
+  }
+  if ('valid_until' in update && !update.valid_until) update.valid_until = null
 
   if ('deposit_type' in update || 'deposit_value' in update) {
     const type = update.deposit_type
@@ -72,10 +82,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         return NextResponse.json({ error: 'Discount percent cannot remove the full invoice total' }, { status: 400 })
       }
 
-      const subtotal =
-        'quoted_total' in update
-          ? Number(update.quoted_total)
-          : Number((await supabase.from('estimates').select('quoted_total').eq('id', params.id).single()).data?.quoted_total)
+      // Same base the discount is actually taken from (excludes sourced-at-cost lines).
+      const current = 'quoted_total' in update
+        ? { quoted_total: Number(update.quoted_total), custom_items: update.custom_items as CustomItem[] }
+        : (await supabase.from('estimates').select('quoted_total, custom_items').eq('id', params.id).single()).data
+      const subtotal = current ? discountBase(current) : NaN
       if (type === 'flat' && Number.isFinite(subtotal) && subtotal > 0 && numericValue >= subtotal) {
         return NextResponse.json({ error: 'Discount amount cannot remove the full invoice total' }, { status: 400 })
       }

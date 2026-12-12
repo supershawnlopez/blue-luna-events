@@ -412,6 +412,36 @@ function NewEstimateInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, loadingDraft])
 
+  // One editor (2026-12-12): once the client + event type are in, the estimate
+  // is saved and Monica builds the lines in the full editor (sections,
+  // planning & sourcing, versions), the same screen she edits it on later.
+  const [handingOff, setHandingOff] = useState(false)
+  async function pickEventAndBuild(eventTypeId: EventTypeId) {
+    dispatch({ type: 'SET_EVENT', eventTypeId })
+    if (!state.client.name.trim() || !state.client.email.trim()) {
+      dispatch({ type: 'SET_STEP', step: 'items' })
+      return
+    }
+    setHandingOff(true)
+    if (autosaveTimer.current) clearTimeout(autosaveTimer.current)
+    const id = await persistDraft({ ...state, eventTypeId }, draftIdRef.current, searchParams.get('lead_id'))
+    if (!id) {
+      setHandingOff(false)
+      dispatch({ type: 'SET_STEP', step: 'items' })
+      return
+    }
+    if (proposalSelectionId) {
+      fetch(`/api/studio/proposals/${proposalSelectionId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'estimate_created', estimate_id: id }),
+      }).catch(() => {})
+    }
+    window.localStorage.removeItem(DRAFT_KEY)
+    window.localStorage.removeItem(DRAFT_ID_KEY)
+    router.push(`/studio/estimates/${id}?build=1`)
+  }
+
   async function discardDraft() {
     window.localStorage.removeItem(DRAFT_KEY)
     window.localStorage.removeItem(DRAFT_ID_KEY)
@@ -728,10 +758,8 @@ function NewEstimateInner() {
           {CONFIGURATOR_EVENT_TYPES.map(et => (
             <button
               key={et.id}
-              onClick={() => {
-                dispatch({ type: 'SET_EVENT', eventTypeId: et.id })
-                dispatch({ type: 'SET_STEP', step: 'items' })
-              }}
+              onClick={() => pickEventAndBuild(et.id)}
+              disabled={handingOff}
               style={{
                 background: state.eventTypeId === et.id ? 'rgba(91,191,191,0.15)' : 'rgba(255,255,255,0.04)',
                 border: state.eventTypeId === et.id ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.08)',

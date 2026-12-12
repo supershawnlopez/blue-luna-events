@@ -5,7 +5,8 @@ import Image from 'next/image'
 import { loadStripe } from '@stripe/stripe-js'
 import { Check, Copy, CreditCard, Download, MessageCircle, Phone, PartyPopper } from 'lucide-react'
 import { SITE_CONFIG, labelForAddOn, labelForEventType } from '@/lib/config'
-import { computeBalance, lineItemSavings, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
+import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
+import type { VersionEntry } from '@/lib/estimateVersions'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 import { LOST_REASONS } from '@/lib/lifecycle'
 
@@ -26,11 +27,28 @@ type Estimate = {
   deposit_value?: number | null
   accepted_at?: string | null
   declined?: boolean
+  version?: number
+  version_history?: VersionEntry[]
+  valid_until?: string | null
   payments: EstimatePayment[]
 }
 
 function fmt(n: number) {
-  return `$${n.toLocaleString()}`
+  // Whole dollars stay "$1,445"; cents always show two digits ("$391.50").
+  const cents = Math.round(n * 100) % 100 !== 0
+  return `$${n.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 })}`
+}
+
+function shortDate(iso: string) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + 'T12:00:00') : new Date(iso)
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+}
+
+// "3 hours × $65/hr", "15% of sourced items" under Studio-priced lines.
+function lineDetail(it: CustomItem): string | null {
+  if (it.kind === 'hourly') return `${Number(it.hours)} hours × $${Number(it.rate)}/hr`
+  if (it.kind === 'sourcing_fee' && it.feeType !== 'flat') return `${Number(it.feeValue)}% of sourced items`
+  return null
 }
 
 function firstName(name: string) {
@@ -273,6 +291,25 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
           </div>
         )}
 
+        {(est.version ?? 1) > 1 && (() => {
+          const latest = (est.version_history ?? [])[(est.version_history ?? []).length - 1]
+          return (
+            <div style={{ background: 'white', border: '1px solid #E5E7EB', borderRadius: '12px', padding: '14px 18px', marginBottom: '20px' }}>
+              <p style={{ fontSize: '0.85rem', color: '#0D0F0F', fontWeight: 700, margin: 0 }}>
+                Updated{latest ? ` ${shortDate(latest.at)}` : ''} · Version {est.version}
+              </p>
+              {latest && latest.changes.length > 0 && (
+                <div style={{ marginTop: '8px' }}>
+                  <p style={{ fontSize: '12px', fontWeight: 600, color: '#6B7280', margin: '0 0 4px' }}>What changed</p>
+                  {latest.changes.map((c, i) => (
+                    <p key={i} style={{ fontSize: '12.5px', color: '#374151', margin: '2px 0 0', lineHeight: 1.45 }}>• {c}</p>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })()}
+
         {/* Event details card */}
         <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E5E7EB', overflow: 'hidden', marginBottom: '16px' }}>
           <div style={{ padding: '16px 20px', borderBottom: '1px solid #F3F4F6' }}>
@@ -284,6 +321,7 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
               est.event_type ? { label: 'Event', value: labelForEventType(est.event_type) } : null,
               est.event_date ? { label: 'Date', value: est.event_date } : null,
               est.venue ? { label: 'Venue', value: est.venue } : null,
+              est.valid_until && !accepted ? { label: 'Prices held', value: `Until ${shortDate(est.valid_until)}` } : null,
             ].filter((row): row is { label: string; value: string } => row !== null)).map((row, i) => (
               <div key={i} style={{ display: 'flex', padding: '10px 20px', borderBottom: '1px solid #F9FAFB' }}>
                 <p style={{ width: '90px', fontSize: '12px', fontWeight: 600, color: '#9CA3AF', flexShrink: 0, margin: 0 }}>{row.label}</p>
@@ -313,30 +351,44 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
                 <p style={{ fontSize: '13px', color: '#9CA3AF', margin: 0 }}>Add-on</p>
               </div>
             ))}
-            {customItems.map((it, i) => {
-              const saved = lineItemSavings(it)
-              return (
-                <div key={`c${i}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '12px 20px', borderBottom: i < customItems.length - 1 ? '1px solid #F3F4F6' : 'none' }}>
-                  <div style={{ minWidth: 0, marginRight: '12px' }}>
-                    <p style={{ fontSize: '13px', color: '#374151', margin: 0 }}>{it.label}</p>
-                    {it.description && (
-                      <p style={{ fontSize: '12px', color: '#9CA3AF', margin: '2px 0 0' }}>{it.description}</p>
-                    )}
-                    {saved > 0 && (
-                      <p style={{ fontSize: '12px', color: '#3A8F8F', margin: '3px 0 0', fontWeight: 600 }}>
-                        You save {fmt(saved)}{it.discountNote ? ` — ${it.discountNote}` : ''}
-                      </p>
-                    )}
+            {groupBySection(customItems).map((group, gi, groups) => (
+              <div key={group.id} style={{ borderTop: gi > 0 ? '1px solid #E5E7EB' : 'none' }}>
+                {groups.length > 1 && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 20px 6px', background: '#FAFAFA' }}>
+                    <p style={{ fontSize: '13px', fontWeight: 700, color: '#0D0F0F', margin: 0 }}>{group.label}</p>
+                    <p style={{ fontSize: '13px', fontWeight: 700, color: '#0D0F0F', margin: 0 }}>{fmt(group.subtotal)}</p>
                   </div>
-                  <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                    {saved > 0 && (
-                      <span style={{ fontSize: '12px', color: '#9CA3AF', textDecoration: 'line-through', display: 'block' }}>{fmt(Number(it.listPrice ?? it.price))}</span>
-                    )}
-                    <span style={{ fontSize: '13px', color: saved > 0 ? '#0D0F0F' : '#9CA3AF', fontWeight: saved > 0 ? 700 : 400 }}>{fmt(it.price)}</span>
-                  </div>
-                </div>
-              )
-            })}
+                )}
+                {group.lines.map((it, i) => {
+                  const saved = lineItemSavings(it)
+                  const detail = lineDetail(it)
+                  return (
+                    <div key={`c${i}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '12px 20px', borderBottom: i < group.lines.length - 1 ? '1px solid #F3F4F6' : 'none' }}>
+                      <div style={{ minWidth: 0, marginRight: '12px' }}>
+                        <p style={{ fontSize: '13px', color: '#374151', margin: 0 }}>{it.label}</p>
+                        {detail && (
+                          <p style={{ fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>{detail}</p>
+                        )}
+                        {it.description && (
+                          <p style={{ fontSize: '12px', color: '#9CA3AF', margin: '2px 0 0' }}>{it.description}</p>
+                        )}
+                        {saved > 0 && (
+                          <p style={{ fontSize: '12px', color: '#3A8F8F', margin: '3px 0 0', fontWeight: 600 }}>
+                            You save {fmt(saved)}{it.discountNote ? ` — ${it.discountNote}` : ''}
+                          </p>
+                        )}
+                      </div>
+                      <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                        {saved > 0 && (
+                          <span style={{ fontSize: '12px', color: '#9CA3AF', textDecoration: 'line-through', display: 'block' }}>{fmt(Number(it.listPrice ?? it.price))}</span>
+                        )}
+                        <span style={{ fontSize: '13px', color: saved > 0 ? '#0D0F0F' : '#9CA3AF', fontWeight: saved > 0 ? 700 : 400 }}>{fmt(it.price)}</span>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            ))}
             {!est.package_name && addOns.length === 0 && customItems.length === 0 && (
               <div style={{ padding: '14px 20px' }}>
                 <p style={{ fontSize: '13px', color: '#9CA3AF', margin: 0 }}>Custom {docLabel.toLowerCase()} — see pricing below.</p>
@@ -389,6 +441,18 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
         {/* Accept / Payment CTA */}
         {!balance.isPaidInFull && (
           <div style={{ background: 'white', borderRadius: '14px', border: '1px solid #E5E7EB', padding: '16px', marginBottom: '14px' }}>
+            {hasSourcedItems(customItems) && (
+              <div style={{ marginBottom: '14px', paddingBottom: '14px', borderBottom: '1px solid #F3F4F6' }}>
+                <p style={{ fontSize: '12.5px', fontWeight: 700, color: '#0D0F0F', margin: '0 0 6px' }}>About the items we source for you</p>
+                {[
+                  'Sourced items are paid in full when Monica orders them.',
+                  'Once ordered, they can’t be refunded or returned.',
+                  'Blue Luna isn’t responsible for delays or problems caused by outside stores or shipping, but Monica will always do her best to find a replacement.',
+                ].map((t, i) => (
+                  <p key={i} style={{ fontSize: '12px', color: '#6B7280', margin: '3px 0 0', lineHeight: 1.5 }}>• {t}</p>
+                ))}
+              </div>
+            )}
             <label style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', fontSize: '12px', color: '#6B7280', lineHeight: 1.55 }}>
               <input
                 type="checkbox"
@@ -400,7 +464,7 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
                 style={{ marginTop: '3px' }}
               />
               <span>
-                I have reviewed and agree to the Blue Luna Events balloon decor terms, including outdoor conditions, venue access, guest interaction, and rental-equipment responsibility.{' '}
+                I have reviewed and agree to the Blue Luna Events balloon decor terms, including outdoor conditions, venue access, guest interaction, and rental-equipment responsibility{hasSourcedItems(customItems) ? ', and the sourced-items terms above' : ''}.{' '}
                 <a href="/terms/balloon-decor" target="_blank" rel="noreferrer" style={{ color: '#3A8F8F', fontWeight: 700 }}>
                   View terms
                 </a>

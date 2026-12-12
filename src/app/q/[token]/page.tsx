@@ -46,6 +46,11 @@ async function getEstimate(token: string) {
     deposit_type: data.deposit_type,
     deposit_value: data.deposit_value,
     accepted_at: data.accepted_at,
+    // Same link, updated in place: which version this is, what changed, and
+    // how long the prices are held. (sent_snapshot stays server-side.)
+    version: data.version ?? 1,
+    version_history: data.version_history ?? [],
+    valid_until: data.valid_until ?? null,
     // Lets the page show "Thanks for letting us know" after a decline.
     declined: data.status === 'declined',
     payments: payments ?? [],
