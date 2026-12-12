@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   Home, Inbox, Users, FileText, CalendarDays, Images, FolderOpen, Tag, Mail,
-  Presentation, TrendingUp, Moon, PanelLeft, SunMedium, Contrast,
+  Presentation, TrendingUp, Moon, PanelLeft, SunMedium, Contrast, ShoppingBag,
 } from 'lucide-react'
 
 // Studio's frame: a sidebar on iPad and computers (collapsible, drag to
@@ -17,6 +17,7 @@ const MAIN = [
   { label: 'Leads', href: '/studio/leads', icon: Inbox },
   { label: 'Clients', href: '/studio/contacts', icon: Users },
   { label: 'Estimates', href: '/studio/estimates', icon: FileText },
+  { label: 'Grab & Go', href: '/studio/grab-and-go', icon: ShoppingBag },
   { label: 'Schedule', href: '/studio/schedule', icon: CalendarDays },
   { label: 'My Work', href: '/studio/media', icon: Images },
   { label: 'Galleries', href: '/studio/galleries', icon: FolderOpen },

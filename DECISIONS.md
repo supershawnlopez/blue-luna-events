@@ -467,3 +467,7 @@ Also fixed same session, real feedback from Shawn testing: the Selection editor 
   - Arches sold by feet of balloons (Small 8 / Medium 12 / Large 16 / Extra large 20 ft) + $35 frame the client keeps; over 8 ft tall = delivery only. Open: did Shawn's "12 ft max" mean tall or feet of balloons?
   - Delivery: $40 up to 10 miles, $60 up to 20, farther Monica quotes. Order at least 5 days ahead. Rentals $100 refundable deposit.
   - Market seen: grab-and-go $20-28/ft (Phoenix mostly $25-26); extra color ~$20; Tucson studio local delivery $50.
+- Round 4 (Shawn, 2026-12-12): no bouquets for now ("we don't offer those yet"). "Add this to the site on its own place. Let's get this going." Built as `/grab-and-go` (draft PR #8, not live):
+  - Prices live in ONE file, `src/lib/grabAndGo.ts`. The page and the server both use it; the server re-prices every request and never trusts the browser's numbers.
+  - Requests are saved in `grab_go_requests` (owner-only, no public read). Monica gets an email + phone push; the client sees a thank-you screen + gets an email. No automatic text to the client: that needs Twilio + carrier registration (paused).
+  - Studio → Grab & Go: pick the time inside the client's window, "Make the estimate" (her normal estimate with the 50% deposit link), then Open in Messages with the text typed, then "Did it send?". The pickup address is saved in Studio (`studio_settings`) and only goes into her texts.
