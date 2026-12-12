@@ -11,6 +11,7 @@ type NavLink = { label: string; href: string; color?: string }
 const LINKS: NavLink[] = [
   { label: 'Packages', href: '/#packages' },
   { label: 'Gallery', href: '/gallery' },
+  { label: 'Grab & Go', href: '/grab-and-go' },
 ]
 
 const EVENT_LINKS: NavLink[] = [

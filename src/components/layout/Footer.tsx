@@ -37,6 +37,7 @@ export default function Footer() {
           <div>
             <p style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.65rem', fontWeight: 600, color: '#9CA3AF', letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '18px' }}>Services</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <Link href="/grab-and-go" style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.88rem', fontWeight: 300, color: '#6B7280', textDecoration: 'none', transition: 'color 0.2s' }} className="footer-link">Grab &amp; Go</Link>
               {['Balloon Décor','Backdrops & Frames','Photo Booth Rental','Audio & MC','All Packages'].map(s => (
                 <Link key={s} href="/#packages" style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.88rem', fontWeight: 300, color: '#6B7280', textDecoration: 'none', transition: 'color 0.2s' }} className="footer-link">{s}</Link>
               ))}

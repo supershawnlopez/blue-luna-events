@@ -5,6 +5,13 @@
 ---
 
 
+## 2026-12-12 — Grab & Go shop built (Claude Code, draft PR #8, NOT live)
+- New public page `/grab-and-go` (in the menu + footer + sitemap): garlands, arches, columns (size, Organic/Classic, 1-4 colors, drawn to scale next to a person), DIY kit + centerpieces, rentals. Pickup or delivery by ZIP, a day 5+ days out, a time of day, contact info, review, send.
+- `POST /api/grab-and-go/request` re-prices on the server, saves to `grab_go_requests`, emails Monica + the client, pushes Monica's phone.
+- Studio → Grab & Go (sidebar + Home): list / detail, set the time, Make the estimate, text preview → Open in Messages → Did it send?, pickup address saved privately, close / reopen.
+- Database (applied live by Claude): `20261212200000_grab_go_requests.sql` (`grab_go_requests`, `studio_settings`, RLS on, no public access).
+- Checked: tsc + build clean; Playwright phone / iPad / Mac: full order clicked through (send mocked), Studio flow clicked through (saves mocked), no errors, no overflow.
+
 ## 2026-12-12 — Step 6a: Leads, Clients, Schedule on iPad/computers (Claude Code, draft PR #7)
 - Leads + Clients: list left, person right on wide screens (900px+ of content); sheets on phone. Small questions become centered cards.
 - Schedule: bigger calendar with names in the days, month events + blocks on the right.

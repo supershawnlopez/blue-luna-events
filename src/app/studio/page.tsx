@@ -3,7 +3,7 @@
 import { useState, useEffect, type MouseEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Camera, FolderOpen, FileText, LogOut, Phone, CalendarClock, CircleDollarSign, CheckCircle2, TrendingUp, TrendingDown, X, ChevronRight, ClipboardList } from 'lucide-react'
+import { Camera, FolderOpen, FileText, LogOut, Phone, CalendarClock, CircleDollarSign, CheckCircle2, TrendingUp, TrendingDown, X, ChevronRight, ClipboardList, ShoppingBag } from 'lucide-react'
 import StudioNav from '@/components/studio/StudioNav'
 import NotificationSetup from '@/components/studio/NotificationSetup'
 import { AppearanceSwitch } from '@/components/studio/StudioFrame'
@@ -286,6 +286,7 @@ export default function StudioHome() {
             { href: '/studio/media',         Icon: Camera,     label: 'Upload Photos',      sub: 'Add new work to your library' },
             { href: '/studio/galleries',      Icon: FolderOpen, label: 'New Client Gallery', sub: 'Share an event with your client' },
             { href: '/studio/estimates/new',  Icon: FileText,   label: 'New Estimate',       sub: 'Build an estimate for an event' },
+            { href: '/studio/grab-and-go',    Icon: ShoppingBag, label: 'Grab & Go Requests', sub: 'Set the time and text the client' },
             { href: '/studio/proposals',      Icon: ClipboardList, label: 'Proposals',       sub: 'Share luxury proposal links' },
           ].map(({ href, Icon, label, sub }, i) => (
             <Link key={href} href={href} style={{ display: 'flex', alignItems: 'center', gap: '14px', textDecoration: 'none' }}>
