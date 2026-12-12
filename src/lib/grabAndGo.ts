@@ -9,6 +9,16 @@ export type BuildId = 'garland' | 'arch' | 'column'
 export const STYLE_RATE: Record<Style, number> = { organic: 25, classic: 20 } // $ per foot
 export const ARCH_FRAME = 35        // simple frame the client keeps
 export const RENTAL_DEPOSIT = 100   // refundable damage deposit, once per order with rentals
+
+// Rental terms the client agrees to before a rental goes in the cart.
+// The server refuses an order with rentals unless rentalTermsAgreed is true.
+export const RENTAL_TERMS = [
+  'Pick it up the day before your event and bring it back the day after.',
+  `The $${RENTAL_DEPOSIT} deposit comes back when everything returns clean and undamaged. Damage, missing pieces or a late return can keep part or all of it.`,
+  'No tape, glue, pins or staples on the frame or the shimmer panels.',
+  'Indoors, or outdoors only when there is no wind. Wind can tip a frame over.',
+  'You set it up and take it down, and it is in your care until it comes back.',
+]
 export const MIN_DAYS_AHEAD = 5
 export const MAX_COLORS = 4
 
@@ -29,9 +39,8 @@ export type Fixed = { id: string; cat: 'extras' | 'rent'; name: string; blurb: s
 export const FIXED: Fixed[] = [
   { id: 'kit', cat: 'extras', name: 'DIY Garland Kit', blurb: 'All the balloons, strip and glue dots for a garland you blow up yourself. Comes with a how-to card.', sizes: [['10 ft kit', 60], ['16 ft kit', 85]], colors: true },
   { id: 'cp', cat: 'extras', name: 'Premium Centerpieces', blurb: 'Three table centerpieces, made to match.', sizes: [['Set of 3', 135]], colors: true },
-  { id: 'mq', cat: 'rent', name: 'Marquee Number', blurb: 'Light-up number or letter.', sizes: [['Small', 75], ['Large', 150]] },
   { id: 'bd', cat: 'rent', name: 'Shimmer Backdrop', blurb: 'Shimmer wall on a frame. The photo spot.', sizes: [['With frame', 115]] },
-  { id: 'hoop', cat: 'rent', name: 'Hoop Frame', blurb: 'A round frame for your own draping or florals.', sizes: [['Hoop', 45]] },
+  { id: 'hoop', cat: 'rent', name: 'Hoop Frame', blurb: 'A large round frame for your own draping, florals or balloons. Price is per day.', sizes: [['Daily rental', 110]] },
 ]
 
 // About how tall an arch stands for its feet of balloons.

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import s from './shop.module.css'
 import { scene, thumb, lineArt } from './art'
 import {
-  BUILDS, FIXED, COLORS, MAX_COLORS, MIN_DAYS_AHEAD, RENTAL_DEPOSIT, STYLE_RATE, TIME_WINDOWS,
+  BUILDS, FIXED, COLORS, MAX_COLORS, MIN_DAYS_AHEAD, RENTAL_DEPOSIT, RENTAL_TERMS, STYLE_RATE, TIME_WINDOWS,
   archTall, deliveryFor, priceLine, type BuildId, type CartLine, type Style,
 } from '@/lib/grabAndGo'
 
@@ -37,6 +37,7 @@ export default function GrabAndGoShop() {
   const [email, setEmail] = useState('')
   const [pref, setPref] = useState<'text' | 'call'>('text')
   const [note, setNote] = useState('')
+  const [termsOk, setTermsOk] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
@@ -80,7 +81,7 @@ export default function GrabAndGoShop() {
     try {
       const res = await fetch('/api/grab-and-go/request', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: cart, how, zip, address, date, timeWindow: win, name, phone, email, contactPref: pref, note }),
+        body: JSON.stringify({ items: cart, how, zip, address, date, timeWindow: win, name, phone, email, contactPref: pref, note, rentalTermsAgreed: hasRental && termsOk }),
       })
       const j = await res.json().catch(() => ({}))
       if (!res.ok) { setErr(j.error || 'Something went wrong. Please try again.'); return }
@@ -155,7 +156,7 @@ export default function GrabAndGoShop() {
       <div className={s.wrap}>
         <button type="button" className={s.back} onClick={() => go('shop')}>‹ All items</button>
         <div className={s.item}>
-          <div>
+          <div className={s.stage}>
             <div className={s.art} dangerouslySetInnerHTML={{ __html: scene(cur, cur === 'arch' ? tall : ft, style, colors, pair) }} />
             <p className={s.cap}>Drawn to size next to a 5½ ft person.{cur === 'arch' ? ` About ${tall} ft tall.` : ''}</p>
           </div>
@@ -201,11 +202,13 @@ export default function GrabAndGoShop() {
       <div className={s.wrap}>
         <button type="button" className={s.back} onClick={() => go('shop')}>‹ All items</button>
         <div className={s.item}>
-          <div className={cx(s.art, s.icon)} dangerouslySetInnerHTML={{ __html: lineArt(f.id) }} />
+          <div className={cx(s.stage, s.flat)}>
+            <div className={cx(s.art, s.icon)} dangerouslySetInnerHTML={{ __html: lineArt(f.id) }} />
+          </div>
           <div>
             <h1 className={s.h2}>{f.name}</h1>
             <p className={s.sub}>{f.blurb}</p>
-            {f.cat === 'rent' && <div className={s.note} style={{ marginTop: 0 }}>Rental · pickup only. Pick it up the day before your event and bring it back the day after. {money(RENTAL_DEPOSIT)} refundable damage deposit, returned when it comes back in good shape.</div>}
+            {f.cat === 'rent' && <div className={s.note} style={{ marginTop: 0 }}>Rental · pickup only, at the studio. Plus a {money(RENTAL_DEPOSIT)} refundable damage deposit (once per order).</div>}
             {f.sizes.length > 1 && (
               <>
                 <div className={s.lab}>Size</div>
@@ -221,11 +224,22 @@ export default function GrabAndGoShop() {
               <b>{qty}</b>
               <button type="button" aria-label="More" onClick={() => setQty(q => Math.min(10, q + 1))}>+</button>
             </div>
+            {f.cat === 'rent' && (
+              <div className={s.terms}>
+                <b>Rental terms</b>
+                <ul>{RENTAL_TERMS.map(x => <li key={x}>{x}</li>)}</ul>
+                <label className={s.agree}>
+                  <input type="checkbox" checked={termsOk} onChange={e => setTermsOk(e.target.checked)} />
+                  <span>I agree to the rental terms</span>
+                </label>
+              </div>
+            )}
           </div>
         </div>
       </div>
     )
-    bar = <button type="button" className={s.btn} disabled={draftPrice == null} onClick={add}>{draftPrice == null ? 'Pick your colors' : `Add · ${money(draftPrice)}`}</button>
+    const needTerms = f.cat === 'rent' && !termsOk
+    bar = <button type="button" className={s.btn} disabled={draftPrice == null || needTerms} onClick={add}>{draftPrice == null ? 'Pick your colors' : needTerms ? 'Agree to the rental terms' : `Add · ${money(draftPrice)}`}</button>
   }
 
   if (step === 'review') {

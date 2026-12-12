@@ -21,10 +21,24 @@
 .back { border: 0; background: none; color: #3A8F8F; padding: 0; font: inherit; font-size: 0.95rem; cursor: pointer; margin-bottom: 14px; }
 .item { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
 @media (max-width: 820px) { .item { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
-.art { background: #EEF7F6; border-radius: 22px; position: sticky; top: 90px; }
-@media (max-width: 820px) { .art { position: static; } }
+.stage { position: sticky; top: 90px; }
+.art { background: #EEF7F6; border-radius: 22px; }
 .art :global(svg) { display: block; width: 100%; height: auto; aspect-ratio: 360 / 240; }
 .art.icon :global(svg) { aspect-ratio: auto; max-height: 280px; padding: 24px; }
+/* Phone / iPad portrait: the drawing stays pinned under the menu while the options scroll. */
+@media (max-width: 820px) {
+  .stage { top: 72px; z-index: 5; background: #FDFCFA; margin: 0 -20px; padding: 6px 20px 8px; box-shadow: 0 10px 14px -12px rgba(13,15,15,.18); }
+  .art :global(svg) { height: min(30vh, 230px); width: 100%; aspect-ratio: auto; }
+  .art.icon :global(svg) { height: min(22vh, 170px); max-height: none; padding: 14px; }
+  .cap { margin-top: 4px; }
+  .stage.flat { position: static; box-shadow: none; }
+}
+.terms { margin-top: 18px; border: 1px solid #E6E1D9; background: #fff; border-radius: 16px; padding: 14px 16px; }
+.terms b { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 6px; }
+.terms ul { margin: 0; padding-left: 18px; color: #4B5563; font-size: 0.88rem; line-height: 1.55; }
+.terms li { margin-bottom: 4px; }
+.agree { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; padding-top: 12px; border-top: 1px solid #ECE7DF; font-size: 0.95rem; cursor: pointer; }
+.agree input { width: 22px; height: 22px; flex: 0 0 22px; margin: 1px 0 0; accent-color: #3A8F8F; }
 .cap { font-size: 0.8rem; color: #6B7280; text-align: center; margin: 8px 0 0; }
 .lab { font-size: 0.85rem; font-weight: 600; margin: 20px 0 9px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
