@@ -103,6 +103,28 @@ export default function GrabAndGoShop() {
     </>
   )
 
+  // Price strip above the Add button: this item's price, plus the request so far.
+  function draftSummary() {
+    if (isBuild(cur)) {
+      const b = BUILDS[cur], ft = b.sizes[size]
+      const sizeText = cur === 'arch' ? `${b.sizeNames![size]} · ${ft} ft` : `${ft} ft`
+      const n = colors.length
+      return [cur === 'column' ? (pair ? 'Pair' : 'One') : '', sizeText, style === 'organic' ? 'Organic' : 'Classic', n ? `${n} color${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')
+    }
+    const f = FIXED.find(x => x.id === cur)!
+    const n = colors.length
+    return [f.sizes[size]?.[0], qty > 1 ? `×${qty}` : '', f.colors && n ? `${n} color${n > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')
+  }
+  const priceStrip = (
+    <div className={s.strip}>
+      <div className={s.stripMain}>
+        <span>{draftSummary()}</span>
+        <b>{draftPrice == null ? '—' : money(draftPrice)}</b>
+      </div>
+      {cart.length > 0 && <div className={s.stripSub}>Your request so far: {cart.length} item{cart.length > 1 ? 's' : ''} · {money(subtotal)}</div>}
+    </div>
+  )
+
   let body: React.ReactNode = null
   let bar: React.ReactNode = null
 
@@ -193,7 +215,7 @@ export default function GrabAndGoShop() {
         </div>
       </div>
     )
-    bar = <button type="button" className={s.btn} disabled={draftPrice == null} onClick={add}>{draftPrice == null ? 'Pick your colors' : `Add · ${money(draftPrice)}`}</button>
+    bar = <>{priceStrip}<button type="button" className={s.btn} disabled={draftPrice == null} onClick={add}>{draftPrice == null ? 'Pick your colors' : 'Add to my request'}</button></>
   }
 
   if (step === 'item' && !isBuild(cur)) {
@@ -239,7 +261,7 @@ export default function GrabAndGoShop() {
       </div>
     )
     const needTerms = f.cat === 'rent' && !termsOk
-    bar = <button type="button" className={s.btn} disabled={draftPrice == null || needTerms} onClick={add}>{draftPrice == null ? 'Pick your colors' : needTerms ? 'Agree to the rental terms' : `Add · ${money(draftPrice)}`}</button>
+    bar = <>{priceStrip}<button type="button" className={s.btn} disabled={draftPrice == null || needTerms} onClick={add}>{draftPrice == null ? 'Pick your colors' : needTerms ? 'Agree to the rental terms' : 'Add to my request'}</button></>
   }
 
   if (step === 'review') {

@@ -475,3 +475,4 @@ Also fixed same session, real feedback from Shawn testing: the Selection editor 
   - "Garland" is drawn the way people picture it: up from the floor, over the top and curling down. Organic is full at the base with mixed sizes; Classic is an even twist. Balloons are shaded to look shiny. Still to scale next to a 5½ ft person.
   - On phones the drawing stays pinned at the top while the options scroll; on iPad landscape / computers it sits beside the options.
   - Real photos of each style come later from Shawn and Monica. No AI-made photos presented as her work.
+- Round 6 (Shawn, 2026-12-12): the price sits on its own line above the button, not inside it. Item pages show "10 ft · Organic · 3 colors   $290", and once something is in the request a second line "Your request so far: 1 item · $290". The button just says "Add to my request". On short phones the pinned drawing is smaller so the options keep room.

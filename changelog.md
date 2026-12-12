@@ -4,6 +4,10 @@
 
 ---
 
+## 2026-12-12 — Grab & Go price strip (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+- Item pages: a white price strip above the button with what's chosen + this item's price, and "Your request so far" once anything is added. Button reads "Add to my request".
+- iPhone SE-size screens: smaller pinned drawing.
+
 ## 2026-12-12 — Grab & Go round 5 LIVE (Claude Code, PR #9 merged `b4e0fd7`)
 - Rentals: Marquee Number removed; Hoop Frame $110 per day; rental terms with an "I agree" box (Add stays off until ticked); server refuses rentals without it and saves `rental_terms_agreed_at`; terms in Monica's and the client's emails.
 - Drawings: garland is now a floor-up curve (organic full + tapering, classic even twist); all balloons shaded/shiny.
