@@ -1,0 +1,112 @@
+/* Blue Luna Studio — one palette for every screen (Shawn + Jony, 2026-12-12).
+   Pages use these tokens in their inline styles:
+     var(--s-bg)       page background
+     var(--s-surface)  cards and sheets
+     rgba(var(--s-fg), a)  text, lines and tints (white in dark, black in light)
+     var(--s-ink)      main text
+     var(--s-accent)   teal for text, icons and borders (deeper in light so it stays readable)
+     var(--s-gold)     gold text
+   Teal FILLS stay #5BBFBF with dark text in both modes.
+   Appearance: Auto follows the device; Light / Dark are set on <html data-smode>. */
+
+#studio-root {
+  --s-bg: #0D0F0F;
+  --s-bg-rgb: 13, 15, 15;
+  --s-surface: #161616;
+  --s-fg: 255, 255, 255;
+  --s-ink: #ffffff;
+  --s-accent: #5BBFBF;
+  --s-gold: #C9A96E;
+  --s-side: #121414;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-smode='dark']) #studio-root {
+    --s-bg: #FFFFFF;
+    --s-bg-rgb: 255, 255, 255;
+    --s-surface: #FFFFFF;
+    --s-fg: 0, 0, 0;
+    --s-ink: #1D1D1F;
+    --s-accent: #1F8282;
+    --s-gold: #8F6B2E;
+    --s-side: #F6F6F8;
+    color-scheme: light;
+  }
+}
+
+html[data-smode='light'] #studio-root {
+  --s-bg: #FFFFFF;
+  --s-bg-rgb: 255, 255, 255;
+  --s-surface: #FFFFFF;
+  --s-fg: 0, 0, 0;
+  --s-ink: #1D1D1F;
+  --s-accent: #1F8282;
+  --s-gold: #8F6B2E;
+  --s-side: #F6F6F8;
+  color-scheme: light;
+}
+
+#studio-root {
+  background: var(--s-bg);
+  color: var(--s-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Inter, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* Thin, quiet scrollbars on Windows and Chromebooks */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--s-fg), 0.22) transparent;
+}
+#studio-root *::-webkit-scrollbar { width: 10px; height: 10px; }
+#studio-root *::-webkit-scrollbar-thumb { background: rgba(var(--s-fg), 0.2); border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+#studio-root *::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Frame: sidebar on iPad and computers, tab bar on phones ---------- */
+#studio-root { --so: 0px; }
+.studio-side, .studio-grip { display: none; }
+
+@media (min-width: 701px) {
+  html { --sw: 236px; }
+  html.s-mini { --sw: 72px; }
+  .studio-main.with-side { --so: var(--sw); padding-left: var(--sw); }
+  .studio-grip { display: block; }
+  .studio-tabs { display: none !important; }
+
+  .studio-side {
+    display: flex; flex-direction: column; gap: 2px;
+    position: fixed; top: 0; bottom: 0; left: 0; width: var(--sw); z-index: 45;
+    background: var(--s-side);
+    border-right: 1px solid rgba(var(--s-fg), 0.08);
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 12px 16px;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .studio-side .s-head { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; min-height: 40px; }
+  .studio-side .s-brand { display: flex; align-items: center; gap: 9px; padding: 0 4px; flex: 1; overflow: hidden; white-space: nowrap; color: var(--s-ink); text-decoration: none; }
+  .studio-side .s-mark { width: 30px; height: 30px; border-radius: 50%; background: rgba(91, 191, 191, 0.16); color: var(--s-accent); display: grid; place-items: center; flex-shrink: 0; }
+  .studio-side .s-word { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1; }
+  .studio-side .s-word small { display: block; font: 500 12px -apple-system, 'Segoe UI', sans-serif; color: rgba(var(--s-fg), 0.5); margin-top: 3px; }
+  .studio-side .s-ibtn { width: 36px; height: 36px; border-radius: 9px; border: 0; background: none; display: grid; place-items: center; color: rgba(var(--s-fg), 0.5); flex-shrink: 0; cursor: pointer; }
+  .studio-side .s-ibtn:hover { background: rgba(var(--s-fg), 0.06); color: var(--s-ink); }
+  .studio-side .s-group { font-size: 11.5px; font-weight: 600; color: rgba(var(--s-fg), 0.4); padding: 14px 10px 6px; white-space: nowrap; }
+  .studio-side .s-nav { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 10px; color: rgba(var(--s-fg), 0.62); text-decoration: none; font-size: 14.5px; font-weight: 500; white-space: nowrap; overflow: hidden; }
+  .studio-side .s-nav:hover { background: rgba(var(--s-fg), 0.06); color: var(--s-ink); }
+  .studio-side .s-nav.on { background: rgba(91, 191, 191, 0.14); color: var(--s-accent); font-weight: 600; }
+  .studio-side .s-grow { flex: 1; min-height: 12px; }
+  .studio-side .s-lbl { font-size: 11.5px; color: rgba(var(--s-fg), 0.45); padding: 0 4px 6px; }
+  .studio-grip { position: fixed; top: 0; bottom: 0; left: calc(var(--sw) - 4px); width: 8px; cursor: col-resize; z-index: 46; touch-action: none; }
+  .studio-grip::after { content: ''; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background 0.15s; }
+  .studio-grip:hover::after, .studio-grip.drag::after { background: var(--s-accent); }
+  html.s-dragging, html.s-dragging * { cursor: col-resize !important; user-select: none; }
+
+  html.s-mini .studio-side .s-word, html.s-mini .studio-side .s-nav span, html.s-mini .studio-side .s-group,
+  html.s-mini .studio-side .s-lbl, html.s-mini .studio-side .s-seg .tx { display: none; }
+  html.s-mini .studio-side { padding-left: 10px; padding-right: 10px; }
+  html.s-mini .studio-side .s-head { flex-direction: column; gap: 8px; }
+  html.s-mini .studio-side .s-brand { flex: none; padding: 0; }
+  html.s-mini .studio-side .s-nav { justify-content: center; padding: 10px 0; }
+  html.s-mini .studio-side .s-seg { flex-direction: column; }
+}
+
+/* Appearance switch (sidebar + Studio Home) */
+.s-seg { display: flex; background: rgba(var(--s-fg), 0.07); border-radius: 10px; padding: 3px; gap: 2px; }
+.s-seg button { flex: 1; border: 0; background: none; padding: 7px 8px; border-radius: 8px; font: 600 13px -apple-system, 'Segoe UI', sans-serif; color: rgba(var(--s-fg), 0.55); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; cursor: pointer; min-height: 34px; }
+.s-seg button.on { background: var(--s-surface); color: var(--s-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }

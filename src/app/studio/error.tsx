@@ -22,18 +22,18 @@ export default function StudioError({ error, reset }: { error: Error & { digest?
   }, [error])
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
       <div style={{ maxWidth: '320px', textAlign: 'center' }}>
-        <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 10px' }}>Blue Luna Studio</p>
-        <p style={{ fontSize: '1.2rem', fontWeight: 700, color: 'white', margin: '0 0 8px' }}>Something didn’t load</p>
-        <p style={{ fontSize: '0.86rem', color: 'rgba(255,255,255,0.5)', margin: '0 0 24px', lineHeight: 1.5 }}>Nothing was lost. Reload and you’ll be right back where you were.</p>
+        <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 10px' }}>Blue Luna Studio</p>
+        <p style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--s-ink)', margin: '0 0 8px' }}>Something didn’t load</p>
+        <p style={{ fontSize: '0.86rem', color: 'rgba(var(--s-fg), 0.5)', margin: '0 0 24px', lineHeight: 1.5 }}>Nothing was lost. Reload and you’ll be right back where you were.</p>
         <button
           onClick={() => { try { sessionStorage.removeItem('studio-auto-reloaded') } catch {} ; window.location.reload() }}
           style={{ width: '100%', padding: '15px', borderRadius: '12px', border: 'none', background: '#5BBFBF', color: '#0D0F0F', fontWeight: 700, fontSize: '0.92rem', cursor: 'pointer', marginBottom: '10px' }}
         >
           Reload
         </button>
-        <button onClick={reset} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', fontSize: '0.8rem', cursor: 'pointer' }}>Try again without reloading</button>
+        <button onClick={reset} style={{ background: 'none', border: 'none', color: 'rgba(var(--s-fg), 0.4)', fontSize: '0.8rem', cursor: 'pointer' }}>Try again without reloading</button>
       </div>
     </div>
   )

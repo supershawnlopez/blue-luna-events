@@ -34,11 +34,11 @@ type EstimateTab = 'pending' | 'invoices' | 'trash'
 // Same words and colors as the Schedule's dots (Shawn, 2026-11-17):
 // Sent = grey, Accepted = teal (waiting on deposit), Deposit Paid = booked.
 const STATUS_STYLES: Record<DisplayStatus, { label: string; color: string }> = {
-  in_progress:  { label: 'In Progress',  color: '#C9A96E' },
-  draft:        { label: 'Draft',        color: 'rgba(255,255,255,0.45)' },
-  sent:         { label: 'Sent',         color: 'rgba(255,255,255,0.7)' },
-  owing:        { label: 'Accepted',     color: '#5BBFBF' },
-  partial_paid: { label: 'Deposit Paid', color: '#8DD4D4' },
+  in_progress:  { label: 'In Progress',  color: 'var(--s-gold)' },
+  draft:        { label: 'Draft',        color: 'rgba(var(--s-fg), 0.45)' },
+  sent:         { label: 'Sent',         color: 'rgba(var(--s-fg), 0.7)' },
+  owing:        { label: 'Accepted',     color: 'var(--s-accent)' },
+  partial_paid: { label: 'Deposit Paid', color: 'var(--s-accent)' },
   paid_full:    { label: 'Paid in Full', color: '#4ade80' },
   declined:     { label: 'Declined',     color: 'rgba(239,68,68,0.75)' },
 }
@@ -172,13 +172,13 @@ export default function EstimatesList() {
   const visible = tab === 'pending' ? pending : invoices
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '100px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '100px' }}>
       {/* Header */}
       <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 20px) 20px 16px' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
-            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna</p>
-            <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'white', letterSpacing: '-0.01em', margin: 0 }}>Estimates</h1>
+            <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna</p>
+            <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', letterSpacing: '-0.01em', margin: 0 }}>Estimates</h1>
           </div>
           <Link href="/studio/estimates/new" style={{
             display: 'flex', alignItems: 'center', gap: '6px',
@@ -195,7 +195,7 @@ export default function EstimatesList() {
         {/* iPhone-style segmented control — counts are small badges so the
             labels never wrap onto a second line. */}
         <div style={{ padding: '16px 20px 8px' }}>
-          <div role="tablist" style={{ display: 'flex', background: 'rgba(255,255,255,0.06)', borderRadius: '12px', padding: '3px' }}>
+          <div role="tablist" style={{ display: 'flex', background: 'rgba(var(--s-fg), 0.06)', borderRadius: '12px', padding: '3px' }}>
             {([
               { id: 'pending', label: 'Estimates', count: pending.length },
               { id: 'invoices', label: 'Invoices', count: invoices.length },
@@ -213,34 +213,34 @@ export default function EstimatesList() {
                     flex: t.label ? 1 : '0 0 64px',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
                     padding: '9px 6px', borderRadius: '9px', border: 'none', cursor: 'pointer',
-                    background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
-                    color: active ? 'white' : 'rgba(255,255,255,0.5)',
+                    background: active ? 'rgba(var(--s-fg), 0.12)' : 'transparent',
+                    color: active ? 'var(--s-ink)' : 'rgba(var(--s-fg), 0.5)',
                     fontSize: '0.84rem', fontWeight: 600, whiteSpace: 'nowrap',
                   }}
                 >
                   {t.label ?? <Trash2 size={15} />}
                   <span style={{
                     minWidth: '20px', padding: '1px 6px', borderRadius: '99px', fontSize: '0.7rem', fontWeight: 700,
-                    background: active ? 'rgba(91,191,191,0.22)' : 'rgba(255,255,255,0.08)',
-                    color: active ? '#8DD4D4' : 'rgba(255,255,255,0.45)',
+                    background: active ? 'rgba(91,191,191,0.22)' : 'rgba(var(--s-fg), 0.08)',
+                    color: active ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.45)',
                   }}>{t.count}</span>
                 </button>
               )
             })}
           </div>
           {tab !== 'trash' && visible.length > 0 && (
-            <p style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.25)', margin: '10px 2px 0' }}>Swipe left on a row to delete.</p>
+            <p style={{ fontSize: '0.7rem', color: 'rgba(var(--s-fg), 0.25)', margin: '10px 2px 0' }}>Swipe left on a row to delete.</p>
           )}
         </div>
 
         {tab === 'trash' ? (
           loading ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
-              <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.3)' }}>Loading…</p>
+              <p style={{ fontSize: '0.85rem', color: 'rgba(var(--s-fg), 0.3)' }}>Loading…</p>
             </div>
           ) : trashed.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
-              <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.3)' }}>Nothing in Trash.</p>
+              <p style={{ fontSize: '0.9rem', color: 'rgba(var(--s-fg), 0.3)' }}>Nothing in Trash.</p>
             </div>
           ) : (
             <div>
@@ -249,18 +249,18 @@ export default function EstimatesList() {
                   <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
                     padding: '14px 0',
-                    borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)',
+                    borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)',
                   }}>
                     <div style={{ minWidth: 0 }}>
-                      <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'white', margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{est.client_name || 'Untitled'}</p>
-                      <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>
+                      <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{est.client_name || 'Untitled'}</p>
+                      <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.4)', margin: 0 }}>
                         {fmt(Number(est.quoted_total))} · Deleted {est.deleted_at ? shortDate(est.deleted_at) : ''}
                       </p>
                     </div>
                     <button
                       onClick={() => restoreEstimate(est.id)}
                       disabled={restoringId === est.id}
-                      style={{ background: 'rgba(91,191,191,0.1)', border: '1px solid rgba(91,191,191,0.3)', borderRadius: '99px', padding: '8px 16px', color: '#5BBFBF', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', flexShrink: 0 }}
+                      style={{ background: 'rgba(91,191,191,0.1)', border: '1px solid rgba(91,191,191,0.3)', borderRadius: '99px', padding: '8px 16px', color: 'var(--s-accent)', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', flexShrink: 0 }}
                     >
                       {restoringId === est.id ? 'Restoring…' : 'Restore'}
                     </button>
@@ -271,13 +271,13 @@ export default function EstimatesList() {
           )
         ) : loading ? (
           <div style={{ textAlign: 'center', padding: '60px 0' }}>
-            <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.3)' }}>Loading…</p>
+            <p style={{ fontSize: '0.85rem', color: 'rgba(var(--s-fg), 0.3)' }}>Loading…</p>
           </div>
         ) : estimates.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-            <FileText size={40} color="rgba(255,255,255,0.1)" style={{ marginBottom: '16px' }} />
-            <p style={{ fontSize: '1rem', color: 'rgba(255,255,255,0.3)', marginBottom: '8px' }}>No estimates yet</p>
-            <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.2)', marginBottom: '28px' }}>Create your first estimate to share with a client</p>
+            <FileText size={40} style={{ color: 'rgba(var(--s-fg), 0.1)', marginBottom: '16px' }} />
+            <p style={{ fontSize: '1rem', color: 'rgba(var(--s-fg), 0.3)', marginBottom: '8px' }}>No estimates yet</p>
+            <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.2)', marginBottom: '28px' }}>Create your first estimate to share with a client</p>
             <Link href="/studio/estimates/new" style={{
               display: 'inline-flex', alignItems: 'center', gap: '8px',
               background: '#5BBFBF', color: '#0D0F0F',
@@ -289,7 +289,7 @@ export default function EstimatesList() {
           </div>
         ) : visible.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
-            <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.3)' }}>
+            <p style={{ fontSize: '0.9rem', color: 'rgba(var(--s-fg), 0.3)' }}>
               {tab === 'pending' ? 'Nothing pending — everything sent has been accepted.' : 'No invoices yet — nothing has been accepted.'}
             </p>
           </div>
@@ -322,14 +322,14 @@ export default function EstimatesList() {
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: '12px',
                       padding: '15px 0',
-                      borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)',
+                      borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)',
                     }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <p style={{
-                          fontSize: '0.98rem', fontWeight: 600, color: 'white', margin: '0 0 4px', lineHeight: 1.3,
+                          fontSize: '0.98rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 4px', lineHeight: 1.3,
                           display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                         }}>{est.client_name || 'Untitled'}</p>
-                        <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+                        <p style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
                           <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: s.color, flexShrink: 0 }} />
                           <span style={{ color: s.color, fontWeight: 600, whiteSpace: 'nowrap' }}>{s.label}</span>
                           {meta && <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>· {meta}</span>}
@@ -341,15 +341,15 @@ export default function EstimatesList() {
                       {!inProgress && (
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
                           <p style={{ margin: 0, whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: '6px' }}>
-                            {hasDiscount && <span style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.3)', textDecoration: 'line-through' }}>{fmt(balance.grossSubtotal)}</span>}
-                            <span style={{ fontSize: '1rem', fontWeight: 700, color: 'white' }}>{fmt(balance.finalTotal)}</span>
+                            {hasDiscount && <span style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.3)', textDecoration: 'line-through' }}>{fmt(balance.grossSubtotal)}</span>}
+                            <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--s-ink)' }}>{fmt(balance.finalTotal)}</span>
                           </p>
                           {owedLine && (
-                            <p style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.4)', margin: '3px 0 0', whiteSpace: 'nowrap' }}>{owedLine}</p>
+                            <p style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.4)', margin: '3px 0 0', whiteSpace: 'nowrap' }}>{owedLine}</p>
                           )}
                         </div>
                       )}
-                      <ChevronRight size={16} color="rgba(255,255,255,0.2)" style={{ flexShrink: 0 }} />
+                      <ChevronRight size={16} style={{ color: 'rgba(var(--s-fg), 0.2)', flexShrink: 0 }} />
                     </div>
                   </Link>
                 </SwipeRow>

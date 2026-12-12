@@ -85,24 +85,24 @@ export default function StudioAnalytics() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '60px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '60px' }}>
 
-      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 24px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 24px 16px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-            <Link href="/studio" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(255,255,255,0.6)', textDecoration: 'none' }}>
+            <Link href="/studio" style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(var(--s-fg), 0.6)', textDecoration: 'none' }}>
               <ChevronLeft size={18} />
             </Link>
             <div>
-              <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna Studio</p>
-              <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'white', margin: 0 }}>Traffic Report</h1>
+              <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 2px' }}>Blue Luna Studio</p>
+              <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0 }}>Traffic Report</h1>
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '8px' }}>
             {WINDOWS.map(w => (
               <button key={w.id} onClick={() => setWindow(w.id)}
-                style={{ flex: 1, padding: '9px 0', borderRadius: '999px', border: window_ === w.id ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.1)', background: window_ === w.id ? 'rgba(91,191,191,0.12)' : 'transparent', color: window_ === w.id ? '#5BBFBF' : 'rgba(255,255,255,0.4)', fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer' }}>
+                style={{ flex: 1, padding: '9px 0', borderRadius: '999px', border: window_ === w.id ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.1)', background: window_ === w.id ? 'rgba(91,191,191,0.12)' : 'transparent', color: window_ === w.id ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.4)', fontSize: '0.76rem', fontWeight: 600, cursor: 'pointer' }}>
                 {w.label}
               </button>
             ))}
@@ -113,19 +113,19 @@ export default function StudioAnalytics() {
       <div style={{ maxWidth: '600px', margin: '0 auto', padding: '24px 20px 0' }}>
 
         {loading || !data ? (
-          <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
+          <p style={{ textAlign: 'center', color: 'rgba(var(--s-fg), 0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
         ) : (
           <>
             {/* Plain-English summary */}
             <div style={{ background: 'rgba(91,191,191,0.06)', border: '1px solid rgba(91,191,191,0.2)', borderRadius: '16px', padding: '18px 20px', marginBottom: '28px' }}>
               {data.totalLeads === 0 ? (
-                <p style={{ fontSize: '0.9rem', color: 'white', margin: 0, lineHeight: 1.6 }}>No leads yet {windowLabel.toLowerCase()} — check back once a few come in.</p>
+                <p style={{ fontSize: '0.9rem', color: 'var(--s-ink)', margin: 0, lineHeight: 1.6 }}>No leads yet {windowLabel.toLowerCase()} — check back once a few come in.</p>
               ) : (
-                <p style={{ fontSize: '0.9rem', color: 'white', margin: 0, lineHeight: 1.6 }}>
+                <p style={{ fontSize: '0.9rem', color: 'var(--s-ink)', margin: 0, lineHeight: 1.6 }}>
                   <span style={{ fontWeight: 700 }}>{data.totalLeads} lead{data.totalLeads === 1 ? '' : 's'}</span> {windowLabel.toLowerCase()}.{' '}
                   {topChannel && (
                     <>
-                      <span style={{ fontWeight: 700, color: '#5BBFBF' }}>{channelLabel(topChannel.channel)}</span> is bringing you the most — {topChannel.count} lead{topChannel.count === 1 ? '' : 's'}
+                      <span style={{ fontWeight: 700, color: 'var(--s-accent)' }}>{channelLabel(topChannel.channel)}</span> is bringing you the most — {topChannel.count} lead{topChannel.count === 1 ? '' : 's'}
                       {topChannel.trend === 'up' && topChannel.prevCount !== null ? `, up from ${topChannel.prevCount} last period.` : topChannel.trend === 'down' && topChannel.prevCount !== null ? `, down from ${topChannel.prevCount} last period.` : '.'}
                     </>
                   )}
@@ -134,27 +134,27 @@ export default function StudioAnalytics() {
             </div>
 
             {/* Leads by channel — the real signal for where to spend focus */}
-            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
+            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
               Leads by Channel
             </p>
-            <p style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.3)', lineHeight: 1.5, margin: '0 0 12px' }}>
+            <p style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.3)', lineHeight: 1.5, margin: '0 0 12px' }}>
               Best signal for where to spend attention. Customer answers and tagged links beat browser guesses.
             </p>
             {data.leadsByChannel.length === 0 ? (
-              <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.3)', marginBottom: '28px' }}>Nothing yet.</p>
+              <p style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.3)', marginBottom: '28px' }}>Nothing yet.</p>
             ) : (
-              <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
+              <div style={{ background: 'rgba(var(--s-fg), 0.04)', border: '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
                 {data.leadsByChannel.map((c, i) => (
-                  <div key={c.channel} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)' }}>
-                    <span style={{ fontSize: '0.86rem', color: 'white', fontWeight: 600 }}>{channelLabel(c.channel)}</span>
+                  <div key={c.channel} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '13px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.06)' }}>
+                    <span style={{ fontSize: '0.86rem', color: 'var(--s-ink)', fontWeight: 600 }}>{channelLabel(c.channel)}</span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       {c.trend && c.trend !== 'flat' && (
                         c.trend === 'up'
-                          ? <TrendingUp size={13} color="#5BBFBF" />
-                          : <TrendingDown size={13} color="rgba(255,255,255,0.3)" />
+                          ? <TrendingUp size={13} style={{ color: 'var(--s-accent)' }} />
+                          : <TrendingDown size={13} style={{ color: 'rgba(var(--s-fg), 0.3)' }} />
                       )}
-                      {c.trend === 'flat' && <Minus size={13} color="rgba(255,255,255,0.2)" />}
-                      <span style={{ fontSize: '0.9rem', color: '#5BBFBF', fontWeight: 700, minWidth: '20px', textAlign: 'right' }}>{c.count}</span>
+                      {c.trend === 'flat' && <Minus size={13} style={{ color: 'rgba(var(--s-fg), 0.2)' }} />}
+                      <span style={{ fontSize: '0.9rem', color: 'var(--s-accent)', fontWeight: 700, minWidth: '20px', textAlign: 'right' }}>{c.count}</span>
                     </div>
                   </div>
                 ))}
@@ -164,14 +164,14 @@ export default function StudioAnalytics() {
             {/* Public marketing pages */}
             {data.topPages.length > 0 && (
               <>
-                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
+                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
                   Marketing Pages Viewed
                 </p>
-                <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
+                <div style={{ background: 'rgba(var(--s-fg), 0.04)', border: '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
                   {data.topPages.map((p, i) => (
-                    <div key={p.path} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)' }}>
-                      <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.7)' }}>{pageLabel(p.path)}</span>
-                      <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.4)', fontWeight: 600 }}>{p.count} view{p.count === 1 ? '' : 's'}</span>
+                    <div key={p.path} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.06)' }}>
+                      <span style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.7)' }}>{pageLabel(p.path)}</span>
+                      <span style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.4)', fontWeight: 600 }}>{p.count} view{p.count === 1 ? '' : 's'}</span>
                     </div>
                   ))}
                 </div>
@@ -181,14 +181,14 @@ export default function StudioAnalytics() {
             {/* Pages that led to inquiries */}
             {data.pagesThatLedToInquiries.length > 0 && (
               <>
-                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
+                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
                   Pages That Led to Inquiries
                 </p>
                 <div style={{ background: 'rgba(91,191,191,0.05)', border: '1px solid rgba(91,191,191,0.14)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
                   {data.pagesThatLedToInquiries.map((p, i) => (
-                    <div key={p.path} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)' }}>
-                      <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.78)' }}>{pageLabel(p.path)}</span>
-                      <span style={{ fontSize: '0.82rem', color: '#5BBFBF', fontWeight: 700 }}>{p.count} lead{p.count === 1 ? '' : 's'}</span>
+                    <div key={p.path} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.06)' }}>
+                      <span style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.78)' }}>{pageLabel(p.path)}</span>
+                      <span style={{ fontSize: '0.82rem', color: 'var(--s-accent)', fontWeight: 700 }}>{p.count} lead{p.count === 1 ? '' : 's'}</span>
                     </div>
                   ))}
                 </div>
@@ -198,35 +198,35 @@ export default function StudioAnalytics() {
             {/* Lead paths */}
             {data.topLeadPaths.length > 0 && (
               <>
-                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
+                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
                   Top Lead Paths
                 </p>
-                <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
+                <div style={{ background: 'rgba(var(--s-fg), 0.04)', border: '1px solid rgba(var(--s-fg), 0.08)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
                   {data.topLeadPaths.map((p, i) => (
-                    <div key={p.pages.join('>')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.06)' }}>
-                      <span style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.68)', lineHeight: 1.45 }}>{pathLabel(p.pages)}</span>
-                      <span style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.4)', fontWeight: 700, flexShrink: 0 }}>{p.count}</span>
+                    <div key={p.pages.join('>')} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.06)' }}>
+                      <span style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.68)', lineHeight: 1.45 }}>{pathLabel(p.pages)}</span>
+                      <span style={{ fontSize: '0.82rem', color: 'rgba(var(--s-fg), 0.4)', fontWeight: 700, flexShrink: 0 }}>{p.count}</span>
                     </div>
                   ))}
                 </div>
               </>
             )}
 
-            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
+            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 12px' }}>
               Tagged Links to Use
             </p>
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
+            <div style={{ background: 'rgba(var(--s-fg), 0.03)', border: '1px solid rgba(var(--s-fg), 0.06)', borderRadius: '14px', overflow: 'hidden', marginBottom: '28px' }}>
               {TRACKED_LINKS.map((link, i) => (
-                <div key={link.label} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
+                <div key={link.label} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.05)' }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.7)', fontWeight: 700, margin: '0 0 4px' }}>{link.label}</p>
-                    <p style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.35)', lineHeight: 1.45, margin: 0, overflowWrap: 'anywhere' }}>{link.url}</p>
+                    <p style={{ fontSize: '0.78rem', color: 'rgba(var(--s-fg), 0.7)', fontWeight: 700, margin: '0 0 4px' }}>{link.label}</p>
+                    <p style={{ fontSize: '0.68rem', color: 'rgba(var(--s-fg), 0.35)', lineHeight: 1.45, margin: 0, overflowWrap: 'anywhere' }}>{link.url}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => copyLink(link.label, link.url)}
                     aria-label={`Copy ${link.label}`}
-                    style={{ width: '34px', height: '34px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)', background: copied === link.label ? 'rgba(91,191,191,0.14)' : 'rgba(255,255,255,0.05)', color: copied === link.label ? '#5BBFBF' : 'rgba(255,255,255,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, cursor: 'pointer' }}
+                    style={{ width: '34px', height: '34px', borderRadius: '10px', border: '1px solid rgba(var(--s-fg), 0.08)', background: copied === link.label ? 'rgba(91,191,191,0.14)' : 'rgba(var(--s-fg), 0.05)', color: copied === link.label ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, cursor: 'pointer' }}
                   >
                     {copied === link.label ? <Check size={15} /> : <Copy size={15} />}
                   </button>
@@ -237,17 +237,17 @@ export default function StudioAnalytics() {
             {/* Site visits — secondary, with an honest caveat */}
             {data.visitsByChannel.length > 0 && (
               <>
-                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 8px' }}>
+                <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 8px' }}>
                   Site Visits by Channel
                 </p>
-                <p style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.3)', lineHeight: 1.5, margin: '0 0 12px' }}>
+                <p style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.3)', lineHeight: 1.5, margin: '0 0 12px' }}>
                   Less reliable than the leads above — Instagram and Facebook&apos;s in-app browsers, text messages, DMs, bookmarks, and privacy settings can hide where a visitor actually came from. Use tagged Instagram/Facebook links whenever possible, and treat Leads by Channel as the number that should drive decisions.
                 </p>
-                <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '14px', overflow: 'hidden', marginBottom: '20px' }}>
+                <div style={{ background: 'rgba(var(--s-fg), 0.03)', border: '1px solid rgba(var(--s-fg), 0.06)', borderRadius: '14px', overflow: 'hidden', marginBottom: '20px' }}>
                   {data.visitsByChannel.map((c, i) => (
-                    <div key={c.channel} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.05)' }}>
-                      <span style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)' }}>{channelLabel(c.channel)}</span>
-                      <span style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.35)', fontWeight: 600 }}>{c.count}</span>
+                    <div key={c.channel} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.05)' }}>
+                      <span style={{ fontSize: '0.8rem', color: 'rgba(var(--s-fg), 0.5)' }}>{channelLabel(c.channel)}</span>
+                      <span style={{ fontSize: '0.8rem', color: 'rgba(var(--s-fg), 0.35)', fontWeight: 600 }}>{c.count}</span>
                     </div>
                   ))}
                 </div>

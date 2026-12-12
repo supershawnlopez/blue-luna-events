@@ -67,17 +67,17 @@ export default function NotificationSetup() {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', background: 'rgba(91,191,191,0.06)', border: '1px solid rgba(91,191,191,0.2)', borderRadius: '14px', padding: '16px', marginBottom: '20px' }}>
       <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(91,191,191,0.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <Bell size={16} color="#5BBFBF" />
+        <Bell size={16} style={{ color: 'var(--s-accent)' }} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'white', margin: '0 0 4px' }}>Get notified the moment something happens</p>
-        <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.4)', margin: '0 0 10px', lineHeight: 1.5 }}>New leads, payments, and accepted estimates — right on your phone, no need to keep checking.</p>
+        <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 4px' }}>Get notified the moment something happens</p>
+        <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.4)', margin: '0 0 10px', lineHeight: 1.5 }}>New leads, payments, and accepted estimates — right on your phone, no need to keep checking.</p>
         {error && <p style={{ fontSize: '0.72rem', color: '#f87171', margin: '0 0 10px' }}>{error}</p>}
         <button onClick={enable} disabled={busy} style={{ background: '#5BBFBF', border: 'none', borderRadius: '10px', padding: '9px 16px', color: '#0D0F0F', fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer' }}>
           {busy ? 'Turning on…' : 'Enable Notifications'}
         </button>
       </div>
-      <button onClick={dismiss} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer', padding: '4px', flexShrink: 0 }}>
+      <button onClick={dismiss} style={{ background: 'none', border: 'none', color: 'rgba(var(--s-fg), 0.3)', cursor: 'pointer', padding: '4px', flexShrink: 0 }}>
         <X size={14} />
       </button>
     </div>

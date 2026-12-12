@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import PwaRegister from '@/components/studio/PwaRegister'
 import StayCurrent from '@/components/studio/StayCurrent'
+import StudioFrame, { FRAME_BOOT_SCRIPT } from '@/components/studio/StudioFrame'
+import './studio.css'
 
 // Scoped to this layout on purpose — everything here only applies under
 // /studio, so installing "Blue Luna Studio" to a home screen never touches
@@ -29,16 +31,12 @@ export const viewport: Viewport = {
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div id="studio-root" style={{
-      minHeight: '100vh',
-      background: '#0D0F0F',
-      color: 'white',
-      fontFamily: 'Inter, -apple-system, sans-serif',
-      WebkitFontSmoothing: 'antialiased',
-    }}>
+    <div id="studio-root" style={{ minHeight: '100vh' }}>
+      {/* Sets Light/Dark and the sidebar width before the first paint. */}
+      <script dangerouslySetInnerHTML={{ __html: FRAME_BOOT_SCRIPT }} />
       <PwaRegister />
       <StayCurrent />
-      {children}
+      <StudioFrame>{children}</StudioFrame>
     </div>
   )
 }

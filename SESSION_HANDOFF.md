@@ -2,6 +2,22 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
+## 2026-12-12 (latest): Step 2 built — Studio frame on every device (draft PR, NOT live)
+
+- **iPad / Mac / Dell:** a left sidebar with every Studio screen (Home, Leads, Clients, Estimates, Schedule, My Work, Galleries, then Price List, Email Templates, Proposals, Traffic). The button at its top shrinks it to icons; dragging its right edge makes it wider or narrower. Each computer remembers. **Phone:** unchanged bottom tab bar.
+- **Light / Dark / Auto:** bottom of the sidebar, and on Studio Home above the version line. Default is **Auto**, so if Monica's phone is in light mode, Studio turns light the first time she opens it.
+- Every screen now uses shared theme colors (`src/app/studio/studio.css`); photo badges, heart/trash buttons, the photo viewer and the camera stay white on purpose.
+- Windows: system fonts and thin scrollbars.
+- Pages still sit in a narrow center column on big screens; steps 3–6 (estimate workspace, estimates table, price list, leads/clients/schedule) fix each screen.
+- The PR also includes the parked commit `7c24f2c` (two-column estimate screen). It's harmless and gets replaced in step 3.
+
+**Shawn, test (on the PR preview link):**
+1. Mac or iPad: open Studio → the sidebar shows. Tap the panel button at its top → icons only. Tap again → wide. Drag its edge wider, reload → it stays.
+2. Tap Light, then Dark, then Auto at the bottom of the sidebar. Check Estimates, an estimate, Schedule, My Work in both.
+3. iPhone: the tab bar is still at the bottom; Studio Home → Appearance → try Light.
+
+---
+
 ## 2026-12-12 (later): Desktop audit → plan approved, mockup ready for Monica
 
 Shawn saw the estimate screen on his Mac (line items pushed out of view, phone tab bar stretched wide) and asked for a team audit, not a quick fix. Jony + Steve led; Shawn approved the 6-step order (see TASKS.md top) and asked for Light / Dark / Auto. Monica has only used Google Docs/Sheets, Excel, Word and email, so the tool must teach itself.

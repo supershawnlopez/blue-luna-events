@@ -5,6 +5,13 @@
 ---
 
 
+## [2026-12-12] Studio frame + Light/Dark/Auto (step 2, built)
+- iPad and computers (wider than 700px): a left sidebar replaces the phone tab bar. Collapse button at the top, or drag its edge (72px icons only, 200–340px wide). Each device remembers it. Phones keep the bottom tab bar.
+- Appearance lives at the bottom of the sidebar and on Studio Home: Auto / Light / Dark. Default Auto (follows the device).
+- **Rule:** Studio pages never use raw white, `rgba(255,255,255,…)`, `#0D0F0F` or `#5BBFBF` for text/borders. Use the tokens in `src/app/studio/studio.css`: `var(--s-ink)` (main text), `rgba(var(--s-fg), a)` (soft text, lines, fills), `var(--s-bg)`, `var(--s-surface)`, `var(--s-accent)` (teal text/borders), `var(--s-gold)`. Teal *fills* stay `#5BBFBF` with dark text in both modes.
+- Exception: things that sit on a photo or the camera (photo badges, heart/trash buttons, lightbox, CameraSheet) stay white.
+- Fixed bottom bars use `left: var(--so, 0px)` so they sit beside the sidebar.
+
 ## [2026-12-12] Studio is a real back-office tool on every screen (Jony + Steve, approved by Shawn)
 - Monica thinks in categories and containers. An estimate is a set of labeled containers (Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send), each with its own icon, tint, subtotal and "ready" check.
 - Big screens: Studio sidebar | outline of containers | the open container | summary (total, deposit, version, Preview, Review & Send). iPad: icon rail + container chips. Phone: chips, one container, total bar above the tab bar.

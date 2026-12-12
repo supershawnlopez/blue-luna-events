@@ -12,7 +12,7 @@ type Blocked = { id: string; startDate: string; endDate: string; reason: string 
 // Calendar dot language (Shawn, 2026-11-17), iPhone-Calendar style:
 // solid teal = deposit paid (booked), teal ring = accepted, grey ring = sent,
 // gold = blocked by Monica. Only "booked" and "blocked" lock a date publicly.
-const TEAL = '#5BBFBF'
+const TEAL = 'var(--s-accent)'
 const GOLD = '#F59E0B'
 const STATE_META: Record<BookingState, { label: string; detail: string }> = {
   booked:   { label: 'Booked',   detail: 'Deposit paid' },
@@ -26,7 +26,7 @@ function Dot({ kind, size = 6 }: { kind: BookingState | 'blocked'; size?: number
   if (kind === 'booked') return <span style={{ ...style, background: TEAL }} />
   if (kind === 'blocked') return <span style={{ ...style, background: GOLD }} />
   if (kind === 'accepted') return <span style={{ ...style, border: `1.5px solid ${TEAL}` }} />
-  return <span style={{ ...style, border: '1.5px solid rgba(255,255,255,0.4)' }} />
+  return <span style={{ ...style, border: '1.5px solid rgba(var(--s-fg), 0.4)' }} />
 }
 
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December']
@@ -130,12 +130,12 @@ export default function StudioSchedule() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0D0F0F', paddingBottom: '120px' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '120px' }}>
 
-      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 24px 16px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 24px 16px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
         <div style={{ maxWidth: '600px', margin: '0 auto' }}>
-          <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: '#5BBFBF', textTransform: 'uppercase', margin: '0 0 4px' }}>Blue Luna Studio</p>
-          <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'white', margin: 0, letterSpacing: '-0.01em' }}>Schedule</h1>
+          <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 4px' }}>Blue Luna Studio</p>
+          <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0, letterSpacing: '-0.01em' }}>Schedule</h1>
         </div>
       </div>
 
@@ -143,11 +143,11 @@ export default function StudioSchedule() {
 
         {/* Month nav */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-          <button onClick={() => setCursor(new Date(year, month - 1, 1))} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '10px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <button onClick={() => setCursor(new Date(year, month - 1, 1))} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '10px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <ChevronLeft size={16} color="white" />
           </button>
-          <p style={{ fontSize: '1rem', fontWeight: 700, color: 'white', margin: 0 }}>{MONTH_NAMES[month]} {year}</p>
-          <button onClick={() => setCursor(new Date(year, month + 1, 1))} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '10px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0 }}>{MONTH_NAMES[month]} {year}</p>
+          <button onClick={() => setCursor(new Date(year, month + 1, 1))} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '10px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             <ChevronRight size={16} color="white" />
           </button>
         </div>
@@ -157,7 +157,7 @@ export default function StudioSchedule() {
           {([['booked', 'Booked'], ['accepted', 'Accepted'], ['sent', 'Sent'], ['blocked', 'Blocked']] as const).map(([kind, label]) => (
             <div key={kind} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Dot kind={kind} size={8} />
-              <span style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.45)' }}>{label}</span>
+              <span style={{ fontSize: '0.72rem', color: 'rgba(var(--s-fg), 0.45)' }}>{label}</span>
             </div>
           ))}
         </div>
@@ -165,7 +165,7 @@ export default function StudioSchedule() {
         {/* Weekday header */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,1fr)', gap: '4px', marginBottom: '4px' }}>
           {WEEKDAY_LABELS.map((d, i) => (
-            <div key={i} style={{ textAlign: 'center', fontSize: '0.68rem', fontWeight: 700, color: 'rgba(255,255,255,0.25)', padding: '4px 0' }}>{d}</div>
+            <div key={i} style={{ textAlign: 'center', fontSize: '0.68rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.25)', padding: '4px 0' }}>{d}</div>
           ))}
         </div>
 
@@ -186,12 +186,12 @@ export default function StudioSchedule() {
             ]
             // Only a locked date (deposit paid, or blocked) gets a tinted square;
             // everything else is told by the dots alone.
-            const bg = isBooked ? 'rgba(91,191,191,0.14)' : blockedItem ? 'rgba(245,158,11,0.10)' : 'rgba(255,255,255,0.03)'
+            const bg = isBooked ? 'rgba(91,191,191,0.14)' : blockedItem ? 'rgba(245,158,11,0.10)' : 'rgba(var(--s-fg), 0.03)'
             const border = isToday ? `1.5px solid ${TEAL}` : '1px solid transparent'
 
             const content = (
               <div style={{ aspectRatio: '1/1', borderRadius: '10px', background: bg, border, boxSizing: 'border-box', opacity: past ? 0.3 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5px', cursor: past ? 'default' : 'pointer' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: isToday ? 800 : 600, color: isToday ? TEAL : 'white', lineHeight: 1 }}>{day}</span>
+                <span style={{ fontSize: '0.85rem', fontWeight: isToday ? 800 : 600, color: isToday ? TEAL : 'var(--s-ink)', lineHeight: 1 }}>{day}</span>
                 <span style={{ display: 'flex', gap: '3px', height: '6px', alignItems: 'center' }}>
                   {dots.map(k => <Dot key={k} kind={k} />)}
                 </span>
@@ -214,31 +214,31 @@ export default function StudioSchedule() {
             list under iOS Calendar's grid. Full-width rows, no boxes. */}
         {!loading && bookingsThisMonth.length > 0 && (
           <>
-            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 4px' }}>
+            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 4px' }}>
               {MONTH_NAMES[month]}
             </p>
             <div style={{ marginBottom: '28px' }}>
               {bookingsThisMonth.map((b, i) => (
-                <Link key={b.estimateId} href={`/studio/estimates/${b.estimateId}`} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)', textDecoration: 'none' }}>
+                <Link key={b.estimateId} href={`/studio/estimates/${b.estimateId}`} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '14px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)', textDecoration: 'none' }}>
                   <div style={{ width: '44px', flexShrink: 0, textAlign: 'center' }}>
-                    <p style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', margin: 0 }}>
+                    <p style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'rgba(var(--s-fg), 0.4)', textTransform: 'uppercase', margin: 0 }}>
                       {new Date(b.date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short' })}
                     </p>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 700, color: 'white', margin: 0, lineHeight: 1.15 }}>{Number(b.date.slice(-2))}</p>
+                    <p style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0, lineHeight: 1.15 }}>{Number(b.date.slice(-2))}</p>
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'white', margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.clientName}</p>
-                    <p style={{ fontSize: '0.76rem', color: 'rgba(255,255,255,0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <p style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 3px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.clientName}</p>
+                    <p style={{ fontSize: '0.76rem', color: 'rgba(var(--s-fg), 0.45)', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <Dot kind={b.state} size={7} />
                       <span style={{ whiteSpace: 'nowrap' }}>{STATE_META[b.state].label}{b.optionCount > 1 ? ` · ${b.optionCount} estimates` : ''}</span>
                     </p>
                     {b.venue && (
-                      <p style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.35)', margin: '3px 0 0', display: 'flex', alignItems: 'center', gap: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <p style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.35)', margin: '3px 0 0', display: 'flex', alignItems: 'center', gap: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         <MapPin size={11} style={{ flexShrink: 0 }} /> <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.venue}</span>
                       </p>
                     )}
                   </div>
-                  <ChevronRight size={16} color="rgba(255,255,255,0.2)" style={{ flexShrink: 0 }} />
+                  <ChevronRight size={16} style={{ color: 'rgba(var(--s-fg), 0.2)', flexShrink: 0 }} />
                 </Link>
               ))}
             </div>
@@ -248,21 +248,21 @@ export default function StudioSchedule() {
         {/* Upcoming blocks list */}
         {!loading && blocked.length > 0 && (
           <>
-            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(255,255,255,0.3)', textTransform: 'uppercase', margin: '0 0 4px' }}>Blocked Dates</p>
+            <p style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', color: 'rgba(var(--s-fg), 0.3)', textTransform: 'uppercase', margin: '0 0 4px' }}>Blocked Dates</p>
             <div>
               {blocked.map((b, i) => (
-                <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.07)' }}>
+                <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: '14px', padding: '12px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)' }}>
                   <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'rgba(245,158,11,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <Ban size={16} color="#F59E0B" />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'white', margin: '0 0 2px' }}>
+                    <p style={{ fontSize: '0.86rem', fontWeight: 600, color: 'var(--s-ink)', margin: '0 0 2px' }}>
                       {b.startDate === b.endDate ? formatShort(b.startDate) : `${formatShort(b.startDate)} → ${formatShort(b.endDate)}`}
                     </p>
-                    <p style={{ fontSize: '0.74rem', color: 'rgba(255,255,255,0.4)', margin: 0 }}>{b.reason || 'Unavailable'}</p>
+                    <p style={{ fontSize: '0.74rem', color: 'rgba(var(--s-fg), 0.4)', margin: 0 }}>{b.reason || 'Unavailable'}</p>
                   </div>
-                  <button onClick={() => setConfirmRemoveId(b.id)} style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', display: 'flex' }}>
-                    <X size={14} color="rgba(255,255,255,0.5)" />
+                  <button onClick={() => setConfirmRemoveId(b.id)} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', display: 'flex' }}>
+                    <X size={14} style={{ color: 'rgba(var(--s-fg), 0.5)' }} />
                   </button>
                 </div>
               ))}
@@ -275,14 +275,14 @@ export default function StudioSchedule() {
       {selectedDate && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => { setSelectedDate(null); setBlockReason(''); setBlockRangeDays(0) }} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: '#161616', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
-            <div style={{ width: '36px', height: '4px', background: 'rgba(255,255,255,0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
-            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'white', textAlign: 'center', margin: '0 0 6px' }}>Block this date?</p>
-            <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', textAlign: 'center', margin: '0 0 20px' }}>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+            <div style={{ width: '36px', height: '4px', background: 'rgba(var(--s-fg), 0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
+            <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 6px' }}>Block this date?</p>
+            <p style={{ fontSize: '0.8rem', color: 'rgba(var(--s-fg), 0.4)', textAlign: 'center', margin: '0 0 20px' }}>
               {selectedDate && formatShort(selectedDate)}{blockRangeDays > 0 && selectedDate ? ` → ${formatShort(addDays(selectedDate, blockRangeDays))}` : ''}
             </p>
 
-            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
+            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
               How many days?
             </label>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '18px' }}>
@@ -290,25 +290,25 @@ export default function StudioSchedule() {
                 const active = blockRangeDays === r.days
                 return (
                   <button key={r.days} onClick={() => setBlockRangeDays(r.days)}
-                    style={{ flex: 1, padding: '11px 4px', borderRadius: '10px', border: active ? '1.5px solid #5BBFBF' : '1px solid rgba(255,255,255,0.1)', background: active ? 'rgba(91,191,191,0.12)' : 'rgba(255,255,255,0.04)', color: active ? '#5BBFBF' : 'rgba(255,255,255,0.5)', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ flex: 1, padding: '11px 4px', borderRadius: '10px', border: active ? '1.5px solid var(--s-accent)' : '1px solid rgba(var(--s-fg), 0.1)', background: active ? 'rgba(91,191,191,0.12)' : 'rgba(var(--s-fg), 0.04)', color: active ? 'var(--s-accent)' : 'rgba(var(--s-fg), 0.5)', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}>
                     {r.label}
                   </button>
                 )
               })}
             </div>
 
-            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
+            <label style={{ fontSize: '0.72rem', fontWeight: 700, color: 'rgba(var(--s-fg), 0.4)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
               Reason (optional)
             </label>
             <input
               placeholder="e.g. Personal day, already booked elsewhere"
               value={blockReason}
               onChange={e => setBlockReason(e.target.value)}
-              style={{ width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px 14px', color: 'white', fontSize: '0.85rem', marginBottom: '20px', boxSizing: 'border-box' }}
+              style={{ width: '100%', background: 'rgba(var(--s-fg), 0.05)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '12px 14px', color: 'var(--s-ink)', fontSize: '0.85rem', marginBottom: '20px', boxSizing: 'border-box' }}
             />
 
             <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={() => { setSelectedDate(null); setBlockReason(''); setBlockRangeDays(0) }} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'white', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>
+              <button onClick={() => { setSelectedDate(null); setBlockReason(''); setBlockRangeDays(0) }} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'var(--s-ink)', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>
                 Cancel
               </button>
               <button onClick={submitBlock} disabled={saving} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: 'none', background: '#5BBFBF', color: '#0D0F0F', fontSize: '0.9rem', fontWeight: 700, cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.6 : 1 }}>
@@ -323,10 +323,10 @@ export default function StudioSchedule() {
       {confirmRemoveId && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setConfirmRemoveId(null)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: '#161616', borderRadius: '24px 24px 0 0', padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
-            <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'white', textAlign: 'center', margin: '0 0 24px' }}>Remove this block? The date opens back up.</p>
+          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+            <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 24px' }}>Remove this block? The date opens back up.</p>
             <div style={{ display: 'flex', gap: '12px' }}>
-              <button onClick={() => setConfirmRemoveId(null)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.12)', background: 'transparent', color: 'white', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
+              <button onClick={() => setConfirmRemoveId(null)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'var(--s-ink)', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
               <button onClick={() => removeBlock(confirmRemoveId)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: 'none', background: '#F59E0B', color: '#0D0F0F', fontSize: '0.9rem', fontWeight: 700, cursor: 'pointer' }}>Remove</button>
             </div>
           </div>

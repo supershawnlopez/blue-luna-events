@@ -13,6 +13,11 @@
 
 ---
 
+## Session: December 12, 2026 (later) — Step 2: Studio frame on every device
+**AI:** Claude Code. Built the approved step 2: left sidebar on iPad/computers (collapse button + drag to resize, remembered per device), phone tab bar unchanged, Light / Dark / Auto appearance (sidebar + Studio Home), Windows-friendly fonts and thin scrollbars. Every Studio screen moved to theme tokens (`src/app/studio/studio.css`, new `src/components/studio/StudioFrame.tsx`); photo overlays and the camera stay white on purpose. Checked: `npm run build` clean; Playwright on 14 Studio screens × iPhone 15 Pro / iPad Pro landscape / 1366×768 × light/dark, no errors, no sideways scrolling; drag/collapse/reload tested. Not merged: draft PR.
+
+---
+
 ## Session: December 12, 2026 — Estimate Editor 2.0, Phase 1
 **AI:** Claude Code. Review page made button-only (PR #4), Notes box made large (PR #5). Built a third combined Anika Smith estimate (draft) and then Phase 1 of the estimating rebuild: estimate sections (Décor / Sourced for You / Planning & Coordination / Delivery, Setup & Cleanup) with subtotals; sourcing fee line (15% of sourced items or flat $) and hourly coordination line (hours × rate, default 3 × $65) re-priced server-side on every save; "Add planning & sourcing" one tap; −/+ half hours; "Also save to my Price List"; Valid Until date; estimate-level discount never comes off sourced items; versions on the same link (Version N + "what changed", recorded when Monica emails or copies the link), with a nudge after 2 change rounds; client page + PDF grouped by section with sourced-items terms; "+ New" hands off to the full editor after the event type; estimate screen uses two columns on iPad/desktop; cents always show two digits; PDF long descriptions no longer overlap prices. Migration `20261212120000_estimate_editor_v2.sql` applied live. All 25 live estimates recalc to their stored totals; Anika's third estimate converted to sections, still $1,445.
 
