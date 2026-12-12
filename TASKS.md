@@ -74,6 +74,10 @@ Exit criteria for Phase 1:
 - Phase C: seasonal nurture (4–6/yr), birthday anniversary + baby shower → first birthday, corporate quarterly/holiday check-in, referral "share this link", "what changed?" email with one-tap reasons, Growth report (inquiries → estimates → bookings, lost-reason chart).
 - Campaign blasts still send to the `contacts` table only. Phase B moves the email audience to everyone (leads + clients) minus unsubscribes.
 
+**NEXT — Shawn asked 2026-12-12 (team meeting first, not started):**
+- **Estimating for "more than balloons" jobs** (Anika Smith: one décor estimate + one sourced-items/coordination estimate). Team meeting held 2026-12-12; waiting on Shawn's answers before building.
+- **Studio on desktop/iPad** — Studio is phone-only layout; on MacBook Air, Dell and iPad it should use the bigger screen (sidebar + wider lists/detail side by side). Scope after the estimating decision.
+
 **NEXT — Studio cleanup round 2 (Jony/Marcus, from the 2026-11-17 meeting):**
 - Shawn: test round 1 on Monica's phone (see SESSION_HANDOFF.md 2026-11-17).
 - Group package options for one client under one row ("Sedra Alwan · 2 options") — Angela. Explained to Shawn 2026-11-17, waiting on his yes/no.

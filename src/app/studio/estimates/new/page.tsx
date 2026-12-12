@@ -652,6 +652,21 @@ function NewEstimateInner() {
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 700, color: 'rgba(255,255,255,0.4)', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '6px' }}>
                   {field.label}{field.required && <span style={{ color: '#5BBFBF' }}> *</span>}
                 </label>
+                {field.key === 'notes' ? (
+                  // Notes can be long: a real note box, 16px so iPhone doesn't zoom.
+                  <textarea
+                    className="est-client-input"
+                    rows={5}
+                    placeholder={field.placeholder}
+                    value={(client as Record<string, string>)[field.key]}
+                    onChange={e => dispatch({ type: 'SET_CLIENT', client: { [field.key]: e.target.value } })}
+                    style={{
+                      width: '100%', minHeight: '120px', background: 'rgba(255,255,255,0.06)', border: '1.5px solid rgba(255,255,255,0.1)',
+                      borderRadius: '12px', padding: '13px 16px', fontSize: '16px', lineHeight: 1.5, color: 'white', outline: 'none', boxSizing: 'border-box',
+                      resize: 'vertical', fontFamily: 'inherit',
+                    }}
+                  />
+                ) : (
                 <input
                   className="est-client-input"
                   type={field.type}
@@ -663,6 +678,7 @@ function NewEstimateInner() {
                     borderRadius: '12px', padding: '13px 16px', fontSize: '0.95rem', color: 'white', outline: 'none', boxSizing: 'border-box',
                   }}
                 />
+                )}
               </div>
             ))}
             {/* Placeholder hint text must read as unmistakably "not real data" —
