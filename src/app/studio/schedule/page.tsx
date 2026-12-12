@@ -130,25 +130,28 @@ export default function StudioSchedule() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '120px' }}>
+    <div className="sp-root" style={{ paddingBottom: '120px' }}>
 
       <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 24px 16px', borderBottom: '1px solid rgba(var(--s-fg), 0.06)' }}>
-        <div style={{ maxWidth: '600px', margin: '0 auto' }}>
+        <div className="sp-col">
           <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 4px' }}>Blue Luna Studio</p>
           <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0, letterSpacing: '-0.01em' }}>Schedule</h1>
         </div>
       </div>
 
-      <div style={{ maxWidth: '600px', margin: '0 auto', padding: '20px 20px 0' }}>
+      {/* Phone: one column. iPad/computers: calendar left, the month's
+          events and blocked dates right (studio.css "Schedule"). */}
+      <div className="sp-col sc-grid" style={{ padding: '20px 20px 0' }}>
+       <div className="sc-main">
 
         {/* Month nav */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
           <button onClick={() => setCursor(new Date(year, month - 1, 1))} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '10px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-            <ChevronLeft size={16} color="white" />
+            <ChevronLeft size={16} style={{ color: 'var(--s-ink)' }} />
           </button>
           <p style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0 }}>{MONTH_NAMES[month]} {year}</p>
           <button onClick={() => setCursor(new Date(year, month + 1, 1))} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '10px', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-            <ChevronRight size={16} color="white" />
+            <ChevronRight size={16} style={{ color: 'var(--s-ink)' }} />
           </button>
         </div>
 
@@ -190,10 +193,18 @@ export default function StudioSchedule() {
             const border = isToday ? `1.5px solid ${TEAL}` : '1px solid transparent'
 
             const content = (
-              <div style={{ aspectRatio: '1/1', borderRadius: '10px', background: bg, border, boxSizing: 'border-box', opacity: past ? 0.3 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '5px', cursor: past ? 'default' : 'pointer' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: isToday ? 800 : 600, color: isToday ? TEAL : 'var(--s-ink)', lineHeight: 1 }}>{day}</span>
-                <span style={{ display: 'flex', gap: '3px', height: '6px', alignItems: 'center' }}>
+              <div className="sc-cell" style={{ background: bg, border, opacity: past ? 0.3 : 1, cursor: past ? 'default' : 'pointer' }}>
+                <span className="sc-num" style={{ fontSize: '0.85rem', fontWeight: isToday ? 800 : 600, color: isToday ? TEAL : 'var(--s-ink)', lineHeight: 1 }}>{day}</span>
+                <span className="sc-dots" style={{ display: 'flex', gap: '3px', height: '6px', alignItems: 'center' }}>
                   {dots.map(k => <Dot key={k} kind={k} />)}
+                </span>
+                {/* Wide screens: the names right in the day, like a wall calendar */}
+                <span className="sc-names">
+                  {entries.slice(0, 2).map(e => (
+                    <span key={e.estimateId}><Dot kind={e.state} size={6} />{e.clientName.split(' ')[0]}</span>
+                  ))}
+                  {entries.length > 2 && <em>+{entries.length - 2} more</em>}
+                  {blockedItem && <span><Dot kind="blocked" size={6} />{blockedItem.reason || 'Blocked'}</span>}
                 </span>
               </div>
             )
@@ -209,6 +220,13 @@ export default function StudioSchedule() {
             return <button key={dateStr} onClick={() => setSelectedDate(dateStr)} style={{ background: 'none', border: 'none', padding: 0, width: '100%' }}>{content}</button>
           })}
         </div>
+
+       </div>
+       <div className="sc-side">
+
+        {!loading && bookingsThisMonth.length === 0 && (
+          <p style={{ fontSize: '0.8rem', color: 'rgba(var(--s-fg), 0.35)', margin: '0 0 28px' }}>Nothing on the calendar in {MONTH_NAMES[month]} yet.</p>
+        )}
 
         {/* This month's events — mirrors the month on screen, like the agenda
             list under iOS Calendar's grid. Full-width rows, no boxes. */}
@@ -269,13 +287,14 @@ export default function StudioSchedule() {
             </div>
           </>
         )}
+       </div>
       </div>
 
       {/* Block-a-date sheet */}
       {selectedDate && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => { setSelectedDate(null); setBlockReason(''); setBlockRangeDays(0) }} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+          <div className="sp-modal" style={{ padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
             <div style={{ width: '36px', height: '4px', background: 'rgba(var(--s-fg), 0.12)', borderRadius: '2px', margin: '0 auto 20px' }} />
             <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 6px' }}>Block this date?</p>
             <p style={{ fontSize: '0.8rem', color: 'rgba(var(--s-fg), 0.4)', textAlign: 'center', margin: '0 0 20px' }}>
@@ -323,7 +342,7 @@ export default function StudioSchedule() {
       {confirmRemoveId && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setConfirmRemoveId(null)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+          <div className="sp-modal" style={{ padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
             <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 24px' }}>Remove this block? The date opens back up.</p>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button onClick={() => setConfirmRemoveId(null)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'var(--s-ink)', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>

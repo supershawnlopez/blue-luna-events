@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { ChevronLeft, ChevronRight, Search, Plus, Phone, Mail, MessageSquare, X, Trash2, Send, Star } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Search, Plus, Phone, Mail, MessageSquare, X, Trash2, Send, Star, Users } from 'lucide-react'
 import { labelForEventType } from '@/lib/config'
 import TextComposer, { type TextPerson } from '@/components/studio/TextComposer'
 import type { Client } from '@/lib/lifecycleData'
@@ -158,10 +158,12 @@ export default function StudioContacts() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '60px' }}>
+    <div className="sp-root" style={{ paddingBottom: '60px' }}>
+     <div className="sp-grid">
+      <div className="sp-list">
 
       <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 20px 4px' }}>
-        <div style={{ maxWidth: '600px', margin: '0 auto' }}>
+        <div className="sp-col">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
             <Link href="/studio/leads" style={{ background: 'rgba(var(--s-fg), 0.06)', border: '1px solid rgba(var(--s-fg), 0.1)', borderRadius: '10px', padding: '8px', display: 'flex', color: 'rgba(var(--s-fg), 0.6)', textDecoration: 'none' }}>
               <ChevronLeft size={18} />
@@ -191,7 +193,7 @@ export default function StudioContacts() {
         </div>
       </div>
 
-      <div style={{ maxWidth: '600px', margin: '0 auto', padding: '12px 20px 0' }}>
+      <div className="sp-col" style={{ padding: '12px 20px 0' }}>
         {loading ? (
           <p style={{ textAlign: 'center', color: 'rgba(var(--s-fg), 0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
         ) : (
@@ -234,7 +236,7 @@ export default function StudioContacts() {
                     const next = c.events[0]
                     const detail = [labelForEventType(next?.eventType) || 'Event', shortDate(next?.date ?? null), c.events.length > 1 ? `${c.events.length} events` : null].filter(Boolean).join(' · ')
                     return (
-                      <button key={c.key} onClick={() => setActiveClient(c)} style={rowButton}>
+                      <button key={c.key} onClick={() => { setActive(null); setActiveClient(c) }} className={`sp-row${activeClient?.key === c.key ? ' on' : ''}`} style={rowButton}>
                         <div style={avatar}>{c.name.charAt(0).toUpperCase()}</div>
                         <div style={{ ...rowBody, borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)' }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
@@ -269,7 +271,7 @@ export default function StudioContacts() {
             ) : (
               <div style={{ margin: '0 -20px' }}>
                 {filtered.map((c, i) => (
-                  <button key={c.id} onClick={() => setActive(c)} style={rowButton}>
+                  <button key={c.id} onClick={() => { setActiveClient(null); setActive(c) }} className={`sp-row${active?.id === c.id ? ' on' : ''}`} style={rowButton}>
                     <div style={avatar}>{c.name.charAt(0).toUpperCase()}</div>
                     <div style={{ ...rowBody, borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)' }}>
                       <div style={{ flex: 1, minWidth: 0 }}>
@@ -289,11 +291,21 @@ export default function StudioContacts() {
         )}
       </div>
 
+      </div>
+
+      {/* Nothing open yet: on iPad/computers the right side says what to do. */}
+      {!activeClient && !active && !loading && (
+        <div className="sp-empty">
+          <Users size={30} />
+          <p style={{ margin: 0 }}>Pick a client on the left to see their events and reach them.</p>
+        </div>
+      )}
+
       {/* Client sheet — a paying client: reach them, see every event they booked. */}
       {activeClient && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setActiveClient(null)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '88vh', overflowY: 'auto' }}>
+        <div className="sp-sheet">
+          <div className="sp-back" onClick={() => setActiveClient(null)} />
+          <div className="sp-panel">
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '18px' }}>
               <div>
                 <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', margin: '0 0 2px' }}>{activeClient.name}</p>
@@ -312,7 +324,7 @@ export default function StudioContacts() {
             </div>
             {activeClient.phone && (
               <button onClick={() => setComposer({ person: personForClient(activeClient), startWith: 'review' })}
-                style={{ width: '100%', minHeight: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', borderRadius: '14px', border: '1px solid rgba(201,169,110,0.45)', background: 'rgba(201,169,110,0.12)', color: '#E8CCA0', fontSize: '0.92rem', fontWeight: 700, cursor: 'pointer', marginBottom: '22px' }}>
+                style={{ width: '100%', minHeight: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', borderRadius: '14px', border: '1px solid rgba(201,169,110,0.45)', background: 'rgba(201,169,110,0.12)', color: 'var(--s-gold)', fontSize: '0.92rem', fontWeight: 700, cursor: 'pointer', marginBottom: '22px' }}>
                 <Star size={16} fill={flags[activeClient.key]?.reviewed_at ? '#C9A96E' : 'none'} style={{ color: 'var(--s-gold)' }} />
                 {flags[activeClient.key]?.reviewed_at ? 'Reviewed. Thank them again' : flags[activeClient.key]?.review_asked_at ? 'Ask for a review again' : 'Ask for a review'}
               </button>
@@ -335,9 +347,9 @@ export default function StudioContacts() {
 
       {/* Add sheet */}
       {showAdd && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 70 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setShowAdd(false)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+          <div className="sp-modal" style={{ padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
             <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', margin: '0 0 20px' }}>Add Someone</p>
             {[
               { key: 'name', label: 'Name', placeholder: 'Maria Hernandez' },
@@ -377,11 +389,11 @@ export default function StudioContacts() {
         />
       )}
 
-      {/* Detail sheet */}
+      {/* Detail sheet — someone Monica added by hand */}
       {active && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setActive(null)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+        <div className="sp-sheet">
+          <div className="sp-back" onClick={() => setActive(null)} />
+          <div className="sp-panel">
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px' }}>
               <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0 }}>{active.name}</p>
               <button onClick={() => setActive(null)} style={{ background: 'rgba(var(--s-fg), 0.06)', border: 'none', borderRadius: '8px', padding: '8px', cursor: 'pointer', display: 'flex' }}>
@@ -408,7 +420,7 @@ export default function StudioContacts() {
             </div>
             {active.phone && (
               <button onClick={() => setComposer({ person: personForContact(active), startWith: 'review' })}
-                style={{ width: '100%', minHeight: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', borderRadius: '14px', border: '1px solid rgba(201,169,110,0.45)', background: 'rgba(201,169,110,0.12)', color: '#E8CCA0', fontSize: '0.92rem', fontWeight: 700, cursor: 'pointer', marginBottom: '20px' }}>
+                style={{ width: '100%', minHeight: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', borderRadius: '14px', border: '1px solid rgba(201,169,110,0.45)', background: 'rgba(201,169,110,0.12)', color: 'var(--s-gold)', fontSize: '0.92rem', fontWeight: 700, cursor: 'pointer', marginBottom: '20px' }}>
                 <Star size={16} fill={flags[`contact:${active.id}`]?.reviewed_at ? '#C9A96E' : 'none'} style={{ color: 'var(--s-gold)' }} />
                 {flags[`contact:${active.id}`]?.reviewed_at ? 'Reviewed. Thank them again' : 'Ask for a review'}
               </button>
@@ -428,11 +440,13 @@ export default function StudioContacts() {
         </div>
       )}
 
+     </div>
+
       {/* Delete confirm */}
       {confirmDeleteId && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 70 }}>
           <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={() => setConfirmDeleteId(null)} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
+          <div className="sp-modal" style={{ padding: '28px 24px calc(env(safe-area-inset-bottom, 0px) + 32px)' }}>
             <p style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--s-ink)', textAlign: 'center', margin: '0 0 24px' }}>Remove this contact?</p>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button onClick={() => setConfirmDeleteId(null)} style={{ flex: 1, padding: '15px 0', borderRadius: '12px', border: '1px solid rgba(var(--s-fg), 0.12)', background: 'transparent', color: 'var(--s-ink)', fontSize: '0.9rem', fontWeight: 600, cursor: 'pointer' }}>Cancel</button>

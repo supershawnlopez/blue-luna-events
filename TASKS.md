@@ -80,7 +80,7 @@ Exit criteria for Phase 1:
 3. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Build the approved estimate workspace (outline of containers, open container, summary panel, guided "Ready · Next", side-by-side client preview).
 4. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Estimates list as a desktop table (client, event, date, stage, total, waiting on whom).
 5. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Price List becomes a library that feeds the containers (was Phase 2: photos, sizes × colors, private cost/vendor, website packages into the database).
-6. Leads, Clients, Schedule get the desktop treatment; then the Grab & Go shop (was Phase 3).
+6. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Leads, Clients, Schedule get the desktop treatment (list left / person right; Schedule names in days). 6b: Grab & Go shop (was Phase 3) — needs a team meeting + Shawn/Monica decisions before building.
 - Parked: commit 7c24f2c on claude/bold-maxwell-b3ppgc (quick two-column estimate screen). Shawn said no quick fix; replace it with step 2–3.
 
 **Estimate Editor 2.0 — 3 phases approved by Shawn 2026-12-12:**

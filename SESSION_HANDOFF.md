@@ -2,6 +2,20 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
+## 2026-12-12 (latest): Step 6a built — Leads, Clients, Schedule on iPad/computers (same draft PR #7, NOT live)
+
+- **Leads and Clients** work like Mail on wide screens: the list on the left, the person on the right (highlighted row). Nothing open yet → the right side says what to do. Phone and iPad portrait keep the sheet from the bottom.
+- **Add someone / Remove? / Block this date?** are centered cards on wide screens instead of sheets stretched across.
+- **Schedule** on wide screens: a bigger calendar with first names inside the days (like a wall calendar), and the month's events + blocked dates on the right. Phone unchanged.
+- Fixed: Schedule's month arrows were white (invisible) in Light mode; "Ask for a review" text was too faint in Light mode.
+- Shared classes in `src/app/studio/studio.css` ("List + detail", "Schedule on wide screens").
+- **Not built yet: Grab & Go shop (step 6b).** It's public, priced and takes deposits, so it needs a team meeting + Shawn/Monica decisions first (see TASKS.md).
+
+**Shawn, test:** Mac → Leads → tap Anika → she opens on the right. Tap Not Now → tap anyone. Clients → tap University of Arizona → right side. Add someone → centered card. Schedule → names in the days; tap Light → the arrows show.
+
+---
+
+
 ## 2026-12-12 (latest): Step 5 built — Price List is a library (same draft PR #7, NOT live)
 
 - **Price List** is grouped by the estimate sections (Your Décor / Sourced for You / Planning / Delivery) with filter chips and search. Computers/iPad: photo cards. Phone: rows with a photo.

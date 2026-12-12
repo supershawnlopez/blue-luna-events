@@ -201,10 +201,12 @@ function StudioLeadsInner() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--s-bg)', paddingBottom: '120px' }}>
+    <div className="sp-root" style={{ paddingBottom: '120px' }}>
+     <div className="sp-grid">
+      <div className="sp-list">
 
       <div style={{ padding: 'calc(env(safe-area-inset-top, 44px) + 24px) 20px 8px' }}>
-        <div style={{ maxWidth: '600px', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="sp-col" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div>
             <p style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.22em', color: 'var(--s-accent)', textTransform: 'uppercase', margin: '0 0 4px' }}>Blue Luna Studio</p>
             <h1 style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--s-ink)', margin: 0, letterSpacing: '-0.01em' }}>Leads</h1>
@@ -215,7 +217,7 @@ function StudioLeadsInner() {
         </div>
       </div>
 
-      <div style={{ maxWidth: '600px', margin: '0 auto', padding: '12px 20px 0' }}>
+      <div className="sp-col" style={{ padding: '12px 20px 0' }}>
 
         {/* Active / Not Now — same segmented control as Estimates */}
         <div role="tablist" style={{ display: 'flex', background: 'rgba(var(--s-fg), 0.06)', borderRadius: '12px', padding: '3px', marginBottom: '8px' }}>
@@ -251,7 +253,7 @@ function StudioLeadsInner() {
             {filtered.map((l, i) => {
               const temp = TEMPS.find(t => t.id === l.temperature)
               return (
-                <button key={l.id} onClick={() => setActiveLead(l)}
+                <button key={l.id} onClick={() => { closeSheet(); setActiveLead(l) }} className={`sp-row${activeLead?.id === l.id ? ' on' : ''}`}
                   style={{ display: 'block', width: '100%', background: 'none', border: 'none', padding: '0 20px', cursor: 'pointer', textAlign: 'left' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '15px 0', borderTop: i === 0 ? 'none' : '1px solid rgba(var(--s-fg), 0.07)' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -272,11 +274,19 @@ function StudioLeadsInner() {
         )}
       </div>
 
-      {/* Lead detail sheet */}
+      </div>
+
+      {/* Lead detail: a sheet on the phone, the right side on iPad/computers */}
+      {!activeLead && !loading && (
+        <div className="sp-empty">
+          <Users size={30} />
+          <p style={{ margin: 0 }}>{filtered.length ? 'Pick someone on the left to see everything they told you.' : 'Nobody to show here.'}</p>
+        </div>
+      )}
       {activeLead && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.8)' }} onClick={closeSheet} />
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'var(--s-surface)', borderRadius: '24px 24px 0 0', padding: '20px 20px calc(env(safe-area-inset-bottom, 0px) + 32px)', maxHeight: '88vh', overflowY: 'auto' }}>
+        <div className="sp-sheet">
+          <div className="sp-back" onClick={closeSheet} />
+          <div className="sp-panel">
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px' }}>
               <div>
                 <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--s-ink)', margin: '0 0 2px' }}>{activeLead.name}</p>
@@ -523,6 +533,7 @@ function StudioLeadsInner() {
           </div>
         </div>
       )}
+     </div>
 
       <StudioNav />
     </div>

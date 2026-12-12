@@ -4,6 +4,13 @@
 
 ---
 
+
+## 2026-12-12 — Step 6a: Leads, Clients, Schedule on iPad/computers (Claude Code, draft PR #7)
+- Leads + Clients: list left, person right on wide screens (900px+ of content); sheets on phone. Small questions become centered cards.
+- Schedule: bigger calendar with names in the days, month events + blocks on the right.
+- Fixes: Schedule arrows invisible in Light mode; faint "Ask for a review" text in Light mode.
+- Checked: build clean; Playwright phone / iPad portrait / iPad landscape / Dell / Mac × light/dark, no errors, no overflow.
+
 ## Current History Policy
 
 - `SESSION_HANDOFF.md` is the first source of truth for what changed, what is open, and what Shawn tests next.
