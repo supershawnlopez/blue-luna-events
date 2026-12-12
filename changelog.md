@@ -13,6 +13,11 @@
 
 ---
 
+## Session: December 6, 2026 — Review asks by text
+**AI:** Claude Code. Confirmed the site's review link targets the real Google profile; Shawn removed the duplicate. Built pretty personal review links (`/review`, `/review/[slug]`, branded OG card, thank-you page with one button to Google (no auto-jump, per Shawn), open tracking), `client_flags` table + `/api/studio/client-flags`, `TextComposer` (guided one-at-a-time review asks, text bubble + card preview, Open in Messages, "Did it send?"), 3 text templates (`email_templates.channel='text'`), greet-the-person for corporate clients (`Client.contactName`). Migration applied live. Verified build + 4 device sizes.
+
+---
+
 ## Session: November 17, 2026 (night) — Who it's for + starter emails
 **AI:** Claude Code. Shawn approved the smart "who are we celebrating" system and drafts in Monica's voice.
 - Migration `20261117180000_celebration_details_and_template_drafts.sql` applied live (leads.honoree_*, email_templates slug/category/send_when/status/sort_order).

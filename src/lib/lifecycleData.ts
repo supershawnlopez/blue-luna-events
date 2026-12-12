@@ -53,6 +53,9 @@ export type ClientEvent = { estimateId: string; date: string | null; eventType: 
 export type Client = {
   key: string
   name: string
+  // The person to greet in a text: the inquiry's name when linked (U of A →
+  // "Jessica Ross"), otherwise the client name.
+  contactName: string
   email: string | null
   phone: string | null
   stage: 'client' | 'past_client'
@@ -63,7 +66,11 @@ export type Client = {
 // A client = anyone with a payment on a (non-trashed) estimate. Grouped by
 // email so a repeat client (U of A, Dunkin') is one person with 2 events.
 export async function loadClients(db: SupabaseClient): Promise<Client[]> {
-  const { estimates, paidByEstimate } = await loadBase(db)
+  const [{ estimates, paidByEstimate }, { data: leads }] = await Promise.all([
+    loadBase(db),
+    db.from('leads').select('id, name'),
+  ])
+  const leadName = new Map((leads ?? []).map(l => [l.id, l.name as string]))
   const today = todayAZ()
   const byKey = new Map<string, Client>()
   for (const e of estimates) {
@@ -73,7 +80,8 @@ export async function loadClients(db: SupabaseClient): Promise<Client[]> {
     const key = email ?? e.client_name.trim().toLowerCase()
     // "Sedra Alwan (Luxury Package)" → "Sedra Alwan"
     const name = e.client_name.replace(/\s*\(.*\)\s*$/, '').trim()
-    const c = byKey.get(key) ?? { key, name, email, phone: e.client_phone ?? null, stage: 'past_client' as const, totalPaid: 0, events: [] }
+    const contact = (e.lead_id && leadName.get(e.lead_id)) || name
+    const c = byKey.get(key) ?? { key, name, contactName: contact, email, phone: e.client_phone ?? null, stage: 'past_client' as const, totalPaid: 0, events: [] }
     c.totalPaid += paid
     c.phone = c.phone ?? e.client_phone ?? null
     c.events.push({ estimateId: e.id, date: e.event_date ?? null, eventType: e.event_type ?? null, paid, total: Number(e.quoted_total) })

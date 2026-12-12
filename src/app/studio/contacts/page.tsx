@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { ChevronLeft, ChevronRight, Search, Plus, Phone, Mail, MessageSquare, X, Trash2, Send } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Search, Plus, Phone, Mail, MessageSquare, X, Trash2, Send, Star } from 'lucide-react'
 import { labelForEventType } from '@/lib/config'
+import TextComposer, { type TextPerson } from '@/components/studio/TextComposer'
 import type { Client } from '@/lib/lifecycleData'
 
 // Clients (Shawn, 2026-11-17): anyone who has paid a deposit becomes a client
@@ -37,10 +38,26 @@ const rowName: React.CSSProperties = { fontSize: '0.98rem', fontWeight: 600, col
 const rowMeta: React.CSSProperties = { fontSize: '0.78rem', color: 'rgba(255,255,255,0.45)', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }
 const actionBtn: React.CSSProperties = { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '13px', color: 'white', fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }
 
+type Flag = { client_key: string; review_slug: string | null; review_asked_at: string | null; review_opened_at: string | null; reviewed_at: string | null }
+
+// "baby" → "baby shower"; corporate reads better as "event".
+function eventWord(type?: string | null) {
+  if (!type) return 'celebration'
+  if (type === 'corporate') return 'event'
+  return (labelForEventType(type) || 'celebration').toLowerCase()
+}
+
+const todayStr = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Phoenix' }).format(new Date())
+
 export default function StudioContacts() {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [activeClient, setActiveClient] = useState<Client | null>(null)
+  const [flags, setFlags] = useState<Record<string, Flag>>({})
+  // The text sheet; in "queue" mode it walks Monica through each client.
+  const [composer, setComposer] = useState<{ person: TextPerson; startWith: 'review' | 'any' } | null>(null)
+  const [queue, setQueue] = useState<string[] | null>(null)
+  const [queueIdx, setQueueIdx] = useState(0)
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [showAdd, setShowAdd] = useState(false)
@@ -55,8 +72,13 @@ export default function StudioContacts() {
     Promise.all([
       fetch('/api/studio/contacts').then(r => r.ok ? r.json() : []),
       fetch('/api/studio/clients').then(r => r.ok ? r.json() : []),
+      fetch('/api/studio/client-flags').then(r => r.ok ? r.json() : []),
     ])
-      .then(([c, cl]) => { setContacts(Array.isArray(c) ? c : []); setClients(Array.isArray(cl) ? cl : []) })
+      .then(([c, cl, fl]) => {
+        setContacts(Array.isArray(c) ? c : [])
+        setClients(Array.isArray(cl) ? cl : [])
+        setFlags(Object.fromEntries((Array.isArray(fl) ? fl : []).map((x: Flag) => [x.client_key, x])))
+      })
       .finally(() => setLoading(false))
   }
 
@@ -78,6 +100,39 @@ export default function StudioContacts() {
     const clientEmails = new Set(clients.map(c => c.email).filter(Boolean))
     return contacts.filter(c => !(c.email && clientEmails.has(c.email.trim().toLowerCase())) && matches(c))
   }, [contacts, clients, query]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const personForClient = (c: Client): TextPerson => ({ key: c.key, name: c.name, greetName: c.contactName ?? c.name, phone: c.phone, event: eventWord(c.events[0]?.eventType) })
+  const personForContact = (c: Contact): TextPerson => ({ key: `contact:${c.id}`, name: c.name, phone: c.phone, event: 'celebration' })
+
+  // Who's ready to be asked: their event has happened, they have a phone,
+  // and they haven't been asked or left a review yet.
+  const readyForReview = useMemo(() => {
+    const today = todayStr()
+    return clients.filter(c => c.phone && c.events.some(e => e.date && e.date < today) && !flags[c.key]?.review_asked_at && !flags[c.key]?.reviewed_at)
+  }, [clients, flags])
+
+  function reviewStatus(key: string) {
+    const fl = flags[key]
+    if (fl?.reviewed_at) return { text: 'Reviewed', color: '#C9A96E' }
+    if (fl?.review_asked_at) return { text: fl.review_opened_at ? 'Review link opened' : 'Review asked', color: 'rgba(255,255,255,0.45)' }
+    return null
+  }
+
+  function startQueue() {
+    if (!readyForReview.length) return
+    setQueue(readyForReview.map(c => c.key))
+    setQueueIdx(0)
+    setComposer({ person: personForClient(readyForReview[0]), startWith: 'review' })
+  }
+
+  function nextInQueue() {
+    if (!queue) { setComposer(null); return }
+    const n = queueIdx + 1
+    const nextClient = clients.find(c => c.key === queue[n])
+    if (!nextClient) { setQueue(null); setComposer(null); showToast('All done. Thank you for asking ✨'); return }
+    setQueueIdx(n)
+    setComposer({ person: personForClient(nextClient), startWith: 'review' })
+  }
 
   async function handleAdd() {
     if (!form.name.trim()) return
@@ -141,6 +196,31 @@ export default function StudioContacts() {
           <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.2)', padding: '60px 0', fontSize: '0.9rem' }}>Loading…</p>
         ) : (
           <>
+            {/* Guided review asks — one client at a time, no thinking required. */}
+            {!query && (readyForReview.length > 0 ? (
+              <button onClick={startQueue}
+                style={{ width: '100%', display: 'block', textAlign: 'left', cursor: 'pointer', border: '1px solid rgba(201,169,110,0.35)', borderRadius: '20px', padding: '18px', marginBottom: '24px', background: 'linear-gradient(135deg, rgba(201,169,110,0.16), rgba(91,191,191,0.08))', boxSizing: 'border-box' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                  <span style={{ width: '42px', height: '42px', borderRadius: '50%', background: 'rgba(201,169,110,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                    <Star size={19} color="#C9A96E" fill="#C9A96E" />
+                  </span>
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: 'block', fontFamily: 'Cormorant Garamond, Georgia, serif', fontStyle: 'italic', fontSize: '1.4rem', color: 'white', lineHeight: 1.1 }}>Ask for reviews</span>
+                    <span style={{ display: 'block', fontSize: '0.84rem', color: 'rgba(255,255,255,0.6)', lineHeight: 1.4, marginTop: '2px' }}>
+                      {readyForReview.length === 1 ? '1 client would love to hear from you' : `${readyForReview.length} clients would love to hear from you`}
+                    </span>
+                  </span>
+                </span>
+                <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '48px', borderRadius: '14px', background: '#C9A96E', color: '#0D0F0F', fontSize: '0.95rem', fontWeight: 700 }}>
+                  Start, one at a time
+                </span>
+              </button>
+            ) : clients.length > 0 && (
+              <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', margin: '0 0 20px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Star size={13} color="#C9A96E" /> Every past client has been asked for a review.
+              </p>
+            ))}
+
             {[
               { title: 'Upcoming', list: upcoming },
               { title: 'Past Clients', list: past },
@@ -160,6 +240,11 @@ export default function StudioContacts() {
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <p style={rowName}>{c.name}</p>
                             <p style={rowMeta}>{detail}</p>
+                            {reviewStatus(c.key) && (
+                              <p style={{ ...rowMeta, marginTop: '3px', color: reviewStatus(c.key)!.color, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <Star size={11} fill={flags[c.key]?.reviewed_at ? '#C9A96E' : 'none'} /> {reviewStatus(c.key)!.text}
+                              </p>
+                            )}
                           </div>
                           <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'rgba(255,255,255,0.55)', flexShrink: 0 }}>{money(c.totalPaid)}</span>
                           <ChevronRight size={16} color="rgba(255,255,255,0.2)" style={{ flexShrink: 0 }} />
@@ -222,9 +307,16 @@ export default function StudioContacts() {
             </div>
             <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
               {activeClient.phone && <a href={`tel:${activeClient.phone}`} style={{ ...actionBtn, background: 'rgba(91,191,191,0.1)', border: '1px solid rgba(91,191,191,0.3)', color: '#5BBFBF' }}><Phone size={15} /> Call</a>}
-              {activeClient.phone && <a href={`sms:${activeClient.phone}`} style={actionBtn}><MessageSquare size={15} /> Text</a>}
+              {activeClient.phone && <button onClick={() => setComposer({ person: personForClient(activeClient), startWith: 'any' })} style={{ ...actionBtn, cursor: 'pointer' }}><MessageSquare size={15} /> Text</button>}
               {activeClient.email && <a href={`mailto:${activeClient.email}`} style={actionBtn}><Mail size={15} /> Email</a>}
             </div>
+            {activeClient.phone && (
+              <button onClick={() => setComposer({ person: personForClient(activeClient), startWith: 'review' })}
+                style={{ width: '100%', minHeight: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', borderRadius: '14px', border: '1px solid rgba(201,169,110,0.45)', background: 'rgba(201,169,110,0.12)', color: '#E8CCA0', fontSize: '0.92rem', fontWeight: 700, cursor: 'pointer', marginBottom: '22px' }}>
+                <Star size={16} fill={flags[activeClient.key]?.reviewed_at ? '#C9A96E' : 'none'} color="#C9A96E" />
+                {flags[activeClient.key]?.reviewed_at ? 'Reviewed. Thank them again' : flags[activeClient.key]?.review_asked_at ? 'Ask for a review again' : 'Ask for a review'}
+              </button>
+            )}
             <p style={sectionLabel}>Events</p>
             <div>
               {activeClient.events.map((e, i) => (
@@ -273,6 +365,18 @@ export default function StudioContacts() {
         </div>
       )}
 
+      {/* Text sheet — reviews and other texts, sent from Monica's own phone. */}
+      {composer && (
+        <TextComposer
+          person={composer.person}
+          startWith={composer.startWith}
+          queue={queue ? { index: queueIdx, total: queue.length, onSkip: nextInQueue } : undefined}
+          onClose={() => { setComposer(null); setQueue(null) }}
+          onSent={() => { if (queue) nextInQueue(); else { setComposer(null); showToast('Sent ✓') } }}
+          onFlagChange={(key, fl) => setFlags(prev => ({ ...prev, [key]: { ...(fl as Flag), client_key: key } }))}
+        />
+      )}
+
       {/* Detail sheet */}
       {active && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
@@ -292,9 +396,9 @@ export default function StudioContacts() {
                 </a>
               )}
               {active.phone && (
-                <a href={`sms:${active.phone}`} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '13px', color: 'white', fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}>
+                <button onClick={() => setComposer({ person: personForContact(active), startWith: 'any' })} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '13px', color: 'white', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}>
                   <MessageSquare size={15} /> Text
-                </a>
+                </button>
               )}
               {active.email && (
                 <a href={`mailto:${active.email}`} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '12px', padding: '13px', color: 'white', fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}>
@@ -302,6 +406,13 @@ export default function StudioContacts() {
                 </a>
               )}
             </div>
+            {active.phone && (
+              <button onClick={() => setComposer({ person: personForContact(active), startWith: 'review' })}
+                style={{ width: '100%', minHeight: '52px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', borderRadius: '14px', border: '1px solid rgba(201,169,110,0.45)', background: 'rgba(201,169,110,0.12)', color: '#E8CCA0', fontSize: '0.92rem', fontWeight: 700, cursor: 'pointer', marginBottom: '20px' }}>
+                <Star size={16} color="#C9A96E" fill={flags[`contact:${active.id}`]?.reviewed_at ? '#C9A96E' : 'none'} />
+                {flags[`contact:${active.id}`]?.reviewed_at ? 'Reviewed. Thank them again' : 'Ask for a review'}
+              </button>
+            )}
 
             {active.notes && (
               <div style={{ marginBottom: '20px' }}>
