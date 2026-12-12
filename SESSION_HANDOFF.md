@@ -2,14 +2,14 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (newest): Grab & Go round 5 on the test link (NOT live)
+## 2026-12-12 (newest): Grab & Go round 5 is LIVE (PR #9 merged, `b4e0fd7`, production deploy confirmed)
 
 - Rentals: marquee removed, Hoop Frame **$110 per day**, rental terms + "I agree" box before a rental can be added (server enforces it, saves when they agreed, terms go in both emails).
 - Garland drawn as the floor-up curve; shinier balloons; drawing pinned at the top on phones, side by side on bigger screens.
 - Database (applied live by Claude): `20261212230000_grab_go_rental_terms.sql`.
-- Waiting on Shawn: test, then "merge" to make it live.
+- Shawn approved; live on bluelunaevents.com/grab-and-go.
 
-**Shawn, test (preview link on PR #9):** /grab-and-go → Rentals shows only Shimmer Backdrop + Hoop Frame → Hoop → Add is grey until you tick "I agree" → Balloon Garland → scroll the options on your phone: the drawing stays at the top → try Organic vs Classic and 4 ft vs 20 ft.
+**Shawn, test (live site):** /grab-and-go → Rentals shows only Shimmer Backdrop + Hoop Frame → Hoop → Add is grey until you tick "I agree" → Balloon Garland → scroll the options on your phone: the drawing stays at the top → try Organic vs Classic and 4 ft vs 20 ft.
 
 ---
 
