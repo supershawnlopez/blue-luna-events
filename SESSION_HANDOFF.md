@@ -2,7 +2,16 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (newest): Grab & Go round 5 is LIVE (PR #9 merged, `b4e0fd7`, production deploy confirmed)
+## 2026-12-12 (newest): Grab & Go price strip on the test link (NOT live)
+
+- Shawn: the running total wasn't noticeable. Now a price strip sits above the button: "10 ft · Organic · 3 colors   $290" and, once something is added, "Your request so far: 1 item · $290". Button says "Add to my request".
+- Waiting on Shawn: test, then "merge".
+
+**Shawn, test (test link):** /grab-and-go → Balloon Garland → pick colors → the strip shows the price → Add to my request → Keep shopping → Balloon Arch → the strip shows the arch price and "Your request so far".
+
+---
+
+## 2026-12-12: Grab & Go round 5 is LIVE (PR #9 merged, `b4e0fd7`, production deploy confirmed)
 
 - Rentals: marquee removed, Hoop Frame **$110 per day**, rental terms + "I agree" box before a rental can be added (server enforces it, saves when they agreed, terms go in both emails).
 - Garland drawn as the floor-up curve; shinier balloons; drawing pinned at the top on phones, side by side on bigger screens.
