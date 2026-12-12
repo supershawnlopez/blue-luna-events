@@ -81,6 +81,8 @@ Exit criteria for Phase 1:
 4. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Estimates list as a desktop table (client, event, date, stage, total, waiting on whom).
 5. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Price List becomes a library that feeds the containers (was Phase 2: photos, sizes × colors, private cost/vendor, website packages into the database).
 6. ✅ BUILT 2026-12-12 (same draft PR #7, not live): Leads, Clients, Schedule get the desktop treatment (list left / person right; Schedule names in days). 6b: Grab & Go shop (was Phase 3) — needs a team meeting + Shawn/Monica decisions before building.
+   - Shawn decided 2026-12-12: (1) request first, Monica confirms, then her normal deposit link (no instant checkout yet). (2) Pickup AND delivery, both by appointment only; delivery has a fee. Studio needs an easy way for Monica to set the pickup/delivery day and time with the client. (3) Items not chosen yet; starting point = her existing Price List items. Drawn illustrations were proposed as stand-ins until real photos exist.
+   - Still needed: the delivery fee, the first items, whether Grab & Go prices differ from setup prices, and Shawn's OK on drawn illustrations after seeing a mockup.
 - Parked: commit 7c24f2c on claude/bold-maxwell-b3ppgc (quick two-column estimate screen). Shawn said no quick fix; replace it with step 2–3.
 
 **Estimate Editor 2.0 — 3 phases approved by Shawn 2026-12-12:**
