@@ -4,6 +4,13 @@
 
 ---
 
+## 2026-12-12 — Grab & Go round 5 (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+- Rentals: Marquee Number removed; Hoop Frame $110 per day; rental terms with an "I agree" box (Add stays off until ticked); server refuses rentals without it and saves `rental_terms_agreed_at`; terms in Monica's and the client's emails.
+- Drawings: garland is now a floor-up curve (organic full + tapering, classic even twist); all balloons shaded/shiny.
+- Item page: drawing pinned on phones while the options scroll; side by side on bigger screens.
+- Database (applied live by Claude): `20261212230000_grab_go_rental_terms.sql` (one new column, additive).
+- Note: one test request from a local check reached the live table; deleted right away. No email or phone alert was sent.
+
 
 ## 2026-12-12 — Grab & Go shop LIVE (Claude Code, PR #8 merged `dee2474`)
 - New public page `/grab-and-go` (in the menu + footer + sitemap): garlands, arches, columns (size, Organic/Classic, 1-4 colors, drawn to scale next to a person), DIY kit + centerpieces, rentals. Pickup or delivery by ZIP, a day 5+ days out, a time of day, contact info, review, send.

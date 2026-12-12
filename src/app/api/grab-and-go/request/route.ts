@@ -3,7 +3,7 @@ import { Resend } from 'resend'
 import { SITE_CONFIG } from '@/lib/config'
 import { serverClient } from '@/lib/supabase'
 import { sendPush } from '@/lib/push'
-import { priceLine, deliveryFor, RENTAL_DEPOSIT, MIN_DAYS_AHEAD, TIME_WINDOWS, type PricedLine } from '@/lib/grabAndGo'
+import { priceLine, deliveryFor, RENTAL_DEPOSIT, RENTAL_TERMS, MIN_DAYS_AHEAD, TIME_WINDOWS, type PricedLine } from '@/lib/grabAndGo'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,10 +56,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Arches that big need delivery. Please choose delivery.' }, { status: 400 })
   }
 
+  const hasRental = items.some(l => l.rental)
+  if (hasRental && body.rentalTermsAgreed !== true) {
+    return NextResponse.json({ error: 'Please read and agree to the rental terms.' }, { status: 400 })
+  }
+
   const delivery = how === 'delivery' ? deliveryFor(zip) : null
   const deliveryFee = how === 'delivery' ? (delivery?.fee ?? null) : 0
   const subtotal = items.reduce((a, l) => a + l.price, 0)
-  const rentalDeposit = items.some(l => l.rental) ? RENTAL_DEPOSIT : 0
+  const rentalDeposit = hasRental ? RENTAL_DEPOSIT : 0
   const total = subtotal + (deliveryFee ?? 0) + rentalDeposit
   const phone = phoneDigits.length === 10 ? `(${phoneDigits.slice(0, 3)}) ${phoneDigits.slice(3, 6)}-${phoneDigits.slice(6)}` : phoneDigits
 
@@ -70,6 +75,7 @@ export async function POST(req: Request) {
     how, zip: how === 'delivery' ? zip : null, address: how === 'delivery' ? address : null,
     delivery_miles: delivery?.miles ?? null, delivery_area: delivery?.area ?? null, delivery_fee: deliveryFee,
     subtotal, rental_deposit: rentalDeposit, total, event_date: date, time_window: timeWindow, note: note || null,
+    rental_terms_agreed_at: hasRental ? new Date().toISOString() : null,
   }]).select('id').single()
 
   if (error || !row) {
@@ -89,17 +95,19 @@ export async function POST(req: Request) {
       + (rentalDeposit ? `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">Rental damage deposit (refundable)</td><td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right">${money(rentalDeposit)}</td></tr>` : '')
       + `<tr><td style="padding:10px 0;font-weight:600">Estimated total</td><td style="padding:10px 0;text-align:right;font-weight:600">${money(total)}</td></tr>`
     const table = `<table style="width:100%;border-collapse:collapse;font-size:15px">${rows}${extra}</table>`
+    const terms = `<ul style="margin:8px 0 0;padding-left:18px;color:#4B5563;font-size:14px;line-height:1.6">${RENTAL_TERMS.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
     const wrap = (inner: string) => `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0D0F0F">${inner}</div>`
 
     const toMonica = wrap(`<h2 style="font-family:Georgia,serif;font-weight:400;margin:0 0 6px">New Grab &amp; Go request</h2>
       <p style="margin:0 0 16px;color:#6B7280">${esc(name)} · ${esc(phone)} · ${esc(email)}<br>Wants a <b>${contactPref === 'call' ? 'call' : 'text'}</b></p>
       <p style="margin:0 0 16px"><b>${esc(when)}</b><br>${esc(howText)}</p>${table}
       ${note ? `<p style="margin:16px 0 0"><b>Note:</b> ${esc(note)}</p>` : ''}
+      ${hasRental ? `<p style="margin:16px 0 0"><b>Agreed to the rental terms</b> when ordering.</p>${terms}` : ''}
       <p style="margin:20px 0 0"><a href="https://bluelunaevents.com/studio/grab-and-go" style="color:#3A8F8F">Open it in Studio to set the time</a></p>`)
     const toClient = wrap(`<h2 style="font-family:Georgia,serif;font-weight:400;margin:0 0 6px">We got your request, ${esc(first)}!</h2>
       <p style="margin:0 0 16px;color:#4B5563">Thank you for choosing Blue Luna Events. Monica will ${contactPref === 'call' ? 'call' : 'text'} you at ${esc(phone)} to confirm your time, usually within a day. Nothing has been charged. Once the time is set, she'll send a link for your deposit.</p>
       <p style="margin:0 0 16px"><b>${esc(when)}</b><br>${esc(howText)}</p>${table}
-      ${rentalDeposit ? '<p style="margin:16px 0 0;color:#6B7280;font-size:14px">Rentals: pick up the day before your event and bring them back the day after. Your deposit comes back once everything is checked.</p>' : ''}
+      ${hasRental ? `<p style="margin:16px 0 0"><b>The rental terms you agreed to</b></p>${terms}` : ''}
       <p style="margin:20px 0 0;color:#6B7280;font-size:14px">Questions? Call or text (520) 222-6142.<br>— Monica</p>`)
 
     const [a, b] = await Promise.all([

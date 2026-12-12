@@ -2,7 +2,18 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (newest): Grab & Go shop is LIVE (PR #8 merged, `dee2474`, Vercel production deploy confirmed)
+## 2026-12-12 (newest): Grab & Go round 5 on the test link (NOT live)
+
+- Rentals: marquee removed, Hoop Frame **$110 per day**, rental terms + "I agree" box before a rental can be added (server enforces it, saves when they agreed, terms go in both emails).
+- Garland drawn as the floor-up curve; shinier balloons; drawing pinned at the top on phones, side by side on bigger screens.
+- Database (applied live by Claude): `20261212230000_grab_go_rental_terms.sql`.
+- Waiting on Shawn: test, then "merge" to make it live.
+
+**Shawn, test (preview link on PR #9):** /grab-and-go → Rentals shows only Shimmer Backdrop + Hoop Frame → Hoop → Add is grey until you tick "I agree" → Balloon Garland → scroll the options on your phone: the drawing stays at the top → try Organic vs Classic and 4 ft vs 20 ft.
+
+---
+
+## 2026-12-12: Grab & Go shop is LIVE (PR #8 merged, `dee2474`, Vercel production deploy confirmed)
 
 - **Website:** new page bluelunaevents.com/grab-and-go (menu + footer). Clients pick garlands / arches / columns (size, style, up to 4 colors, drawn to scale next to a person), extras, rentals; pickup or delivery by ZIP; a day at least 5 days out and a time of day; then send. No bouquets. Prices: DECISIONS.md "GRAB & GO SHOP" (one file: `src/lib/grabAndGo.ts`).
 - **When someone orders:** Monica gets an email + a phone notification; the client sees "Request sent" + gets an email. No automatic text (needs Twilio, paused).
