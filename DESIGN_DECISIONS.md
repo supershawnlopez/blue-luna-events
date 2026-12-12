@@ -173,3 +173,11 @@ Why: This is the single highest-leverage idea from the July 8 frontend audit. Re
 ## THE STANDARD
 
 Every Blue Luna Events screen must look like a $10,000 agency built it. Clean. Editorial. Nothing that reads as "local business website." If a stranger from Instagram can't feel calm authority within 3 seconds of landing, it isn't done.
+
+
+## [2026-12-12] Estimate workspace (step 3) — approved via mockup
+- An estimate is a set of containers: Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send, then Payments (after sending). One container open at a time.
+- Desktop/iPad: outline | open container | summary. Phone: map first, then one container with a bottom thumb bar (total + "Ready · Next").
+- Section colors: Décor teal, Sourced gold, Planning rose, Delivery sage. Same colors on the client page and PDF.
+- No redundancy: a section whose only line is named like the section shows once.
+- Preview as client is full screen (Email / Page / PDF, Phone / Computer) and never sends anything.

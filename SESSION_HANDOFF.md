@@ -2,7 +2,27 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 12, 2026 — Claude Code*
 
-## 2026-12-12 (latest): Step 2 built — Studio frame on every device (draft PR, NOT live)
+## 2026-12-12 (latest): Step 3 built — the estimate workspace (same draft PR #7, NOT live)
+
+- **Mac / Dell / iPad:** one estimate = three parts. Left: the list of sections (Client & Event, Your Décor, Sourced for You, Planning & Coordination, Delivery/Setup/Cleanup, Review & Send, then Payments). Middle: only the open section. Right: the total with a colored bar per section, deposit, what the client saves, Preview and Review & Send.
+- **Phone:** the estimate opens on a map (total + sections, "Up next"). Tap a section → only that section, with a thumb bar at the bottom: total + "Ready · Next". Review shows a big Send button.
+- **Preview as client** (eye button): full screen, Email / Estimate page / PDF, Phone / Computer. Nothing is sent from it.
+- Planning has −/+ half-hour and a rate box right on the line; sourcing fee has % / Flat right on the line. Tapping any other line opens Edit, where "Part of the estimate" moves it to another section.
+- **Payments** is a 7th section (deposit, discount, payments, receipts), added beyond the mockup so nothing was lost.
+- "Ready" checkmarks are remembered per device; once an estimate is sent, every section shows ready.
+- **Client page + PDF:** each section is its own card/bar in its color; a section with one line named like the section shows once.
+- **Heads-up:** Anika's live draft now has Planning at **8 hours ($520), total $1,770**. Someone changed it after last night ($195 / $1,445). Check that's intended.
+
+**Shawn, test (on the PR #7 preview link):**
+1. Mac: Estimates → Anika Smith → tap each section on the left; the middle changes, the right total stays.
+2. Planning → tap − until it's back to 3 hrs if 8 was a mistake (this really saves).
+3. Eye button → Email, Estimate page, PDF; switch Phone / Computer → Done.
+4. iPhone: open Anika → map → tap Your Décor → "Ready · Next" walks you through → Review shows Send (don't send unless you mean it).
+5. Ava Perella (paid) opens on Payments.
+
+---
+
+## 2026-12-12 (later): Step 2 built — Studio frame on every device (draft PR, NOT live)
 
 - **iPad / Mac / Dell:** a left sidebar with every Studio screen (Home, Leads, Clients, Estimates, Schedule, My Work, Galleries, then Price List, Email Templates, Proposals, Traffic). The button at its top shrinks it to icons; dragging its right edge makes it wider or narrower. Each computer remembers. **Phone:** unchanged bottom tab bar.
 - **Light / Dark / Auto:** bottom of the sidebar, and on Studio Home above the version line. Default is **Auto**, so if Monica's phone is in light mode, Studio turns light the first time she opens it.

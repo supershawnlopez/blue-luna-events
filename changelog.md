@@ -13,6 +13,11 @@
 
 ---
 
+## Session: December 12, 2026 (latest) — Step 3: Estimate workspace
+**AI:** Claude Code. Rebuilt `/studio/estimates/[id]` as the approved workspace (`workspace.css`): outline of 6 sections + Payments, one open section, summary panel with section color bar; phone map → one section with thumb bar "Ready · Next"; inline planning hours/rate and sourcing %/flat; full-screen client preview (Email / Page / PDF × Phone / Computer) using a new read-only `GET /api/studio/estimates/[id]/email` (email HTML moved to `src/lib/estimateEmail.ts`). Client page `/q` and PDF now show each section as its own colored card; a single line named like its section shows once (`isSingleLineSection`). Checked: tsc + build clean; Playwright on iPhone 15 Pro / iPad Pro / 1366×768 / 1440×900 × light/dark across a draft, a sent and a paid estimate (sections, sheet, review, payments, more, preview): no errors, no sideways scroll; PDF rendered and checked. Not merged.
+
+---
+
 ## Session: December 12, 2026 (later) — Step 2: Studio frame on every device
 **AI:** Claude Code. Built the approved step 2: left sidebar on iPad/computers (collapse button + drag to resize, remembered per device), phone tab bar unchanged, Light / Dark / Auto appearance (sidebar + Studio Home), Windows-friendly fonts and thin scrollbars. Every Studio screen moved to theme tokens (`src/app/studio/studio.css`, new `src/components/studio/StudioFrame.tsx`); photo overlays and the camera stay white on purpose. Checked: `npm run build` clean; Playwright on 14 Studio screens × iPhone 15 Pro / iPad Pro landscape / 1366×768 × light/dark, no errors, no sideways scrolling; drag/collapse/reload tested. Not merged: draft PR.
 

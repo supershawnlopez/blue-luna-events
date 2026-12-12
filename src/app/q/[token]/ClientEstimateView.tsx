@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { loadStripe } from '@stripe/stripe-js'
-import { Check, Copy, CreditCard, Download, MessageCircle, Phone, PartyPopper } from 'lucide-react'
+import { Check, Copy, CreditCard, Download, MessageCircle, Phone, PartyPopper, Balloon, ShoppingBag, Clock, Truck } from 'lucide-react'
 import { SITE_CONFIG, labelForAddOn, labelForEventType } from '@/lib/config'
-import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
+import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, isSingleLineSection, SECTION_STYLE, type EstimatePayment, type CustomItem, type EstimateSection } from '@/lib/estimateBalance'
 import type { VersionEntry } from '@/lib/estimateVersions'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 import { LOST_REASONS } from '@/lib/lifecycle'
@@ -50,6 +50,8 @@ function lineDetail(it: CustomItem): string | null {
   if (it.kind === 'sourcing_fee' && it.feeType !== 'flat') return `${Number(it.feeValue)}% of sourced items`
   return null
 }
+
+const SECTION_ICONS: Record<EstimateSection, typeof Balloon> = { decor: Balloon, sourced: ShoppingBag, planning: Clock, delivery: Truck }
 
 function firstName(name: string) {
   return name.trim().split(' ')[0]
@@ -331,74 +333,97 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
           </div>
         </div>
 
-        {/* Line items */}
-        <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E5E7EB', overflow: 'hidden', marginBottom: '16px' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid #F3F4F6' }}>
-            <p style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#9CA3AF', margin: 0 }}>Your Selection</p>
-          </div>
-          <div>
+        {/* Line items: each part of the estimate is its own card (color stripe +
+            icon). A section with one line named like it shows once. */}
+        {(est.package_name || addOns.length > 0) && (
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E5E7EB', overflow: 'hidden', marginBottom: '14px' }}>
             {est.package_name && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px', borderBottom: (addOns.length > 0 || customItems.length > 0) ? '1px solid #F3F4F6' : 'none' }}>
-                <div>
-                  <p style={{ fontSize: '14px', fontWeight: 600, color: '#0D0F0F', marginBottom: '2px' }}>{est.package_name} Package</p>
-                  <p style={{ fontSize: '12px', color: '#9CA3AF', margin: 0 }}>Base package</p>
-                </div>
+              <div style={{ padding: '14px 20px', borderBottom: addOns.length > 0 ? '1px solid #F3F4F6' : 'none' }}>
+                <p style={{ fontSize: '14px', fontWeight: 600, color: '#0D0F0F', marginBottom: '2px' }}>{est.package_name} Package</p>
+                <p style={{ fontSize: '12px', color: '#9CA3AF', margin: 0 }}>Base package</p>
               </div>
             )}
             {addOns.map((a, i) => (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 20px', borderBottom: (i < addOns.length - 1 || customItems.length > 0) ? '1px solid #F3F4F6' : 'none' }}>
+              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 20px', borderBottom: i < addOns.length - 1 ? '1px solid #F3F4F6' : 'none' }}>
                 <p style={{ fontSize: '13px', color: '#374151', margin: 0 }}>{labelForAddOn(a)}</p>
                 <p style={{ fontSize: '13px', color: '#9CA3AF', margin: 0 }}>Add-on</p>
               </div>
             ))}
-            {groupBySection(customItems).map((group, gi, groups) => (
-              <div key={group.id} style={{ borderTop: gi > 0 ? '1px solid #E5E7EB' : 'none' }}>
-                {groups.length > 1 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '14px 20px 6px', background: '#FAFAFA' }}>
-                    <p style={{ fontSize: '13px', fontWeight: 700, color: '#0D0F0F', margin: 0 }}>{group.label}</p>
-                    <p style={{ fontSize: '13px', fontWeight: 700, color: '#0D0F0F', margin: 0 }}>{fmt(group.subtotal)}</p>
-                  </div>
-                )}
-                {group.lines.map((it, i) => {
-                  const saved = lineItemSavings(it)
-                  const detail = lineDetail(it)
-                  return (
-                    <div key={`c${i}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '12px 20px', borderBottom: i < group.lines.length - 1 ? '1px solid #F3F4F6' : 'none' }}>
-                      <div style={{ minWidth: 0, marginRight: '12px' }}>
-                        <p style={{ fontSize: '13px', color: '#374151', margin: 0 }}>{it.label}</p>
-                        {detail && (
-                          <p style={{ fontSize: '12px', color: '#6B7280', margin: '2px 0 0' }}>{detail}</p>
-                        )}
-                        {it.description && (
-                          <p style={{ fontSize: '12px', color: '#9CA3AF', margin: '2px 0 0' }}>{it.description}</p>
-                        )}
-                        {saved > 0 && (
-                          <p style={{ fontSize: '12px', color: '#3A8F8F', margin: '3px 0 0', fontWeight: 600 }}>
-                            You save {fmt(saved)}{it.discountNote ? ` — ${it.discountNote}` : ''}
-                          </p>
-                        )}
-                      </div>
-                      <div style={{ flexShrink: 0, textAlign: 'right' }}>
-                        {saved > 0 && (
-                          <span style={{ fontSize: '12px', color: '#9CA3AF', textDecoration: 'line-through', display: 'block' }}>{fmt(Number(it.listPrice ?? it.price))}</span>
-                        )}
-                        <span style={{ fontSize: '13px', color: saved > 0 ? '#0D0F0F' : '#9CA3AF', fontWeight: saved > 0 ? 700 : 400 }}>{fmt(it.price)}</span>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            ))}
-            {!est.package_name && addOns.length === 0 && customItems.length === 0 && (
-              <div style={{ padding: '14px 20px' }}>
-                <p style={{ fontSize: '13px', color: '#9CA3AF', margin: 0 }}>Custom {docLabel.toLowerCase()} — see pricing below.</p>
-              </div>
-            )}
           </div>
-        </div>
+        )}
+        {groupBySection(customItems).map(group => {
+          const st = SECTION_STYLE[group.id]
+          const Icon = SECTION_ICONS[group.id]
+          const one = isSingleLineSection(group)
+          const l0 = group.lines[0]
+          const l0saved = lineItemSavings(l0)
+          return (
+            <div key={group.id} style={{ background: 'white', borderRadius: '16px', borderTop: `4px solid ${st.color}`, boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(60,50,40,0.07)', overflow: 'hidden', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '16px 20px 12px' }}>
+                <span style={{ width: '30px', height: '30px', borderRadius: '9px', background: st.soft, color: st.color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Icon size={16} />
+                </span>
+                <p style={{ flex: 1, minWidth: 0, margin: 0, fontFamily: 'Cormorant Garamond, Georgia, serif', fontSize: '19px', fontWeight: 700, lineHeight: 1.15, color: '#0D0F0F' }}>{group.label}</p>
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                  {one && l0saved > 0 && (
+                    <span style={{ display: 'block', fontSize: '12px', color: '#9CA3AF', textDecoration: 'line-through' }}>{fmt(Number(l0.listPrice ?? l0.price))}</span>
+                  )}
+                  <span style={{ fontSize: '15px', fontWeight: 700, color: '#0D0F0F' }}>{fmt(group.subtotal)}</span>
+                </div>
+              </div>
+              {one ? (
+                <div style={{ padding: '0 20px 16px 60px' }}>
+                  {lineDetail(l0) && <p style={{ fontSize: '13px', color: '#374151', margin: 0 }}>{lineDetail(l0)}</p>}
+                  {l0.description && <p style={{ fontSize: '12.5px', color: '#6B7280', margin: '2px 0 0' }}>{l0.description}</p>}
+                  {l0saved > 0 && (
+                    <p style={{ fontSize: '12px', color: '#3A8F8F', margin: '3px 0 0', fontWeight: 600 }}>
+                      You save {fmt(l0saved)}{l0.discountNote ? ` — ${l0.discountNote}` : ''}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {group.lines.map((it, i) => {
+                    const saved = lineItemSavings(it)
+                    const detail = lineDetail(it)
+                    return (
+                      <div key={`c${i}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '11px 20px', borderTop: '1px solid #F3F1EE' }}>
+                        <div style={{ minWidth: 0, marginRight: '12px' }}>
+                          <p style={{ fontSize: '13.5px', fontWeight: 600, color: '#0D0F0F', margin: 0 }}>{it.label}</p>
+                          {detail && <p style={{ fontSize: '12.5px', color: '#374151', margin: '2px 0 0' }}>{detail}</p>}
+                          {it.description && <p style={{ fontSize: '12.5px', color: '#6B7280', margin: '2px 0 0' }}>{it.description}</p>}
+                          {saved > 0 && (
+                            <p style={{ fontSize: '12px', color: '#3A8F8F', margin: '3px 0 0', fontWeight: 600 }}>
+                              You save {fmt(saved)}{it.discountNote ? ` — ${it.discountNote}` : ''}
+                            </p>
+                          )}
+                        </div>
+                        <div style={{ flexShrink: 0, textAlign: 'right' }}>
+                          {saved > 0 && (
+                            <span style={{ fontSize: '12px', color: '#9CA3AF', textDecoration: 'line-through', display: 'block' }}>{fmt(Number(it.listPrice ?? it.price))}</span>
+                          )}
+                          <span style={{ fontSize: '13.5px', color: '#0D0F0F', fontWeight: 600 }}>{fmt(it.price)}</span>
+                        </div>
+                      </div>
+                    )
+                  })}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '11px 20px', background: '#FAF8F5', borderTop: '1px solid #F0ECE6', fontSize: '12.5px', fontWeight: 600, color: '#6B7280' }}>
+                    <span>{group.label} subtotal</span>
+                    <span>{fmt(group.subtotal)}</span>
+                  </div>
+                </>
+              )}
+            </div>
+          )
+        })}
+        {!est.package_name && addOns.length === 0 && customItems.length === 0 && (
+          <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E5E7EB', padding: '14px 20px', marginBottom: '16px' }}>
+            <p style={{ fontSize: '13px', color: '#9CA3AF', margin: 0 }}>Custom {docLabel.toLowerCase()} — see pricing below.</p>
+          </div>
+        )}
 
         {/* Pricing summary */}
-        <div style={{ background: 'white', borderRadius: '16px', border: '1px solid #E5E7EB', overflow: 'hidden', marginBottom: '24px' }}>
+        <div style={{ background: 'white', borderRadius: '16px', boxShadow: '0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(60,50,40,0.07)', overflow: 'hidden', marginTop: '22px', marginBottom: '24px' }}>
           <div style={{ padding: '4px 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid #F3F4F6' }}>
               <p style={{ fontSize: '14px', fontWeight: 600, color: '#0D0F0F', margin: 0 }}>Subtotal</p>

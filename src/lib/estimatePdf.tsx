@@ -1,7 +1,7 @@
 import React from 'react'
 import { renderToBuffer, Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
 import { SITE_CONFIG, labelForAddOn, labelForEventType } from '@/lib/config'
-import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, type EstimateForBalance, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
+import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, isSingleLineSection, SECTION_STYLE, type EstimateForBalance, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 
 const styles = StyleSheet.create({
@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   owedRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, marginTop: 8, backgroundColor: '#F9FAFB', paddingHorizontal: 12, borderRadius: 4 },
   owedLabel: { fontSize: 13, fontWeight: 700, color: '#0D0F0F' },
   owedValue: { fontSize: 13, fontWeight: 700 },
-  groupRow: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
+  groupRow: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 2, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: '#E5E7EB' },
   groupLabel: { fontSize: 10, fontWeight: 700, color: '#0D0F0F' },
   terms: { fontSize: 8, color: '#6B7280', marginTop: 2, lineHeight: 1.4 },
   footer: { position: 'absolute', bottom: 40, left: 40, right: 40, fontSize: 8, color: '#9CA3AF', textAlign: 'center', borderTopWidth: 1, borderTopColor: '#F3F4F6', paddingTop: 12 },
@@ -92,6 +92,17 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
     )
   }
 
+  // The one-line version: no repeated title or price, just what it covers.
+  function singleDetail(it: CustomItem, key: string) {
+    const saved = lineItemSavings(it)
+    const detail = it.kind === 'hourly' ? `${Number(it.hours)} hours × $${Number(it.rate)}/hr` : null
+    return React.createElement(View, { key, style: { paddingVertical: 5 } },
+      ...(detail ? [React.createElement(Text, { key: 'dt', style: styles.rowLabel }, detail)] : []),
+      ...(it.description ? [React.createElement(Text, { key: 'sub', style: styles.rowSub }, it.description)] : []),
+      ...(saved > 0 ? [React.createElement(Text, { key: 'sv', style: styles.rowSave }, `Was ${fmt(Number(it.listPrice ?? it.price))} · you save ${fmt(saved)}${it.discountNote ? ` — ${it.discountNote}` : ''}`)] : [])
+    )
+  }
+
   return React.createElement(Document, {},
     React.createElement(Page, { size: 'A4', style: styles.page },
       React.createElement(Text, { style: styles.brand }, 'Blue Luna Events'),
@@ -119,15 +130,19 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
           React.createElement(Text, { style: styles.rowValue }, 'Add-on')
         )
       ),
-      ...groups.flatMap((g, gi) => [
-        ...(groups.length > 1 ? [
-          React.createElement(View, { key: `g${gi}`, style: styles.groupRow },
+      // Each part of the estimate is a block with its own color bar. A section
+      // with one line named like it shows once (details under the header).
+      ...groups.map((g, gi) => {
+        const one = isSingleLineSection(g)
+        const color = SECTION_STYLE[g.id].color
+        return React.createElement(View, { key: `g${gi}`, wrap: false, style: { borderLeftWidth: 3, borderLeftColor: color, paddingLeft: 10, marginTop: gi === 0 ? 0 : 12 } },
+          React.createElement(View, { style: styles.groupRow },
             React.createElement(Text, { style: styles.groupLabel }, g.label),
             React.createElement(Text, { style: styles.groupLabel }, fmt(g.subtotal))
-          )
-        ] : []),
-        ...g.lines.map((it, i) => lineRow(it, `c${gi}-${i}`)),
-      ]),
+          ),
+          ...(one ? [singleDetail(g.lines[0], `s${gi}`)] : g.lines.map((it, i) => lineRow(it, `c${gi}-${i}`)))
+        )
+      }),
 
       React.createElement(Text, { style: styles.sectionLabel }, 'Pricing'),
       React.createElement(View, { style: styles.row },
