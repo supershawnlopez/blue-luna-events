@@ -1,8 +1,19 @@
 # SESSION_HANDOFF.md — Blue Luna Events Current Truth
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
-*Last updated: December 12, 2026 — Claude Code*
+*Last updated: December 14, 2026 — Claude Code*
 
-## 2026-12-12 (newest): Studio sidebar shows the real logo — LIVE (PR #13 merged, `cc5d3b7`, production deploy confirmed)
+## 2026-12-14 (newest): Estimate audit + date/phone fix (test link, NOT live)
+
+- Shawn asked the team to audit Anika's third estimate before Monica sends it. Math checked live: Décor $873 + Sourced $264.50 (incl. 15% fee) + Planning 8 hrs × $65 = $520 (Shawn: 8 hrs is intended) + Delivery $112.50 = **$1,770**, deposit $885.
+- **Live data changed (Shawn OK):** Anika's planning line said "Includes up to 3 hours" next to "8 hours". Now: "...plus making sure everything is ready on your event day. Any time needed beyond these 8 hours is billed at $65/hour." Her private notes updated to 8 hrs = $520. Her two original drafts left alone (Shawn).
+- **Code (test link):** the client page and PDF showed "2027-05-29" and "7033383735". Now "Saturday, May 29, 2027" and "(703) 338-3735" for every estimate (`src/lib/displayFormat.ts`).
+- Open, not changed: Delivery's discount note says "10% off our décor".
+
+**Shawn, test (test link):** Studio → Estimates → Anika Smith ($1,770) → Preview as client → Estimate page: the date reads Saturday, May 29, 2027 and Planning says "beyond these 8 hours" → PDF: phone reads (703) 338-3735.
+
+---
+
+## 2026-12-12: Studio sidebar shows the real logo — LIVE (PR #13 merged, `cc5d3b7`, production deploy confirmed)
 
 - Shawn: the sidebar on iPad/computers had typed "Blue Luna" + a made-up moon icon. Now it's the real Blue Luna Events logo (color logo in Light, white-text logo in Dark) with a small "STUDIO" under it. Collapsed sidebar = the real moon from the logo (`public/images/logo-moon.png`, cut from `logo-color.png`). Phone unchanged (no sidebar there).
 - Shawn approved; live in Studio.

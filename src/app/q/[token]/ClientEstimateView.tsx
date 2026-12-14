@@ -9,6 +9,7 @@ import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, isSin
 import type { VersionEntry } from '@/lib/estimateVersions'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 import { LOST_REASONS } from '@/lib/lifecycle'
+import { formatEventDate } from '@/lib/displayFormat'
 
 type Estimate = {
   id: string
@@ -277,7 +278,7 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
         {balance.isPaidInFull && (
           <div style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.25)', borderRadius: '12px', padding: '14px 18px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Check size={18} color="#22c55e" />
-            <p style={{ fontSize: '0.85rem', color: '#0D0F0F', fontWeight: 600, margin: 0 }}>Paid in full — you&apos;re all set! Monica will see you on {est.event_date ?? 'your event day'}.</p>
+            <p style={{ fontSize: '0.85rem', color: '#0D0F0F', fontWeight: 600, margin: 0 }}>Paid in full — you&apos;re all set! Monica will see you on {est.event_date ? formatEventDate(est.event_date) : 'your event day'}.</p>
           </div>
         )}
         {hasPaidAnything && !balance.isPaidInFull && (
@@ -321,7 +322,7 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
             {([
               { label: 'Name', value: est.client_name },
               est.event_type ? { label: 'Event', value: labelForEventType(est.event_type) } : null,
-              est.event_date ? { label: 'Date', value: est.event_date } : null,
+              est.event_date ? { label: 'Date', value: formatEventDate(est.event_date) } : null,
               est.venue ? { label: 'Venue', value: est.venue } : null,
               est.valid_until && !accepted ? { label: 'Prices held', value: `Until ${shortDate(est.valid_until)}` } : null,
             ].filter((row): row is { label: string; value: string } => row !== null)).map((row, i) => (

@@ -3,6 +3,7 @@ import { renderToBuffer, Document, Page, Text, View, StyleSheet } from '@react-p
 import { SITE_CONFIG, labelForAddOn, labelForEventType } from '@/lib/config'
 import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, isSingleLineSection, SECTION_STYLE, type EstimateForBalance, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
+import { formatEventDate, formatPhone } from '@/lib/displayFormat'
 
 const styles = StyleSheet.create({
   page: { padding: 40, fontFamily: 'Helvetica', fontSize: 10, color: '#0D0F0F' },
@@ -65,11 +66,11 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
   const detailRows: [string, string][] = [
     ['Client', est.client_name],
     ['Email', est.client_email],
-    ...(est.client_phone ? [['Phone', est.client_phone] as [string, string]] : []),
+    ...(est.client_phone ? [['Phone', formatPhone(est.client_phone)] as [string, string]] : []),
     ...(est.event_type ? [['Event', labelForEventType(est.event_type)] as [string, string]] : []),
-    ...(est.event_date ? [['Date', est.event_date] as [string, string]] : []),
+    ...(est.event_date ? [['Date', formatEventDate(est.event_date)] as [string, string]] : []),
     ...(est.venue ? [['Venue', est.venue] as [string, string]] : []),
-    ...(est.valid_until ? [['Prices held until', est.valid_until] as [string, string]] : []),
+    ...(est.valid_until ? [['Prices held until', formatEventDate(est.valid_until)] as [string, string]] : []),
   ]
   const groups = groupBySection(customItems)
 
