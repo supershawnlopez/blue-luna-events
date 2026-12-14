@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-12-14 — Estimate audit, date/phone formatting (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+## 2026-12-14 — Estimate audit, date/phone formatting (Claude Code, branch `claude/bold-maxwell-b3ppgc` — LIVE: PR #15 merged `078e908`, production deploy confirmed)
 - Audited Anika's third estimate against live data: $1,770 adds up; deposit $885. Rendered client page, Studio and PDF locally against live data with all writes blocked (0 visits / 0 activity logged).
 - Live data (Shawn OK): planning description no longer says "up to 3 hours"; private notes say 8 hrs = $520.
 - New `src/lib/displayFormat.ts` (`formatEventDate`, `formatPhone`); used on `/q` (Date row, paid-in-full line) and the PDF (Phone, Date, Prices held until).
