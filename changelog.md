@@ -4,6 +4,11 @@
 
 ---
 
+## 2026-12-14 — Estimate audit, date/phone formatting (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+- Audited Anika's third estimate against live data: $1,770 adds up; deposit $885. Rendered client page, Studio and PDF locally against live data with all writes blocked (0 visits / 0 activity logged).
+- Live data (Shawn OK): planning description no longer says "up to 3 hours"; private notes say 8 hrs = $520.
+- New `src/lib/displayFormat.ts` (`formatEventDate`, `formatPhone`); used on `/q` (Date row, paid-in-full line) and the PDF (Phone, Date, Prices held until).
+
 ## 2026-12-12 — Studio sidebar: the real logo — LIVE (Claude Code, PR #13 merged `cc5d3b7`)
 - Sidebar top on iPad/computers: real logo instead of typed "Blue Luna" + an icon moon. Light uses `logo-color.png`, Dark uses `logo-mark.png` (white text), via a `--s-logo` token in `studio.css`. Collapsed: `logo-moon.png` (new, cut from the real logo).
 
