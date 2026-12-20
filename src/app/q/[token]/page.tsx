@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { serverClient } from '@/lib/supabase'
-import { computeBalance } from '@/lib/estimateBalance'
+import { computeBalance, type CustomItem } from '@/lib/estimateBalance'
+import { itemsForClient } from '@/lib/itemLinks'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 import type { Metadata } from 'next'
 import ClientEstimateView from './ClientEstimateView'
@@ -38,7 +39,8 @@ async function getEstimate(token: string) {
     venue: data.venue,
     package_name: data.package_name,
     add_ons: data.add_ons,
-    custom_items: data.custom_items,
+    // Links Monica kept to herself never reach the browser.
+    custom_items: itemsForClient<CustomItem>(data.custom_items),
     quoted_total: data.quoted_total,
     discount_type: data.discount_type,
     discount_value: data.discount_value,

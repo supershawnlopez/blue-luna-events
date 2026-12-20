@@ -1,3 +1,5 @@
+import { normalizeLink, linkShowOf, type LinkShow } from './itemLinks'
+
 export type EstimatePayment = {
   id: string
   amount: number | string
@@ -34,6 +36,10 @@ export type CustomItem = {
   feeValue?: number | null
   hours?: number | null
   rate?: number | null
+  // ── Link (2026-12-20) ── one web address on the line and how the client
+  // sees it. Missing linkShow = 'private' (only Monica). See lib/itemLinks.ts.
+  link?: string | null
+  linkShow?: LinkShow | null
 }
 
 export type EstimateSection = 'decor' | 'sourced' | 'planning' | 'delivery'
@@ -60,7 +66,17 @@ export function sectionOf(item: Pick<CustomItem, 'section'>): EstimateSection {
 // of the estimate. Run on every save, server-side too, so the stored price
 // can never drift from the items it's based on.
 export function recalcItems(items: CustomItem[] | null | undefined): CustomItem[] {
-  const list = (items ?? []).map(it => ({ ...it }))
+  const list = (items ?? []).map(it => {
+    const copy = { ...it }
+    // Links: only real web addresses are kept, and the client sees one only
+    // when Monica chose Button or Text link.
+    if ('link' in copy || 'linkShow' in copy) {
+      const link = normalizeLink(copy.link)
+      if (link) { copy.link = link; copy.linkShow = linkShowOf(copy) }
+      else { delete copy.link; delete copy.linkShow }
+    }
+    return copy
+  })
   const sourcedBase = round2(list
     .filter(it => sectionOf(it) === 'sourced' && it.kind !== 'sourcing_fee')
     .reduce((sum, it) => sum + computeLinePrice(it), 0))

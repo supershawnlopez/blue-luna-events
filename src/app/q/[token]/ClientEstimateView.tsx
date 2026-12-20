@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { loadStripe } from '@stripe/stripe-js'
-import { Check, Copy, CreditCard, Download, MessageCircle, Phone, PartyPopper, Balloon, ShoppingBag, Clock, Truck } from 'lucide-react'
+import { Check, Copy, CreditCard, Download, MessageCircle, Phone, PartyPopper, Balloon, ShoppingBag, Clock, Truck, ExternalLink } from 'lucide-react'
 import { SITE_CONFIG, labelForAddOn, labelForEventType } from '@/lib/config'
 import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, isSingleLineSection, SECTION_STYLE, type EstimatePayment, type CustomItem, type EstimateSection } from '@/lib/estimateBalance'
 import type { VersionEntry } from '@/lib/estimateVersions'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
 import { LOST_REASONS } from '@/lib/lifecycle'
 import { formatEventDate } from '@/lib/displayFormat'
+import { clientLink, linkButtonText, linkTextLabel } from '@/lib/itemLinks'
 
 type Estimate = {
   id: string
@@ -375,7 +376,8 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
               {one ? (
                 <div style={{ padding: '0 20px 16px 60px' }}>
                   {lineDetail(l0) && <p style={{ fontSize: '13px', color: '#374151', margin: 0 }}>{lineDetail(l0)}</p>}
-                  {l0.description && <p style={{ fontSize: '12.5px', color: '#6B7280', margin: '2px 0 0' }}>{l0.description}</p>}
+                  {l0.description && <p style={{ fontSize: '12.5px', color: '#6B7280', margin: '2px 0 0', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{l0.description}</p>}
+                  <ItemLink item={l0} />
                   {l0saved > 0 && (
                     <p style={{ fontSize: '12px', color: '#3A8F8F', margin: '3px 0 0', fontWeight: 600 }}>
                       You save {fmt(l0saved)}{l0.discountNote ? ` — ${l0.discountNote}` : ''}
@@ -392,7 +394,8 @@ export default function ClientEstimateView({ estimate: initialEstimate, token }:
                         <div style={{ minWidth: 0, marginRight: '12px' }}>
                           <p style={{ fontSize: '13.5px', fontWeight: 600, color: '#0D0F0F', margin: 0 }}>{it.label}</p>
                           {detail && <p style={{ fontSize: '12.5px', color: '#374151', margin: '2px 0 0' }}>{detail}</p>}
-                          {it.description && <p style={{ fontSize: '12.5px', color: '#6B7280', margin: '2px 0 0' }}>{it.description}</p>}
+                          {it.description && <p style={{ fontSize: '12.5px', color: '#6B7280', margin: '2px 0 0', whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{it.description}</p>}
+                          <ItemLink item={it} />
                           {saved > 0 && (
                             <p style={{ fontSize: '12px', color: '#3A8F8F', margin: '3px 0 0', fontWeight: 600 }}>
                               You save {fmt(saved)}{it.discountNote ? ` — ${it.discountNote}` : ''}
@@ -733,5 +736,27 @@ function EmbeddedCheckout({
         <div ref={mountRef} style={{ minHeight: '520px' }} />
       )}
     </div>
+  )
+}
+
+// The link Monica chose to show on a line: a soft teal pill ("View on Amazon")
+// or a small underlined link. Private links never render (and the server
+// already removed them from this page's data).
+function ItemLink({ item }: { item: { link?: string | null; linkShow?: string | null } }) {
+  const shown = clientLink(item)
+  if (!shown) return null
+  if (shown.show === 'text') {
+    return (
+      <a href={shown.url} target="_blank" rel="noopener noreferrer nofollow"
+        style={{ display: 'inline-block', marginTop: '6px', fontSize: '12.5px', fontWeight: 600, color: '#2E7F7F', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+        {linkTextLabel(shown.url)}
+      </a>
+    )
+  }
+  return (
+    <a href={shown.url} target="_blank" rel="noopener noreferrer nofollow"
+      style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', marginTop: '8px', padding: '7px 13px', minHeight: '34px', borderRadius: '999px', background: '#E8F5F5', color: '#2E7F7F', fontSize: '12.5px', fontWeight: 600, textDecoration: 'none' }}>
+      {linkButtonText(shown.url)} <ExternalLink size={13} aria-hidden="true" />
+    </a>
   )
 }
