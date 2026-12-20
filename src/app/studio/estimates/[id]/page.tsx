@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Copy, Files, Check, ExternalLink, Download, 
 import { AppearanceSwitch } from '@/components/studio/StudioFrame'
 import { computeBalance, computeLinePrice, lineItemSavings, customItemsNetTotal, recalcItems, sectionOf, ESTIMATE_SECTIONS, DEFAULT_SOURCING_FEE_PERCENT, DEFAULT_COORDINATION_RATE, DEFAULT_COORDINATION_HOURS, FREE_CHANGE_ROUNDS, type EstimatePayment, type CustomItem, type EstimateSection } from '@/lib/estimateBalance'
 import './workspace.css'
+import { normalizeLink, linkShowOf, linkStoreName, linkButtonText, linkTextLabel, splitLinkFromText, LINK_SHOW_OPTIONS, type LinkShow } from '@/lib/itemLinks'
 import { priceLine, type CatalogItem } from '@/lib/catalog'
 import type { VersionEntry } from '@/lib/estimateVersions'
 import { labelForAddOn, labelForEventType, CONFIGURATOR_EVENT_TYPES } from '@/lib/config'
@@ -192,6 +193,8 @@ function EstimateDetailInner() {
   const [newItemDiscType, setNewItemDiscType] = useState<'percent' | 'flat'>('percent')
   const [newItemDiscValue, setNewItemDiscValue] = useState('')
   const [newItemDiscNote, setNewItemDiscNote] = useState('')
+  const [newItemLink, setNewItemLink] = useState('')
+  const [newItemLinkShow, setNewItemLinkShow] = useState<LinkShow>('private')
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null)
   const [itemSheetOpen, setItemSheetOpen] = useState(false)
   const [newItemSection, setNewItemSection] = useState<EstimateSection>('decor')
@@ -332,8 +335,10 @@ function EstimateDetailInner() {
     const hasDiscount = discValue > 0
     // 'decor' is the default, so décor lines keep the original plain shape.
     const section = newItemSection === 'decor' ? {} : { section: newItemSection }
+    const cleanLink = normalizeLink(newItemLink)
+    const linkPart = cleanLink ? { link: cleanLink, linkShow: newItemLinkShow } : {}
     if (!hasDiscount) {
-      return { label, description, ...section, price: Math.round(listPrice * 100) / 100 }
+      return { label, description, ...section, ...linkPart, price: Math.round(listPrice * 100) / 100 }
     }
     const price = computeLinePrice({ price: listPrice, listPrice, discountType: newItemDiscType, discountValue: discValue })
     return {
@@ -344,6 +349,7 @@ function EstimateDetailInner() {
       discountType: newItemDiscType,
       discountValue: discValue,
       discountNote: newItemDiscNote.trim() || null,
+      ...linkPart,
       price,
     }
   }
@@ -416,6 +422,8 @@ function EstimateDetailInner() {
     setNewItemDiscType('percent')
     setNewItemDiscValue('')
     setNewItemDiscNote('')
+    setNewItemLink('')
+    setNewItemLinkShow('private')
     setNewItemSection('decor')
     setSaveToPriceList(false)
     setEditingItemIndex(null)
@@ -500,6 +508,8 @@ function EstimateDetailInner() {
     setNewItemDiscType(it.discountType === 'flat' ? 'flat' : 'percent')
     setNewItemDiscValue(it.discountValue ? String(it.discountValue) : '')
     setNewItemDiscNote(it.discountNote ?? '')
+    setNewItemLink(it.link ?? '')
+    setNewItemLinkShow(linkShowOf(it))
     setNewItemSection(sectionOf(it))
     setEditingItemIndex(index)
     setItemSheetOpen(true)
@@ -515,6 +525,7 @@ function EstimateDetailInner() {
 
   // Live preview of the per-line discount inside the item sheet.
   const itemFormList = parseFloat(newItemPrice) || 0
+  const formLink = normalizeLink(newItemLink)
   const itemFormDiscValue = parseFloat(newItemDiscValue) || 0
   const itemFormNet = itemFormDiscValue > 0
     ? computeLinePrice({ price: itemFormList, listPrice: itemFormList, discountType: newItemDiscType, discountValue: itemFormDiscValue })
@@ -770,6 +781,7 @@ function EstimateDetailInner() {
           <div className="n">{it.label}</div>
           {it.description && <div className="d">{it.description}</div>}
           {saved > 0 && <div className="sv">You save {fmt(saved)}{it.discountNote ? ` · ${it.discountNote}` : ''}</div>}
+          {it.link && <div className="d" style={{ display: 'flex', alignItems: 'center', gap: 4 }}><ExternalLink size={12} /> {linkStoreName(it.link)} · {linkShowOf(it) === 'private' ? 'only you see it' : linkShowOf(it) === 'button' ? `${first} sees a button` : `${first} sees a text link`}</div>}
         </div>
         <div className="ew-price">
           {saved > 0 && <s>{fmt(Number(it.listPrice ?? it.price))}</s>}
@@ -970,8 +982,25 @@ function EstimateDetailInner() {
     const hasHourly = items.some(it => it.kind === 'hourly')
     const hasFee = items.some(it => it.kind === 'sourcing_fee')
     const sourcedItems = ls.filter(x => x.it.kind !== 'sourcing_fee')
+    // Links typed into the details text (before the Link box existed).
+    const pastedLinks = items.filter(it => !it.kind && !it.link && splitLinkFromText(it.description).link).length
+    const moveLinks = (show: LinkShow) => persistItems(items.map(it => {
+      if (it.kind || it.link) return it
+      const { text, link } = splitLinkFromText(it.description)
+      return link ? { ...it, description: text || undefined, link, linkShow: show } : it
+    }))
     return (
       <>
+        {pastedLinks > 0 && (
+          <div className="ew-linkbanner">
+            <b>{pastedLinks === 1 ? '1 link is' : `${pastedLinks} links are`} typed into item details</b>
+            <span>{first} can&rsquo;t tap them there. Move each one into its item&rsquo;s Link box.</span>
+            <div className="acts">
+              <button type="button" className="ew-btn pri" onClick={() => moveLinks('button')}>Move and show as buttons</button>
+              <button type="button" className="ew-btn" onClick={() => moveLinks('private')}>Move, only I see them</button>
+            </div>
+          </div>
+        )}
         <div className="ew-lines">
           {sec === 'decor' && est!.package_name && (
             <div className="ew-line"><div><div className="n">{est!.package_name} Package</div><div className="legacy">From the old package builder{addOns.length ? ` · ${addOns.map(labelForAddOn).join(', ')}` : ''}</div></div><div /></div>
@@ -1134,6 +1163,26 @@ function EstimateDetailInner() {
             <div className="ew-f wide"><label htmlFor="it-r">Reason {first} sees</label><input id="it-r" placeholder="First-time client, package deal…" value={newItemDiscNote} onChange={e => setNewItemDiscNote(e.target.value)} /></div>
           )}
         </div>
+        <div className="ew-fields" style={{ padding: 0 }}>
+          <div className="ew-f wide"><label htmlFor="it-l">Link (optional)</label>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <input id="it-l" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" placeholder="Paste a link: Amazon, a venue, a vendor…" value={newItemLink} onChange={e => setNewItemLink(e.target.value)} />
+              {formLink && <a className="ew-btn" style={{ padding: '0 12px', display: 'inline-flex', alignItems: 'center', gap: 4, textDecoration: 'none' }} href={formLink} target="_blank" rel="noopener noreferrer">Open <ExternalLink size={14} /></a>}
+            </div>
+          </div>
+        </div>
+        {newItemLink.trim() && !formLink && <p className="ew-note" style={{ color: 'var(--ew-danger, #b42318)' }}>That doesn&rsquo;t look like a web address. Copy it again from the page.</p>}
+        {formLink && (
+          <>
+            <div className="ew-sub2">How {first} sees it</div>
+            <div className="ew-chips">
+              {LINK_SHOW_OPTIONS.map(o => (
+                <button key={o.id} type="button" className={newItemLinkShow === o.id ? 'on' : ''} onClick={() => setNewItemLinkShow(o.id)}>{o.label}</button>
+              ))}
+            </div>
+            <p className="ew-note">{newItemLinkShow === 'button' ? `${first} sees a “${linkButtonText(formLink)}” button.` : newItemLinkShow === 'text' ? `${first} sees a small “${linkTextLabel(formLink)}” link.` : `Only you see it. ${first} sees the item without the link.`}</p>
+          </>
+        )}
         {itemFormDiscValue > 0 && itemFormList > 0 && <p className="ew-note" style={{ color: 'var(--ew-teal)', fontWeight: 600 }}>{fmt(itemFormList)} · {newItemDiscType === 'percent' ? `${itemFormDiscValue}% off` : `${fmt(itemFormDiscValue)} off`} · {first} pays {fmt(itemFormNet)}</p>}
 
         <div className="ew-sub2">Part of the estimate</div>

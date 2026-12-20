@@ -15,6 +15,10 @@
 
 ## CORE PRODUCT DECISIONS
 
+**[2026-12-20] — Any estimate line can carry one link; Monica picks how the client sees it.**
+Approved by: Shawn + Steve Jobs + Jony Ive + Angela Ahrendts + Marcus Webb + Craig Federighi + Priya Nair + Phil Schiller
+Why: Monica pastes Amazon links for sourced items (Beautiful Alderete, done pro bono because Monica isn't available that day) and will link venues or vendors too. Choices per line: Button ("View on Amazon"), Text link, or Only me. Default Only me (Phil: a visible store link lets a client buy direct and skip the sourcing fee). No outside link shortener: the button hides the address. Later idea: route links through bluelunaevents.com to see which items a client tapped.
+
 **[2026-12-12] — Estimates have sections; planning and sourcing are a real, priced offer.**
 Approved by: Shawn + Steve Jobs + Jony Ive + Angela Ahrendts + Marcus Webb + Priya Nair + Craig Federighi + Phil Schiller + Chris Lattner
 Why: Jobs like Anika Smith's (décor + things Monica buys for the client + her coordination time) were split across two estimates with a $40/hr line. Now one estimate has sections: Your Décor by Blue Luna / Sourced for You / Planning & Coordination / Delivery, Setup & Cleanup. Sourced items are entered at Monica's cost plus a sourcing fee (default 15%, changeable to any % or a flat $). Coordination is hourly, default 3 hours at $65/hr (Tucson planners charge $50–75/hr; $40 was low). Estimate-wide discounts never come off sourced items. Sourced items: paid in full when ordered, non-refundable once ordered, Blue Luna not responsible for outside-vendor delays (best effort to replace). Changes keep the same link and become "Version N" with a plain list of what changed; after 2 rounds of changes Studio suggests adding an hour. Defaults are still open for Shawn/Monica to confirm. Phases 2 (Catalog 2.0) and 3 (Grab & Go shop) approved in that order.

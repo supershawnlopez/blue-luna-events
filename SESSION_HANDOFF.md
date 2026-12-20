@@ -2,7 +2,19 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 14, 2026 — Claude Code*
 
-## 2026-12-14 (newest): Estimate audit + date/phone fix — LIVE (PR #15 merged, `078e908`, production deploy confirmed)
+## 2026-12-20 (newest): Links on estimate lines — built, NOT live (draft PR, waiting on Shawn)
+
+- From Beautiful Alderete's draft: 10 Amazon links typed into item details, not tappable, and line breaks ran together on the client page.
+- Any line can now have one **Link**. Monica picks how the client sees it: **Button** ("View on Amazon", "View on Facebook Marketplace", "Visit loewshotels.com"), **Text link**, or **Only me** (default). Only-me links never reach the client's page.
+- Studio shows a banner when links are typed into details: **Move and show as buttons** or **Move, only I see them**. Beautiful's estimate was NOT changed by Claude; Monica (or Shawn) taps the banner.
+- PDF links are tappable. Client page keeps Monica's line breaks again.
+- Decision in DECISIONS.md (2026-12-20). Mockup: https://claude.ai/artifact/EEv8DJ8erEKju4sGbUCgjm
+
+**Shawn, test (on the PR preview link, then live after merge):** Studio → Estimates → Beautiful Alderete → Sourced for You: a banner says "10 links are typed into item details" → **Move and show as buttons** → each item says "Amazon · Beautiful sees a button" → eye button → Estimate page: "View on Amazon" pills → tap one: Amazon opens → PDF: tap "View on Amazon". Then edit one item → switch it to **Only me** → the preview has no link for it.
+
+---
+
+## 2026-12-14: Estimate audit + date/phone fix — LIVE (PR #15 merged, `078e908`, production deploy confirmed)
 
 - Shawn asked the team to audit Anika's third estimate before Monica sends it. Math checked live: Décor $873 + Sourced $264.50 (incl. 15% fee) + Planning 8 hrs × $65 = $520 (Shawn: 8 hrs is intended) + Delivery $112.50 = **$1,770**, deposit $885.
 - **Live data changed (Shawn OK):** Anika's planning line said "Includes up to 3 hours" next to "8 hours". Now: "...plus making sure everything is ready on your event day. Any time needed beyond these 8 hours is billed at $65/hour." Her private notes updated to 8 hrs = $520. Her two original drafts left alone (Shawn).

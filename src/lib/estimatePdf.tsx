@@ -1,5 +1,6 @@
 import React from 'react'
-import { renderToBuffer, Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer'
+import { renderToBuffer, Document, Page, Text, View, Link, StyleSheet } from '@react-pdf/renderer'
+import { clientLink, linkButtonText, linkTextLabel } from '@/lib/itemLinks'
 import { SITE_CONFIG, labelForAddOn, labelForEventType } from '@/lib/config'
 import { computeBalance, lineItemSavings, groupBySection, hasSourcedItems, isSingleLineSection, SECTION_STYLE, type EstimateForBalance, type EstimatePayment, type CustomItem } from '@/lib/estimateBalance'
 import { getDocumentLabel, isAccepted } from '@/lib/documentLabel'
@@ -14,6 +15,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F3F4F6' },
   rowLabel: { fontSize: 10, color: '#374151' },
   rowSub: { fontSize: 8, color: '#9CA3AF', marginTop: 2 },
+  rowLink: { fontSize: 8, color: '#2E7F7F', marginTop: 3, textDecoration: 'underline' },
   rowSave: { fontSize: 8, color: '#3A8F8F', marginTop: 2 },
   rowValue: { fontSize: 10, color: '#0D0F0F', fontWeight: 500 },
   rowWas: { fontSize: 8, color: '#9CA3AF', textDecoration: 'line-through' },
@@ -74,6 +76,14 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
   ]
   const groups = groupBySection(customItems)
 
+  // A tappable link in the PDF, only when Monica chose to show it.
+  function linkEl(it: CustomItem) {
+    const shown = clientLink(it)
+    if (!shown) return []
+    const words = shown.show === 'button' ? linkButtonText(shown.url) : linkTextLabel(shown.url)
+    return [React.createElement(Link, { key: 'ln', src: shown.url, style: styles.rowLink }, words)]
+  }
+
   function lineRow(it: CustomItem, key: string) {
     const saved = lineItemSavings(it)
     const detail = it.kind === 'hourly'
@@ -84,6 +94,7 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
         React.createElement(Text, { style: styles.rowLabel }, it.label),
         ...(detail ? [React.createElement(Text, { key: 'dt', style: styles.rowSub }, detail)] : []),
         ...(it.description ? [React.createElement(Text, { key: 'sub', style: styles.rowSub }, it.description)] : []),
+        ...linkEl(it),
         ...(saved > 0 ? [React.createElement(Text, { key: 'sv', style: styles.rowSave }, `You save ${fmt(saved)}${it.discountNote ? ` — ${it.discountNote}` : ''}`)] : [])
       ),
       React.createElement(View, { style: { alignItems: 'flex-end', flexShrink: 0 } },
@@ -100,6 +111,7 @@ function buildDoc(est: EstimateRow, payments: EstimatePayment[]) {
     return React.createElement(View, { key, style: { paddingVertical: 5 } },
       ...(detail ? [React.createElement(Text, { key: 'dt', style: styles.rowLabel }, detail)] : []),
       ...(it.description ? [React.createElement(Text, { key: 'sub', style: styles.rowSub }, it.description)] : []),
+      ...linkEl(it),
       ...(saved > 0 ? [React.createElement(Text, { key: 'sv', style: styles.rowSave }, `Was ${fmt(Number(it.listPrice ?? it.price))} · you save ${fmt(saved)}${it.discountNote ? ` — ${it.discountNote}` : ''}`)] : [])
     )
   }

@@ -4,6 +4,14 @@
 
 ---
 
+## 2026-12-20 — Links on estimate lines (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+- Why: Beautiful Alderete's draft had 10 Amazon links typed into item details; clients couldn't tap them and the line breaks ran together on `/q`.
+- New `src/lib/itemLinks.ts`: one link per line, how the client sees it (Button / Text link / Only me, default Only me), store names (Amazon, Target, Etsy, Facebook Marketplace, …; else the bare address, e.g. "Visit loewshotels.com"), `splitLinkFromText` for links typed into details, `itemsForClient` (private links never leave the server).
+- `CustomItem.link` / `linkShow`; `recalcItems` keeps only real http(s) addresses (server runs it on every save). No migration (inside `custom_items`).
+- Studio item sheet: Link box + Open + "How {first} sees it" chips with a live sentence. Line rows show "Amazon · only you see it". Banner when links are typed into details: "Move and show as buttons" / "Move, only I see them".
+- `/q`: teal "View on Amazon ↗" pill or small underlined link; descriptions keep their line breaks. PDF: tappable teal link. Estimate email unchanged (it links to the page + attaches the PDF).
+- Verified: type-check + build clean; link rules checked (bad/javascript links dropped, default private, Facebook Marketplace, venue, split); Beautiful's real items rendered through the new PDF and page (private link absent from page data, line breaks kept). No live data changed.
+
 ## 2026-12-14 — Estimate audit, date/phone formatting (Claude Code, branch `claude/bold-maxwell-b3ppgc` — LIVE: PR #15 merged `078e908`, production deploy confirmed)
 - Audited Anika's third estimate against live data: $1,770 adds up; deposit $885. Rendered client page, Studio and PDF locally against live data with all writes blocked (0 visits / 0 activity logged).
 - Live data (Shawn OK): planning description no longer says "up to 3 hours"; private notes say 8 hrs = $520.
