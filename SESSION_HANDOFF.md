@@ -2,7 +2,7 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 14, 2026 — Claude Code*
 
-## 2026-12-20 (newest): Links on estimate lines — built, NOT live (draft PR, waiting on Shawn)
+## 2026-12-20 (newest): Links on estimate lines — LIVE (PR #17 merged, `68d67b5`, production deploy confirmed)
 
 - From Beautiful Alderete's draft: 10 Amazon links typed into item details, not tappable, and line breaks ran together on the client page.
 - Any line can now have one **Link**. Monica picks how the client sees it: **Button** ("View on Amazon", "View on Facebook Marketplace", "Visit loewshotels.com"), **Text link**, or **Only me** (default). Only-me links never reach the client's page.
@@ -10,7 +10,7 @@
 - PDF links are tappable. Client page keeps Monica's line breaks again.
 - Decision in DECISIONS.md (2026-12-20). Mockup: https://claude.ai/artifact/EEv8DJ8erEKju4sGbUCgjm
 
-**Shawn, test (on the PR preview link, then live after merge):** Studio → Estimates → Beautiful Alderete → Sourced for You: a banner says "10 links are typed into item details" → **Move and show as buttons** → each item says "Amazon · Beautiful sees a button" → eye button → Estimate page: "View on Amazon" pills → tap one: Amazon opens → PDF: tap "View on Amazon". Then edit one item → switch it to **Only me** → the preview has no link for it.
+**Shawn, test (live Studio):** Studio → Estimates → Beautiful Alderete → Sourced for You: a banner says "10 links are typed into item details" → **Move and show as buttons** → each item says "Amazon · Beautiful sees a button" → eye button → Estimate page: "View on Amazon" pills → tap one: Amazon opens → PDF: tap "View on Amazon". Then edit one item → switch it to **Only me** → the preview has no link for it.
 
 ---
 

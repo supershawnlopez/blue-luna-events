@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-12-20 — Links on estimate lines (Claude Code, branch `claude/bold-maxwell-b3ppgc`, NOT live)
+## 2026-12-20 — Links on estimate lines (Claude Code — LIVE: PR #17 merged `68d67b5`, production deploy confirmed)
 - Why: Beautiful Alderete's draft had 10 Amazon links typed into item details; clients couldn't tap them and the line breaks ran together on `/q`.
 - New `src/lib/itemLinks.ts`: one link per line, how the client sees it (Button / Text link / Only me, default Only me), store names (Amazon, Target, Etsy, Facebook Marketplace, …; else the bare address, e.g. "Visit loewshotels.com"), `splitLinkFromText` for links typed into details, `itemsForClient` (private links never leave the server).
 - `CustomItem.link` / `linkShow`; `recalcItems` keeps only real http(s) addresses (server runs it on every save). No migration (inside `custom_items`).
