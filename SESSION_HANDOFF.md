@@ -2,7 +2,18 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 14, 2026 — Claude Code*
 
-## 2026-12-20 (newest): Links on estimate lines — LIVE (PR #17 merged, `68d67b5`, production deploy confirmed)
+## 2026-12-20 (newest): Discount on Planning + Sourcing fee (PR, NOT live)
+
+- Planning & Coordination and Sourcing & Handling now have "Give a discount": % off + a reason the client sees. 100% off = the client sees the full value crossed out, $0, "You save $227.50 — Pro bono research from Monica". Changing hours or sourced items keeps the % and re-prices the full value. Studio and the server both do the math (recalcItems).
+- Why: Monica's research for Beautiful Alderete was pro bono; the whole estimate can't be 100% off (blocked on purpose), and these two lines used to drop any discount.
+- Checked: math tests pass; all 28 live estimates total the same; Beautiful's page + PDF rendered with 100% off (total $1,283.51 -> $972.40, savings $311.11). Not changed on her live estimate.
+- Same day: Beautiful's 10 links moved to buttons on the live estimate (Shawn asked; total unchanged; old items saved).
+
+**Shawn, test (preview link):** Studio > Estimates > Beautiful Alderete > Planning > Give a discount > 100 > Why: Pro bono research > tap away > the line shows ~~$227.50~~ $0. Eye button > Estimate page: "You save $227.50 — Pro bono research". Remove puts it back.
+
+---
+
+## 2026-12-20: Links on estimate lines — LIVE (PR #17 merged, `68d67b5`, production deploy confirmed)
 
 - From Beautiful Alderete's draft: 10 Amazon links typed into item details, not tappable, and line breaks ran together on the client page.
 - Any line can now have one **Link**. Monica picks how the client sees it: **Button** ("View on Amazon", "View on Facebook Marketplace", "Visit loewshotels.com"), **Text link**, or **Only me** (default). Only-me links never reach the client's page.

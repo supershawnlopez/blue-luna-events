@@ -4,6 +4,13 @@
 
 ---
 
+
+## 2026-12-20 — Discount on Planning + Sourcing fee (Claude Code)
+- `recalcItems` keeps a "% off" (+ reason) on the hourly and sourcing-fee lines and applies it to the re-priced full value (`withLineDiscount`, capped at 100%). Was: always cleared.
+- Studio: "Give a discount" on both lines (% off, Why, Remove); price shows struck full value.
+- Client page + PDF needed no change (already show per-line savings).
+- Live data (Shawn asked): Beautiful Alderete's 10 links moved out of item details into button links; total unchanged ($1,283.51).
+
 ## 2026-12-20 — Links on estimate lines (Claude Code — LIVE: PR #17 merged `68d67b5`, production deploy confirmed)
 - Why: Beautiful Alderete's draft had 10 Amazon links typed into item details; clients couldn't tap them and the line breaks ran together on `/q`.
 - New `src/lib/itemLinks.ts`: one link per line, how the client sees it (Button / Text link / Only me, default Only me), store names (Amazon, Target, Etsy, Facebook Marketplace, …; else the bare address, e.g. "Visit loewshotels.com"), `splitLinkFromText` for links typed into details, `itemsForClient` (private links never leave the server).

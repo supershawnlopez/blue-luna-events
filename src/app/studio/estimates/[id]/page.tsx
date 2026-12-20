@@ -195,6 +195,8 @@ function EstimateDetailInner() {
   const [newItemDiscNote, setNewItemDiscNote] = useState('')
   const [newItemLink, setNewItemLink] = useState('')
   const [newItemLinkShow, setNewItemLinkShow] = useState<LinkShow>('private')
+  // Planning / sourcing-fee lines with their "% off" row open.
+  const [discOpen, setDiscOpen] = useState<number[]>([])
   const [editingItemIndex, setEditingItemIndex] = useState<number | null>(null)
   const [itemSheetOpen, setItemSheetOpen] = useState(false)
   const [newItemSection, setNewItemSection] = useState<EstimateSection>('decor')
@@ -409,6 +411,17 @@ function EstimateDetailInner() {
   function changeFee(index: number, feeType: 'percent' | 'flat', feeValue: number) {
     if (!Number.isFinite(feeValue) || feeValue < 0) return
     persistItems(selCustomItems.map((it, i) => i === index ? { ...it, feeType, feeValue } : it))
+  }
+
+  // "% off" on Planning or the sourcing fee. 0 removes it. The price is
+  // worked out in recalcItems (here and on the server).
+  function changeLineDiscount(index: number, pct: number, note: string) {
+    if (!Number.isFinite(pct) || pct < 0) return
+    const v = Math.min(100, pct)
+    persistItems(selCustomItems.map((it, i) => i !== index ? it
+      : v > 0 ? { ...it, discountType: 'percent' as const, discountValue: v, discountNote: note.trim() || null }
+      : { ...it, discountType: null, discountValue: null, discountNote: null, listPrice: null }))
+    if (v === 0) setDiscOpen(o => o.filter(x => x !== index))
   }
 
   function resetItemForm() {
@@ -734,6 +747,39 @@ function EstimateDetailInner() {
   }
 
   // ---------- one line in a priced container ----------
+  // Discount row for the two lines Studio prices (Planning, sourcing fee).
+  const calcDiscount = (it: CustomItem, i: number) => {
+    const pct = it.discountType === 'percent' ? Number(it.discountValue) || 0 : 0
+    const saved = lineItemSavings(it)
+    if (!pct && !discOpen.includes(i)) return (
+      <div><button type="button" className="ew-link" style={{ marginTop: 10 }} onClick={() => setDiscOpen(o => [...o, i])}>Give a discount</button></div>
+    )
+    const noteId = `disc-note-${i}`
+    return (
+      <>
+        {saved > 0 && <div className="sv">You save {fmt(saved)}{it.discountNote ? ` · ${it.discountNote}` : ''}</div>}
+        <div className="ew-stepper">
+          <input key={`dp-${i}-${pct}`} type="number" inputMode="decimal" aria-label="Percent off" placeholder="100" defaultValue={pct || ''}
+            onBlur={e => { const v = parseFloat(e.target.value); const note = (document.getElementById(noteId) as HTMLInputElement | null)?.value ?? ''; if ((v || 0) !== pct) changeLineDiscount(i, v || 0, note) }} />
+          <span>% off</span>
+          <button type="button" className="wide" onClick={() => changeLineDiscount(i, 0, '')}>Remove</button>
+        </div>
+        <div className="ew-stepper" style={{ display: 'flex' }}>
+          <input id={noteId} key={`dn-${i}-${it.discountNote ?? ''}`} type="text" aria-label={`Why (${first} sees it)`} placeholder={`Why (${first} sees it), e.g. Pro bono research`}
+            style={{ width: '100%', flex: 1 }} defaultValue={it.discountNote ?? ''}
+            onBlur={e => { if (pct > 0 && e.target.value.trim() !== (it.discountNote ?? '')) changeLineDiscount(i, pct, e.target.value) }} />
+        </div>
+      </>
+    )
+  }
+  const calcPrice = (it: CustomItem, i: number) => (
+    <div className="ew-price">
+      {lineItemSavings(it) > 0 && <s>{fmt(Number(it.listPrice ?? it.price))}</s>}
+      <b>{fmt(Number(it.price))}</b>
+      <div className="x"><button type="button" className="ew-ibtn" aria-label="Remove line" onClick={() => removeCustomItem(i)}><Trash2 size={15} /></button></div>
+    </div>
+  )
+
   const lineRow = ({ it, i }: { it: CustomItem; i: number }) => {
     if (it.kind === 'hourly') return (
       <div key={i} className="ew-line">
@@ -748,10 +794,9 @@ function EstimateDetailInner() {
             <input key={`rate-${i}-${it.rate}`} type="number" inputMode="decimal" aria-label="Hourly rate" defaultValue={Number(it.rate)}
               onBlur={e => { const v = parseFloat(e.target.value); if (v !== Number(it.rate)) changeRate(i, v) }} />
           </div>
+          {calcDiscount(it, i)}
         </div>
-        <div className="ew-price"><b>{fmt(Number(it.price))}</b>
-          <div className="x"><button type="button" className="ew-ibtn" aria-label="Remove line" onClick={() => removeCustomItem(i)}><Trash2 size={15} /></button></div>
-        </div>
+        {calcPrice(it, i)}
       </div>
     )
     if (it.kind === 'sourcing_fee') return (
@@ -768,10 +813,9 @@ function EstimateDetailInner() {
               onBlur={e => { const v = parseFloat(e.target.value); if (v !== Number(it.feeValue)) changeFee(i, it.feeType === 'flat' ? 'flat' : 'percent', v) }} />
             <span>{it.feeType === 'flat' ? 'dollars' : '%'}</span>
           </div>
+          {calcDiscount(it, i)}
         </div>
-        <div className="ew-price"><b>{fmt(Number(it.price))}</b>
-          <div className="x"><button type="button" className="ew-ibtn" aria-label="Remove line" onClick={() => removeCustomItem(i)}><Trash2 size={15} /></button></div>
-        </div>
+        {calcPrice(it, i)}
       </div>
     )
     const saved = lineItemSavings(it)
