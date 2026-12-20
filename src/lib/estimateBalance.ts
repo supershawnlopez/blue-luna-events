@@ -84,16 +84,31 @@ export function recalcItems(items: CustomItem[] | null | undefined): CustomItem[
     if (it.kind === 'hourly') {
       const hours = Math.max(0, Number(it.hours) || 0)
       const rate = Math.max(0, Number(it.rate) || 0)
-      return { ...it, hours, rate, price: round2(hours * rate), listPrice: null, discountType: null, discountValue: null }
+      return { ...it, hours, rate, ...withLineDiscount(it, round2(hours * rate)) }
     }
     if (it.kind === 'sourcing_fee') {
       const value = Math.max(0, Number(it.feeValue) || 0)
       const feeType = it.feeType === 'flat' ? 'flat' : 'percent'
       const price = feeType === 'flat' ? round2(value) : round2(sourcedBase * (value / 100))
-      return { ...it, section: 'sourced' as const, feeType, feeValue: value, price, listPrice: null, discountType: null, discountValue: null }
+      return { ...it, section: 'sourced' as const, feeType, feeValue: value, ...withLineDiscount(it, price) }
     }
     return it
   })
+}
+
+// Planning and the sourcing fee are re-priced on every save. A "% off" on
+// them (e.g. 100% off, "Pro bono research") applies to the new full value,
+// so the client sees what it would have cost and what they save.
+function withLineDiscount(it: CustomItem, full: number) {
+  const pct = Math.min(100, Math.max(0, Number(it.discountValue) || 0))
+  if (it.discountType !== 'percent' || pct <= 0) {
+    return { price: full, listPrice: null, discountType: null, discountValue: null, discountNote: null }
+  }
+  return {
+    price: computeLinePrice({ price: full, listPrice: full, discountType: 'percent', discountValue: pct }),
+    listPrice: full, discountType: 'percent' as const, discountValue: pct,
+    discountNote: (it.discountNote ?? '').trim() || null,
+  }
 }
 
 // Lines grouped by section, in section order, skipping empty sections.
