@@ -5,6 +5,10 @@
 ---
 
 
+
+## 2026-12-22 — Row-Level Security on the last 4 tables (Claude Code)
+- Supabase alert `rls_disabled_in_public`. Enabled RLS (no policies) on `catalog_items`, `estimate_activity`, `push_subscriptions`, `stripe_webhook_events`, live, with Shawn's OK. All app access is via `serverClient()` (service role). Verified anon = 0 rows / delete no-op, service role = full. Migration file added.
+
 ## 2026-12-20 — Discount on Planning + Sourcing fee (Claude Code)
 - `recalcItems` keeps a "% off" (+ reason) on the hourly and sourcing-fee lines and applies it to the re-priced full value (`withLineDiscount`, capped at 100%). Was: always cleared.
 - Studio: "Give a discount" on both lines (% off, Why, Remove); price shows struck full value.
