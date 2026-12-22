@@ -2,7 +2,19 @@
 ### Start here after `brief.md`. Keep this short, current, and plain-English.
 *Last updated: December 14, 2026 — Claude Code*
 
-## 2026-12-20 (newest): Discount on Planning + Sourcing fee (PR, NOT live)
+## 2026-12-22 (newest): Supabase security alert fixed — LIVE in the database
+
+- Supabase emailed "Table publicly accessible": 4 tables had Row-Level Security off (`catalog_items` = Price List incl. Monica's private costs/vendors, `estimate_activity`, `push_subscriptions`, `stripe_webhook_events`). Anyone with the public key (it ships in the website) could read, edit or delete them.
+- Team (Priya lead, Craig, Marcus, Steve) + Shawn approved. Claude turned RLS on for all 4 (no policies): every public table now has RLS on.
+- Verified: public key sees 0 rows and can't delete; server key sees everything (11 / 73 / 4 / 0). Studio only uses the server key for these tables, same as estimates/leads, which were already locked. Nothing Monica sees changes.
+- Migration recorded: `supabase/migrations/20261222190000_enable_rls_remaining_tables.sql`.
+- Earlier: Eileen Montalvan said she typed the wrong email; Shawn fixed it himself. Leads still can't have their email edited in Studio (idea: one "Change contact info" that updates the lead + all her estimates).
+
+**Shawn, test (live Studio):** open the Price List (items show), open any estimate (Activity shows), and a test push still arrives. Supabase's next weekly email should not list this issue.
+
+---
+
+## 2026-12-20: Discount on Planning + Sourcing fee — LIVE (PR #19 merged, `35fb84e`, production deploy confirmed)
 
 - Planning & Coordination and Sourcing & Handling now have "Give a discount": % off + a reason the client sees. 100% off = the client sees the full value crossed out, $0, "You save $227.50 — Pro bono research from Monica". Changing hours or sourced items keeps the % and re-prices the full value. Studio and the server both do the math (recalcItems).
 - Why: Monica's research for Beautiful Alderete was pro bono; the whole estimate can't be 100% off (blocked on purpose), and these two lines used to drop any discount.
